@@ -15,6 +15,11 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
 @EventBusSubscriber(modid = KenCraft.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public final class KenCraftStatusHud {
+    private static final int PADDING = 7;
+    private static final int LINE_HEIGHT = 13;
+    private static final int MIN_WIDTH = 188;
+    private static final int BAR_HEIGHT = 4;
+
     private KenCraftStatusHud() {}
 
     @SubscribeEvent
@@ -31,14 +36,9 @@ public final class KenCraftStatusHud {
 
         int x = 8;
         int y = 8;
-        int width = 188;
-        int lineHeight = 12;
-        int statusCount = 5;
         boolean noRace = data.race() == Race.NONE;
-        int height = noRace ? 58 : 32 + (statusCount * lineHeight) + (data.race() == Race.HUMAN ? lineHeight : 0);
-
-        graphics.fill(x, y, x + width, y + height, 0xB0101018);
-        graphics.fill(x, y, x + width, y + 2, 0xFF7AD7FF);
+        boolean rinka = data.race() == Race.RINKA;
+        boolean hasJio = data.race() == Race.HUMAN || data.race() == Race.HYBRID || data.race() == Race.JASHIN;
 
         String race = switch (data.race()) {
             case RINKA -> "Rinka";
@@ -49,43 +49,107 @@ public final class KenCraftStatusHud {
         };
 
         int health = (int) Math.ceil(minecraft.player.getHealth());
-        int maxHealth = (int) Math.ceil(minecraft.player.getMaxHealth());
+        int maxHealth = Math.max(1, (int) Math.ceil(minecraft.player.getMaxHealth()));
+        int maxJio = data.race() == Race.HUMAN ? data.calculatedHumanMaxJio() : data.maxJio();
 
-        graphics.drawString(minecraft.font, Component.literal("KenCraft"), x + 7, y + 6, 0xFF7AD7FF);
-        graphics.drawString(minecraft.font, Component.literal("Raça: " + race), x + 7, y + 19, 0xFFFFFFFF);
+        String[] names = rinka
+                ? new String[]{"Força", "Defesa/Resistência", "Inteligência", "Velocidade", "Genética"}
+                : new String[]{"Força", "Vida", "Percepção", "Desenvolvimento espiritual", "Velocidade"};
+        int[] values = rinka
+                ? new int[]{data.strength(), data.defense(), data.intelligence(), data.speed(), data.genetics()}
+                : new int[]{data.strength(), data.life(), data.perception(), data.spiritualDevelopment(), data.speed()};
 
+        int longestLine = minecraft.font.width("Raça: " + race);
         if (noRace) {
-            graphics.drawString(minecraft.font, Component.literal("Digite Rinka ou Humano"), x + 7, y + 34, 0xFFFFD166);
-            graphics.drawString(minecraft.font, Component.literal("Vida: " + health + "/" + maxHealth), x + 7, y + 47, 0xFFFFFFFF);
-            return;
+            longestLine = Math.max(longestLine, minecraft.font.width("Digite Rinka ou Humano"));
+        } else {
+            for (int i = 0; i < names.length; i++) {
+                String line = names[i] + ": " + values[i] + "/" + statusLimit
+                        + " (" + PlayerData.spentPoints(values[i]) + " pontos)";
+                longestLine = Math.max(longestLine, minecraft.font.width(line));
+            }
         }
 
-        int currentY = y + 32;
+        String healthText = "Vida: " + health + "/" + maxHealth;
+        longestLine = Math.max(longestLine, minecraft.font.width(healthText));
+        if (!noRace && hasJio) {
+            longestLine = Math.max(longestLine, minecraft.font.width("Jio: " + data.jio() + "/" + maxJio));
+        }
+        if (!noRace) {
+            longestLine = Math.max(longestLine, minecraft.font.width("XP Mental: " + data.mentalXp()));
+            longestLine = Math.max(longestLine, minecraft.font.width("XP Física: " + data.physicalXp()));
+        }
 
-        if (data.race() == Race.RINKA) {
-            currentY = drawStatus(graphics, minecraft, x, currentY, "Força", data.strength(), statusLimit);
-            currentY = drawStatus(graphics, minecraft, x, currentY, "Defesa/Resistência", data.defense(), statusLimit);
-            currentY = drawStatus(graphics, minecraft, x, currentY, "Inteligência", data.intelligence(), statusLimit);
-            currentY = drawStatus(graphics, minecraft, x, currentY, "Velocidade", data.speed(), statusLimit);
-            currentY = drawStatus(graphics, minecraft, x, currentY, "Genética", data.genetics(), statusLimit);
-            graphics.drawString(minecraft.font, Component.literal("Vida: " + health + "/" + maxHealth), x + 7, currentY + 1, 0xFFFFFFFF);
+        int width = Math.min(minecraft.getWindow().getGuiScaledWidth() - 16,
+                Math.max(MIN_WIDTH, longestLine + PADDING * 2));
+        int contentHeight;
+        if (noRace) {
+            contentHeight = 62;
         } else {
-            currentY = drawStatus(graphics, minecraft, x, currentY, "Força", data.strength(), statusLimit);
-            currentY = drawStatus(graphics, minecraft, x, currentY, "Percepção", data.perception(), statusLimit);
-            currentY = drawStatus(graphics, minecraft, x, currentY, "Desenvolvimento espiritual", data.spiritualDevelopment(), statusLimit);
-            currentY = drawStatus(graphics, minecraft, x, currentY, "Velocidade", data.speed(), statusLimit);
-            graphics.drawString(minecraft.font, Component.literal("Vida: " + health + "/" + maxHealth), x + 7, currentY + 1, 0xFFFFFFFF);
-            graphics.drawString(minecraft.font, Component.literal("Jio: " + data.jio() + "/" + data.calculatedHumanMaxJio()), x + 7, currentY + 14, 0xFF7AD7FF);
-            graphics.drawString(minecraft.font, Component.literal("XP Mental: " + data.mentalXp() + "  XP Física: " + data.physicalXp()), x + 7, currentY + 27, 0xFFB8C5D1);
+            int rows = names.length;
+            contentHeight = 34 + rows * LINE_HEIGHT + 25 + 24 + (hasJio ? 24 : 0);
+        }
+        int height = Math.min(contentHeight, minecraft.getWindow().getGuiScaledHeight() - 16);
+
+        graphics.fill(x, y, x + width, y + height, 0xB0101018);
+        graphics.fill(x, y, x + width, y + 2, 0xFF7AD7FF);
+        graphics.drawString(minecraft.font, Component.literal("KenCraft"), x + PADDING, y + 6, 0xFF7AD7FF);
+        graphics.drawString(minecraft.font, Component.literal("Raça: " + race), x + PADDING, y + 19, 0xFFFFFFFF);
+        graphics.fill(x + PADDING, y + 30, x + width - PADDING, y + 31, 0x665E7182);
+
+        int currentY = y + 36;
+        if (noRace) {
+            graphics.drawString(minecraft.font, Component.literal("Digite Rinka ou Humano"),
+                    x + PADDING, currentY, 0xFFFFD166);
+            currentY += LINE_HEIGHT;
+        } else {
+            for (int i = 0; i < names.length; i++) {
+                drawStatus(graphics, minecraft, x, currentY, names[i], values[i], statusLimit);
+                currentY += LINE_HEIGHT;
+            }
+        }
+
+        currentY += 3;
+        graphics.drawString(minecraft.font, Component.literal(healthText), x + PADDING, currentY, 0xFFFFFFFF);
+        currentY += 11;
+        drawBar(graphics, x + PADDING, currentY, width - PADDING * 2,
+                (double) health / maxHealth, 0xFFE45B5B);
+        currentY += BAR_HEIGHT + 5;
+
+        if (!noRace && hasJio) {
+            graphics.drawString(minecraft.font,
+                    Component.literal("Jio: " + data.jio() + "/" + maxJio),
+                    x + PADDING, currentY, 0xFF7AD7FF);
+            currentY += 11;
+            drawBar(graphics, x + PADDING, currentY, width - PADDING * 2,
+                    maxJio <= 0 ? 0.0D : (double) data.jio() / maxJio, 0xFF55BDEB);
+            currentY += BAR_HEIGHT + 5;
+        }
+
+        if (!noRace) {
+            graphics.drawString(minecraft.font, Component.literal("XP Mental: " + data.mentalXp()),
+                    x + PADDING, currentY, 0xFFB8C5D1);
+            currentY += LINE_HEIGHT;
+            graphics.drawString(minecraft.font, Component.literal("XP Física: " + data.physicalXp()),
+                    x + PADDING, currentY, 0xFFB8C5D1);
         }
     }
 
-    private static int drawStatus(GuiGraphics graphics, Minecraft minecraft, int x, int y, String name, int value, int statusLimit) {
-        graphics.drawString(minecraft.font,
-                Component.literal(name + ": " + value + "/" + statusLimit + " (" + PlayerData.spentPoints(value) + " points)"),
-                x + 7,
-                y,
-                0xFFFFFFFF);
-        return y + 12;
+    private static void drawStatus(GuiGraphics graphics, Minecraft minecraft, int x, int y,
+                                   String name, int value, int statusLimit) {
+        String text = name + ": " + value + "/" + statusLimit
+                + " (" + PlayerData.spentPoints(value) + " pontos)";
+        graphics.drawString(minecraft.font, Component.literal(text), x + PADDING, y, 0xFFFFFFFF);
+    }
+
+    private static void drawBar(GuiGraphics graphics, int x, int y, int width,
+                                double progress, int color) {
+        int safeWidth = Math.max(0, width);
+        double clampedProgress = Math.max(0.0D, Math.min(1.0D, progress));
+        graphics.fill(x, y, x + safeWidth, y + BAR_HEIGHT, 0xFF343B45);
+        int filledWidth = (int) Math.round(safeWidth * clampedProgress);
+        if (filledWidth > 0) {
+            graphics.fill(x, y, x + filledWidth, y + BAR_HEIGHT, color);
+        }
     }
 }
