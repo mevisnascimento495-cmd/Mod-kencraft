@@ -82,14 +82,17 @@ public final class KenCraftStatusHud {
 
         int width = Math.min(minecraft.getWindow().getGuiScaledWidth() - 16,
                 Math.max(MIN_WIDTH, longestLine + PADDING * 2));
-        int contentHeight;
-        if (noRace) {
-            contentHeight = 62;
-        } else {
-            int rows = names.length;
-            contentHeight = 34 + rows * LINE_HEIGHT + 25 + 24 + (hasJio ? 24 : 0);
+        int contentHeight = 36;
+        contentHeight += noRace ? LINE_HEIGHT : names.length * LINE_HEIGHT;
+        contentHeight += 3 + 11 + BAR_HEIGHT + 5;
+        if (!noRace && hasJio) {
+            contentHeight += 11 + BAR_HEIGHT + 5;
         }
-        int height = Math.min(contentHeight, minecraft.getWindow().getGuiScaledHeight() - 16);
+        if (!noRace) {
+            contentHeight += LINE_HEIGHT + 9;
+        }
+        contentHeight += 5;
+        int height = contentHeight;
 
         graphics.fill(x, y, x + width, y + height, 0xB0101018);
         graphics.fill(x, y, x + width, y + 2, 0xFF7AD7FF);
