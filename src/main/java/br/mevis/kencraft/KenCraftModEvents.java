@@ -37,4 +37,3 @@ import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
    if(CreativeModeTabs.COMBAT.equals(event.getTabKey())){event.accept(KenCraftItems.ARF_UNIFORM_CHESTPLATE.get());event.accept(KenCraftItems.ARF_UNIFORM_LEGGINGS.get());}
   }
  }
-}
