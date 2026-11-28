@@ -2,9 +2,9 @@
 
 ## Objetivo
 
-Este documento registra a divisão atual de responsabilidades e os pontos de
-compatibilidade que devem ser respeitados durante a manutenção. A organização
-é conservadora: não altera regras de jogo nem formatos de dados salvos.
+Este documento registra a divisão de responsabilidades e os pontos de
+compatibilidade que devem ser respeitados durante a manutenção. As refatorações
+de organização não devem alterar regras de jogo nem formatos de dados salvos.
 
 ## Pacotes
 
@@ -13,7 +13,7 @@ compatibilidade que devem ser respeitados durante a manutenção. A organizaçã
 | `br.mevis.kencraft` | Inicialização do mod e coordenação dos registros. |
 | `client` | Telas, HUD, entrada do jogador, renderização, modelos e animações. |
 | `data` | Attachments, codecs e estados persistentes. |
-| `entity` | Entidades e NPCs. |
+| `entity` | Entidades, registros de tipos e NPCs. |
 | `event` | Eventos, comandos e regras dos sistemas de jogo. |
 | `item` | Itens e seus registros. |
 | `menu` | Menus e tipos de menu. |
@@ -31,6 +31,13 @@ compatibilidade que devem ser respeitados durante a manutenção. A organizaçã
   exista uma textura de fundo associada a elas.
 - `KenCraftGuideScreen` é o manual/guia, separado da interface de status.
 
+## Entidades e registros
+
+- `KenCraftEntities` contém somente os registros dos tipos de entidade.
+- `HomareEntity` contém o comportamento compartilhado pelos NPCs Shin e Kaori.
+- Os IDs registrados devem permanecer estáveis para preservar entidades e ovos
+  de invocação existentes.
+
 ## Persistência e compatibilidade
 
 Os dados em `data` usam codecs para salvar e sincronizar estados. Trate como
@@ -40,8 +47,9 @@ contratos persistentes:
 - ordem e tipos dos valores nos stream codecs;
 - IDs de entidades, itens, menus e recursos.
 
-Uma refatoração pode mover métodos e classes, mas não deve renomear chaves
-persistidas, mudar a ordem do protocolo ou remover campos sem migração.
+As reorganizações de `PlayerData` e `StoryProgress` mantêm os mesmos campos,
+chaves, valores padrão e a ordem de sincronização. Não renomeie chaves nem altere
+a estrutura persistida sem uma migração compatível.
 
 ## Fluxos de reset de Onoki
 
@@ -54,9 +62,10 @@ na interface e o preço debitado no servidor precisam coincidir.
 
 ## Animações em primeira pessoa
 
-Existem implementações V1 e V2. Antes de consolidá-las, comparar em jogo as
-mãos afetadas, estados de Jio/Kikan e transformações aplicadas por frame. Remover
-uma implementação apenas após confirmar que não há diferença funcional.
+- `PlayerAnimationFirstPersonHooksV2` controla a mão principal.
+- `PlayerAnimationFirstPersonHooks` mantém a animação legada da mão secundária.
+- Os handlers não devem processar a mesma mão, pois as transformações de pose
+  poderiam se acumular no mesmo evento de renderização.
 
 ## Processo seguro de alteração
 

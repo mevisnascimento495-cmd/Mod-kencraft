@@ -9,13 +9,12 @@ Plataforma
 - Mod ID: kencraft
 
 Estrutura do código
-- br.mevis.kencraft: inicialização e registro central do mod.
+- br.mevis.kencraft: inicialização e coordenação dos registros.
 - client: telas, HUD, teclas, renderizadores, modelos e animações.
-- data: attachments e dados persistentes do jogador, raça, clã, talentos,
-  estado espiritual e progresso de história.
-- entity: entidades e NPCs.
+- data: attachments, codecs e dados persistentes do jogador e da história.
+- entity: registros de entidades e implementações de NPCs.
 - event: eventos do NeoForge, comandos e regras dos sistemas de jogo.
-- item: itens e registro de itens.
+- item: itens, materiais de armadura e ovos de invocação.
 - menu: menus de inventário.
 - movement: sistemas de movimentação.
 - world: geração, posicionamento, decoração e loot de estruturas.
@@ -33,17 +32,17 @@ No Android, a compilação pode ser feita pelo GitHub Actions; consulte
 .github/workflows/build-kencraft.yml e baixe o artefato da execução concluída.
 
 Cuidados de manutenção
-- Não altere a ordem/campos dos Codec e StreamCodec de dados persistentes sem
+- Não altere nomes/campos de Codec nem a ordem dos valores dos StreamCodec sem
   uma migração compatível. Isso pode invalidar dados de mundos existentes.
 - Antes de remover uma classe, pesquise todas as referências e eventos inscritos.
 - KenCraftScreen é uma tela legada ainda referenciada por JioClientOverride.
   KenCraftScreenV2 é a interface ampliada aberta pelo fluxo principal atual.
   Mantenha ambas até migrar e validar a dependência legada.
-- Os hooks de animação em primeira pessoa V1/V2 precisam ser comparados em jogo
-  antes de remover qualquer um; não presumir que são intercambiáveis.
-- Os resets da conversa inicial de Onoki e da Loja de Pontos são fluxos distintos.
-  A conversa inicial mantém custo próprio; a loja deve permanecer consistente
-  com os valores exibidos na interface.
+- O hook V2 anima a mão principal; o hook legado anima a mão secundária.
+  Não volte a registrar ambos para a mesma mão, pois as transformações podem
+  se acumular durante RenderHandEvent.
+- Os resets da conversa inicial de Onoki e da Loja de Pontos são fluxos distintos:
+  a conversa inicial mantém custo de 10 XP e a loja mantém custo de 100 XP.
 - Preserve IDs de registro, nomes de attachments, chaves de dados, comandos,
   diálogos e nomes de recursos para não quebrar mundos e configurações existentes.
 
