@@ -1,6 +1,7 @@
 package br.mevis.kencraft.event;
 
 import br.mevis.kencraft.KenCraft;
+import br.mevis.kencraft.event.KenCraftNpcSpawn;
 import br.mevis.kencraft.world.AbandonedHospitalStructureGenerator;
 import br.mevis.kencraft.world.ArfBaseStructureGenerator;
 import br.mevis.kencraft.world.JudicialStructureGenerator;
@@ -24,10 +25,10 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
      .then(Commands.literal("hospital").executes(ctx->locateHospital(ctx.getSource().getPlayerOrException())))
      .then(Commands.literal("arf").executes(ctx->locateArfBase(ctx.getSource().getPlayerOrException())))
      .then(Commands.literal("judiciario").executes(ctx->locateJudiciary(ctx.getSource().getPlayerOrException()))))
-    .then(Commands.literal("spawn").requires(s->s.hasPermission(2)).then(Commands.argument("entity",StringArgumentType.word()).suggests((c,b)->{for(var key:net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.keySet())if(key.getNamespace().equals(MOD_ID))b.suggest(key.getPath());return b.buildFuture();}).executes(ctx->spawnEntity(ctx.getSource().getPlayerOrException(),StringArgumentType.getString(ctx,"entity"))))));
+    .then(Commands.literal("spawn").requires(s->s.hasPermission(2)).then(Commands.argument("entity",StringArgumentType.word()).suggests((c,b)->{for(var key:net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.keySet())if(key.getNamespace().equals(KenCraft.MOD_ID))b.suggest(key.getPath());return b.buildFuture();}).executes(ctx->spawnEntity(ctx.getSource().getPlayerOrException(),StringArgumentType.getString(ctx,"entity"))))));
   }
   private static int spawnEntity(ServerPlayer player,String id){
-   var key=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(MOD_ID,id);var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElse(null);
+   var key=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,id);var type=net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(key).orElse(null);
    if(type==null){player.sendSystemMessage(Component.literal("§cNPC/entidade não encontrada: "+id));return 0;}
    var entity=type.create(player.serverLevel());if(entity==null){player.sendSystemMessage(Component.literal("§cNão foi possível criar: "+id));return 0;}
    entity.moveTo(player.getX(),player.getY(),player.getZ(),player.getYRot(),player.getXRot());player.serverLevel().addFreshEntity(entity);player.sendSystemMessage(Component.literal("§aCriado: "+id));return Command.SINGLE_SUCCESS;
