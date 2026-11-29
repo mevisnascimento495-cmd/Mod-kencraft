@@ -46,9 +46,10 @@ public final class KenCraftScreen extends Screen {
         for (String a : attrs) {
             int value = valueOf(d, a);
             boolean mental = a.equals("intelligence") || a.equals("perception") || a.equals("spiritual");
-            boolean xp = mental ? d.mentalXp() > 0 : d.physicalXp() > 0;
+            int xp = mental ? d.mentalXp() : d.physicalXp();
+            int cost = PlayerData.statusPointCost(value);
             Button plus = Button.builder(Component.literal("+"), b -> addStatus(a)).bounds(left + 340, y - 3, 24, 18).build();
-            plus.active = xp && value < PlayerData.MAX_STATUS;
+            plus.active = xp >= cost && value < PlayerData.MAX_STATUS;
             addRenderableWidget(plus);
             y += 28;
         }
@@ -99,6 +100,7 @@ public final class KenCraftScreen extends Screen {
         for (int i = 0; i < names.length; i++) {
             int v = valueOf(d, attrs[i]);
             g.drawString(font, Component.literal(names[i] + ": " + v + "/" + PlayerData.MAX_STATUS + " (" + PlayerData.spentPoints(v) + " points)"), left + 24, y, 0xFFFFFFFF);
+            g.drawString(font, Component.literal("Próximo ponto: " + PlayerData.statusPointCost(v) + " XP"), left + 24, y + 10, 0xFF9AAABA);
             y += 28;
         }
         g.drawString(font, Component.literal("XP Mental: " + d.mentalXp()), left + 24, top + 252, 0xFFB8C5D1);

@@ -56,8 +56,9 @@ public final class KenCraftStatusCommand {
         int xp = mental ? data.mentalXp() : data.physicalXp();
         int current = getStatus(data, key);
         int maxStatus = getStatusLimit(player);
-        if (xp <= 0) {
-            source.sendFailure(Component.literal("Você não possui XP suficiente para esse status."));
+        int cost = PlayerData.statusPointCost(current);
+        if (xp < cost) {
+            source.sendFailure(Component.literal("Você precisa de " + cost + " XP para aumentar esse status. Você tem " + xp + "."));
             return 0;
         }
         if (current >= maxStatus) {
@@ -66,11 +67,11 @@ public final class KenCraftStatusCommand {
         }
 
         PlayerData updated = data.withStatus(key, current + 1);
-        updated = updated.withXp(mental ? data.mentalXp() - 1 : data.mentalXp(),
-                physical ? data.physicalXp() - 1 : data.physicalXp());
+        updated = updated.withXp(mental ? data.mentalXp() - cost : data.mentalXp(),
+                physical ? data.physicalXp() - cost : data.physicalXp());
         player.setData(ModAttachments.PLAYER_DATA, updated);
 
-        source.sendSuccess(() -> Component.literal("KenCraft: " + displayName(key) + " agora está em " + (current + 1) + "/" + maxStatus + "."), true);
+        source.sendSuccess(() -> Component.literal("KenCraft: " + displayName(key) + " agora está em " + (current + 1) + "/" + maxStatus + " (-" + cost + " XP)."), true);
         return 1;
     }
 

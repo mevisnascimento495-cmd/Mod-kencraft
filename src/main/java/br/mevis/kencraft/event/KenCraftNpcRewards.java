@@ -14,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobCategory;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -29,22 +30,21 @@ public final class KenCraftNpcRewards {
 
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
 
-        // Every KenCraft entity awards KenCraft XP when killed.
-        // Rinkas use Physical XP; all other KenCraft entities use Mental XP.
+        // Only hostile KenCraft monsters award attribute XP. NPCs, shops and
+        // training entities cannot be farmed for progression.
         String namespace = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).getNamespace();
-        // Onoki has a dedicated 100/100 XP reward in OnokiRewardSystem.
-        // Exclude him here to prevent the generic +5 Mental XP from stacking.
-        if (KenCraft.MOD_ID.equals(namespace) && !(victim instanceof OnokiEntity)) {
-            boolean physical = victim instanceof RinkaEntity || victim instanceof RankCRinkaEntity;
+        if (KenCraft.MOD_ID.equals(namespace) && victim.getType().getCategory() == MobCategory.MONSTER) {
+            boolean physical = victim instanceof RinkaEntity;
+            int reward = Math.max(1, Math.min(20, (int) Math.ceil(victim.getMaxHealth() / 15.0D)));
             int mentalXp = data.mentalXp();
             int physicalXp = data.physicalXp();
 
             if (physical) {
-                physicalXp += 5;
-                player.sendSystemMessage(Component.literal(victim.getName().getString() + " derrotado: +5 XP Física."));
+                physicalXp += reward;
+                player.sendSystemMessage(Component.literal(victim.getName().getString() + " derrotado: +" + reward + " XP Física."));
             } else {
-                mentalXp += 5;
-                player.sendSystemMessage(Component.literal(victim.getName().getString() + " derrotado: +5 XP Mental."));
+                mentalXp += reward;
+                player.sendSystemMessage(Component.literal(victim.getName().getString() + " derrotado: +" + reward + " XP Mental."));
             }
 
             data = data.withXp(mentalXp, physicalXp);

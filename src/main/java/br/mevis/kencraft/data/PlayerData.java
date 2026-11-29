@@ -195,6 +195,11 @@ public record PlayerData(
         return Math.max(0, Math.min(MAX_STATUS, level) - MIN_STATUS);
     }
 
+    /** XP required to raise an attribute from its current value by one point. */
+    public static int statusPointCost(int currentLevel) {
+        return Math.max(MIN_STATUS, Math.min(MAX_STATUS, currentLevel));
+    }
+
     public double jioMultiplier() {
         return 1.0D + spentPoints(spiritualDevelopment) * 0.03D;
     }
