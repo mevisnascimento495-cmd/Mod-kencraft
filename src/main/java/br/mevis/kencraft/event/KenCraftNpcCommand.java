@@ -44,11 +44,19 @@ public final class KenCraftNpcCommand {
         // These commands can create NPCs, grant items, or directly alter progression/combat.
         // Keep the entire administrative/debug command tree restricted to server operators.
         dispatcher.register(Commands.literal("kencraft")
-                .requires(source -> source.hasPermission(2))
-                .then(Commands.literal("npcs").executes(context -> spawnNpcs(context.getSource())))
-                .then(Commands.literal("give").then(Commands.literal("jinsuikaku").executes(context -> giveJinsuikaku(context.getSource()))))
-                .then(Commands.literal("jio").then(Commands.literal("charge").executes(context -> chargeJio(context.getSource()))).then(Commands.literal("random").executes(context -> randomJioTechnique(context.getSource()))))
-                .then(Commands.literal("kikan").then(Commands.literal("random").executes(context -> randomKikan(context.getSource()))).then(Commands.literal("attack").then(Commands.argument("key", StringArgumentType.word()).executes(context -> kikanAttack(context.getSource(), StringArgumentType.getString(context, "key")))))));
+                .then(Commands.literal("npcs").requires(source -> source.hasPermission(2))
+                        .executes(context -> spawnNpcs(context.getSource())))
+                .then(Commands.literal("give").requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("jinsuikaku").executes(context -> giveJinsuikaku(context.getSource()))))
+                .then(Commands.literal("jio").requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("charge").executes(context -> chargeJio(context.getSource())))
+                        .then(Commands.literal("random").executes(context -> randomJioTechnique(context.getSource()))))
+                // Kikan is a normal player ability system; its commands must not inherit admin-only permissions.
+                .then(Commands.literal("kikan")
+                        .then(Commands.literal("random").executes(context -> randomKikan(context.getSource())))
+                        .then(Commands.literal("attack")
+                                .then(Commands.argument("key", StringArgumentType.word())
+                                        .executes(context -> kikanAttack(context.getSource(), StringArgumentType.getString(context, "key")))))));
     }
 
     private static int spawnNpcs(CommandSourceStack source) {

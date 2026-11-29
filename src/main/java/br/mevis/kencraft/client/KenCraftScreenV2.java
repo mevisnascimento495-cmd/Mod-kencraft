@@ -126,11 +126,12 @@ public final class KenCraftScreenV2 extends Screen {
 
     private void initKikan() {
         PlayerData d = data();
-        if ((d.race() == Race.RINKA || d.race() == Race.HYBRID)
-                && d.canUseKikan() && "NONE".equals(d.kikanType())) {
-            addRenderableWidget(Button.builder(Component.literal("ALEATÓRIO"),
+        if (d.canUseKikan() && "NONE".equals(d.kikanType())) {
+            Button random = Button.builder(Component.literal("ALEATÓRIO"),
                     b -> command("kencraft kikan random"))
-                    .bounds(contentLeft + 8, top + 246, Math.max(130, contentWidth - 16), 22).build());
+                    .bounds(contentLeft + 8, top + 246, Math.max(130, contentWidth - 16), 22).build();
+            random.active = d.race() != Race.RINKA || !"NONE".equalsIgnoreCase(d.rinkaClass());
+            addRenderableWidget(random);
         }
     }
 
@@ -259,6 +260,11 @@ public final class KenCraftScreenV2 extends Screen {
                     contentLeft + 10, top + 130, TEXT);
             return;
         }
+        if (d.race() == Race.HUMAN && d.arfClass() < 4) {
+            g.drawString(font, Component.literal("Requisito: Investigador de Quarta Classe ou superior."),
+                    contentLeft + 10, top + 130, TEXT);
+            return;
+        }
         String technique = PlayerData.normalizeTechnique(d.jioTechnique());
         int maxJio = d.race() == Race.HUMAN ? d.calculatedHumanMaxJio() : d.maxJio();
         drawInfoRow(g, "Jio disponível", d.jio() + "/" + maxJio, top + 126);
@@ -286,9 +292,15 @@ public final class KenCraftScreenV2 extends Screen {
         drawInfoRow(g, "Classe Rinka", d.rinkaClass(), top + 130);
         drawInfoRow(g, "Jinsuikaku", String.valueOf(d.jinsuikakuConsumed()), top + 160);
         drawInfoRow(g, "Kikan", prettyKikan(d.kikanType()), top + 190);
-        if (!d.canUseKikan()) {
-            g.drawString(font, Component.literal("Requisito: alcançar a Classe C."),
+        if (d.race() == Race.RINKA && "NONE".equalsIgnoreCase(d.rinkaClass())) {
+            g.drawString(font, Component.literal("Requisito: avançar na progressão Rinka."),
                     contentLeft + 10, top + 222, WARNING);
+        } else if ("NONE".equals(d.kikanType())) {
+            g.drawString(font, Component.literal("Use ALEATÓRIO para obter sua Kikan."),
+                    contentLeft + 10, top + 222, WARNING);
+        } else {
+            g.drawString(font, Component.literal("Z / C: usar habilidades Kikan."),
+                    contentLeft + 10, top + 222, MUTED);
         }
     }
 
