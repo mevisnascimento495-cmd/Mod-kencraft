@@ -39,8 +39,6 @@ public final class KikakogouSystem {
     private static final ResourceLocation ARMOR_LOCK_ID = ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "kikakogou_armor_lock");
     private static final ResourceLocation CROCODILE_SLOW_ID = ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "kikakogou_crocodile_slow");
     private static final String SLAM_ARMED = "kencraft_kikakogou_slam_armed";
-    private static final String LAST_Z = "kencraft_kikakogou_last_z";
-    private static final String LAST_C = "kencraft_kikakogou_last_c";
     private static final String HALLUCINATION = "kencraft_kikakogou_hallucination";
     private static final String HALLUCINATION_TARGET_ID = "kencraft_kikakogou_hallucination_target";
     private static final String SCORPION_STING_TICKS = "kencraft_kikakogou_scorpion_sting_ticks";
@@ -120,12 +118,11 @@ public final class KikakogouSystem {
     }
 
     private static int crocodileBarragem(ServerPlayer player) {
-        long now = player.tickCount;
-        if (now - player.getPersistentData().getLong(LAST_Z) < 10) return 0;
-        player.getPersistentData().putLong(LAST_Z, now);
+        if (!abilityReady(player, "crocodile_z")) return 0;
         AABB area = player.getBoundingBox().inflate(3.0D, 1.5D, 3.0D);
         List<LivingEntity> targets = player.level().getEntitiesOfClass(LivingEntity.class, area, target -> target != player && target.isAlive());
         if (targets.isEmpty()) return 0;
+        startAbilityCooldown(player, "crocodile_z", 5);
         float damage = 4.0F + Math.max(0, player.getData(ModAttachments.PLAYER_DATA).strength() - 1) * 0.35F;
         for (LivingEntity target : targets) for (int i = 0; i < 5; i++) target.hurt(player.damageSources().playerAttack(player), damage);
         player.serverLevel().sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 1.0D, player.getZ(), 12, 0.6D, 0.7D, 0.6D, 0.05D);
@@ -133,9 +130,8 @@ public final class KikakogouSystem {
     }
 
     private static int crocodileSuperJump(ServerPlayer player) {
-        long now = player.tickCount;
-        if (now - player.getPersistentData().getLong(LAST_C) < 20 || !player.onGround()) return 0;
-        player.getPersistentData().putLong(LAST_C, now);
+        if (!player.onGround() || !abilityReady(player, "crocodile_c")) return 0;
+        startAbilityCooldown(player, "crocodile_c", 8);
         player.getPersistentData().putBoolean(SLAM_ARMED, true);
         player.setDeltaMovement(player.getDeltaMovement().x, 1.15D, player.getDeltaMovement().z);
         player.hurtMarked = true;
@@ -143,13 +139,11 @@ public final class KikakogouSystem {
     }
 
     private static int scorpionSting(ServerPlayer player) {
-        long now = player.tickCount;
-        if (now - player.getPersistentData().getLong(LAST_Z) < 20) return 0;
-
+        if (!abilityReady(player, "scorpion_z")) return 0;
         LivingEntity target = nearestTarget(player, 4.5D);
         if (target == null) return 0;
 
-        player.getPersistentData().putLong(LAST_Z, now);
+        startAbilityCooldown(player, "scorpion_z", 5);
         player.getPersistentData().putInt(SCORPION_STING_TARGET_ID, target.getId());
         player.getPersistentData().putInt(SCORPION_STING_TICKS, SCORPION_STING_CONTACT_TICKS);
         return 1;
@@ -170,7 +164,8 @@ public final class KikakogouSystem {
     }
 
     private static int scorpionHallucination(ServerPlayer player) {
-        if (player.getPersistentData().getInt(HALLUCINATION) > 0) return 0;
+        if (player.getPersistentData().getInt(HALLUCINATION) > 0
+                || !abilityReady(player, "scorpion_c")) return 0;
 
         LivingEntity target = nearestTarget(player, 10.0D);
         if (target == null) {
@@ -178,6 +173,7 @@ public final class KikakogouSystem {
             return 0;
         }
 
+        startAbilityCooldown(player, "scorpion_c", 20);
         player.getPersistentData().putInt(HALLUCINATION, HALLUCINATION_TICKS);
         player.getPersistentData().putInt(HALLUCINATION_TARGET_ID, target.getId());
         player.sendSystemMessage(Component.literal("Alucinações aplicadas ao alvo mais próximo por 10s."));
@@ -185,12 +181,11 @@ public final class KikakogouSystem {
     }
 
     private static int tentacleWhip(ServerPlayer player) {
-        long now = player.tickCount;
-        if (now - player.getPersistentData().getLong(LAST_Z) < 15) return 0;
-        player.getPersistentData().putLong(LAST_Z, now);
+        if (!abilityReady(player, "tentacle_z")) return 0;
         AABB area = player.getBoundingBox().inflate(5.0D, 1.8D, 5.0D);
         List<LivingEntity> targets = player.level().getEntitiesOfClass(LivingEntity.class, area, target -> target != player && target.isAlive());
         if (targets.isEmpty()) return 0;
+        startAbilityCooldown(player, "tentacle_z", 5);
         for (LivingEntity target : targets) {
             target.hurt(player.damageSources().playerAttack(player), 6.0F);
             Vec3 away = target.position().subtract(player.position());
@@ -203,18 +198,35 @@ public final class KikakogouSystem {
     }
 
     private static int tentacleGrab(ServerPlayer player) {
-        long now = player.tickCount;
-        if (now - player.getPersistentData().getLong(LAST_C) < 20) return 0;
-        player.getPersistentData().putLong(LAST_C, now);
+        if (!abilityReady(player, "tentacle_c")) return 0;
         LivingEntity target = nearestTarget(player, 8.0D);
         if (target == null) return 0;
         Vec3 delta = player.position().add(0.0D, 1.0D, 0.0D).subtract(target.position());
         if (delta.lengthSqr() < 0.0001D) return 0;
+        startAbilityCooldown(player, "tentacle_c", 8);
         Vec3 pull = delta.normalize().scale(Math.min(1.4D, Math.max(0.4D, delta.length() * 0.22D)));
         target.setDeltaMovement(pull.x, 0.35D, pull.z);
         target.hurtMarked = true;
         target.hurt(player.damageSources().playerAttack(player), 3.0F);
         return 1;
+    }
+
+    private static boolean abilityReady(ServerPlayer player, String abilityId) {
+        String key = "kencraft_kikakogou_cooldown_" + abilityId;
+        long remainingTicks = player.getPersistentData().getLong(key) - player.level().getGameTime();
+        if (remainingTicks <= 0) return true;
+        int remainingSeconds = (int) Math.ceil(remainingTicks / 20.0D);
+        player.sendSystemMessage(Component.literal("Habilidade em recarga: " + remainingSeconds + "s."));
+        return false;
+    }
+
+    private static void startAbilityCooldown(ServerPlayer player, String abilityId, int baseCooldownSeconds) {
+        PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
+        int intelligence = Math.max(1, data.intelligence());
+        double reduction = Math.min(0.20D, (intelligence - 1) * 0.005D);
+        int cooldownTicks = (int) Math.ceil(baseCooldownSeconds * 20.0D * (1.0D - reduction));
+        String key = "kencraft_kikakogou_cooldown_" + abilityId;
+        player.getPersistentData().putLong(key, player.level().getGameTime() + cooldownTicks);
     }
 
     private static LivingEntity nearestTarget(ServerPlayer player, double radius) {
