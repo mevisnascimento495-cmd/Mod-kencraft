@@ -7,6 +7,7 @@ import br.mevis.kencraft.data.Race;
 import br.mevis.kencraft.entity.ArfInvestigatorEntity;
 import br.mevis.kencraft.entity.RankCRinkaEntity;
 import br.mevis.kencraft.entity.RinkaEntity;
+import br.mevis.kencraft.entity.OnokiEntity;
 import br.mevis.kencraft.entity.RishinEntity;
 import br.mevis.kencraft.item.KenCraftItems;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,7 +32,9 @@ public final class KenCraftNpcRewards {
         // Every KenCraft entity awards KenCraft XP when killed.
         // Rinkas use Physical XP; all other KenCraft entities use Mental XP.
         String namespace = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).getNamespace();
-        if (KenCraft.MOD_ID.equals(namespace)) {
+        // Onoki has a dedicated 100/100 XP reward in OnokiRewardSystem.
+        // Exclude him here to prevent the generic +5 Mental XP from stacking.
+        if (KenCraft.MOD_ID.equals(namespace) && !(victim instanceof OnokiEntity)) {
             boolean physical = victim instanceof RinkaEntity || victim instanceof RankCRinkaEntity;
             int mentalXp = data.mentalXp();
             int physicalXp = data.physicalXp();
