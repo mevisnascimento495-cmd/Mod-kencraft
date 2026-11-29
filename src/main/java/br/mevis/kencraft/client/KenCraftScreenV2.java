@@ -4,6 +4,7 @@ import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
 import br.mevis.kencraft.data.Race;
 import br.mevis.kencraft.data.SpiritualState;
+import br.mevis.kencraft.data.StoryProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -85,6 +86,7 @@ public final class KenCraftScreenV2 extends Screen {
         String[] attrs = d.race() == Race.RINKA
                 ? new String[]{"strength", "defense", "intelligence", "speed", "genetics"}
                 : new String[]{"strength", "life", "perception", "spiritual", "speed"};
+        int maxStatus = statusLimit();
         int rowY = top + 119;
         for (String attr : attrs) {
             int value = valueOf(d, attr);
@@ -93,7 +95,7 @@ public final class KenCraftScreenV2 extends Screen {
             Button plus = Button.builder(Component.literal("+"),
                     b -> command("kencraft status add " + attr))
                     .bounds(contentLeft + contentWidth - 34, rowY - 4, 25, 20).build();
-            plus.active = hasXp && value < PlayerData.MAX_STATUS;
+            plus.active = hasXp && value < maxStatus;
             addRenderableWidget(plus);
             rowY += 27;
         }
@@ -225,7 +227,7 @@ public final class KenCraftScreenV2 extends Screen {
     }
 
     private void renderStatus(GuiGraphics g, PlayerData d) {
-        renderSectionTitle(g, "ATRIBUTOS", "Distribua seus pontos de evolução.");
+        renderSectionTitle(g, "ATRIBUTOS", "Distribua pontos de evolução. Limite atual: " + statusLimit() + ".");
         String[] names = d.race() == Race.RINKA
                 ? new String[]{"Força", "Defesa / Resistência", "Inteligência", "Velocidade", "Genética"}
                 : new String[]{"Força", "Vida", "Percepção", "Desenv. espiritual", "Velocidade"};
@@ -238,7 +240,7 @@ public final class KenCraftScreenV2 extends Screen {
             int rowTop = y - 6;
             g.fill(contentLeft + 6, rowTop, left + menuWidth - 14, rowTop + 23, PANEL_LIGHT);
             g.drawString(font, Component.literal(names[i]), contentLeft + 13, y, TEXT);
-            String valueText = value + "/" + PlayerData.MAX_STATUS;
+            String valueText = value + "/" + statusLimit();
             g.drawString(font, Component.literal(valueText),
                     contentLeft + contentWidth - font.width(valueText) - 48, y, ACCENT);
             y += 27;
@@ -327,6 +329,13 @@ public final class KenCraftScreenV2 extends Screen {
             case "life" -> d.life();
             default -> 1;
         };
+    }
+
+    private int statusLimit() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return 20;
+        StoryProgress progress = mc.player.getData(ModAttachments.STORY_PROGRESS);
+        return progress.stage() >= 2 ? PlayerData.MAX_STATUS : 20;
     }
 
     private PlayerData data() {
