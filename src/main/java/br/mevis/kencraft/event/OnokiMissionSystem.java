@@ -75,6 +75,8 @@ public final class OnokiMissionSystem {
 
     @SubscribeEvent
     public static void onChat(ServerChatEvent event) {
+        // Respect commands already consumed by higher-priority chat handlers.
+        if (event.isCanceled()) return;
         ServerPlayer player = event.getPlayer();
         StoryProgress progress = player.getData(ModAttachments.STORY_PROGRESS);
         String message = event.getRawText().trim().toLowerCase(Locale.ROOT);
