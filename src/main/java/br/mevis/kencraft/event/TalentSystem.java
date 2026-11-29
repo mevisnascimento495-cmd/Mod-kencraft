@@ -98,6 +98,10 @@ public final class TalentSystem {
             player.sendSystemMessage(Component.literal("§cVocê ainda não possui um talento. Fale com Akio e use a opção Talentos para girar a roleta."));
             return;
         }
+        if (talent.activeTicks() > 0) {
+            player.sendSystemMessage(Component.literal("§cSeu talento já está ativo. Aguarde o efeito terminar para usá-lo novamente."));
+            return;
+        }
         switch (talent.talent()) {
             case "FORCA" -> activateStrength(player);
             case "VELOCIDADE" -> activateSpeed(player);
