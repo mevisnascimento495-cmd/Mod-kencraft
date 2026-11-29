@@ -107,16 +107,59 @@ public final class KenCraftNpcCommand {
         if (!(source.getEntity() instanceof ServerPlayer player)) return 0;
         PlayerData data=player.getData(ModAttachments.PLAYER_DATA); if (!data.canUseKikan() || "NONE".equals(data.kikanType())) { source.sendFailure(Component.literal("Você precisa ser Rinka/Híbrido e girar uma Kikan primeiro.")); return 0; }
         String attackKey=key.toLowerCase(Locale.ROOT); if (!attackKey.equals("z")&&!attackKey.equals("c")) return 0;
-        if ("BUTTERFLY_TENTACLE".equals(data.kikanType())) { if (!"z".equals(attackKey)) return butterflySlowPoison(player); LivingEntity target=nearestTarget(player,8.0D); if(target==null)return 0; KikanSpecialSystem.startButterflyHallucination(player,target); player.swing(net.minecraft.world.InteractionHand.MAIN_HAND); return 1; }
-        if ("LIZARD_CROCODILE_TAIL".equals(data.kikanType())) { if("z".equals(attackKey))return lizardExplosion(player); LivingEntity target=nearestTarget(player,4.5D); if(target==null)return 0; target.hurt(player.damageSources().playerAttack(player),14.0F+Math.max(0,data.strength()-1)*0.5F); target.addEffect(new net.minecraft.world.effect.MobEffectInstance(KenCraftEffects.QUEBRA_DE_MEMBROS,30*20,0,false,true)); player.swing(net.minecraft.world.InteractionHand.MAIN_HAND); return 1; }
+        if ("BUTTERFLY_TENTACLE".equals(data.kikanType())) {
+            if ("z".equals(attackKey)) return butterflySlowPoison(player);
+            if (!kikanAbilityReady(player, "butterfly_c")) return 0;
+            LivingEntity target=nearestTarget(player,8.0D); if(target==null)return 0;
+            startKikanCooldown(player, "butterfly_c", 25);
+            KikanSpecialSystem.startButterflyHallucination(player,target); player.swing(net.minecraft.world.InteractionHand.MAIN_HAND); return 1;
+        }
+        if ("LIZARD_CROCODILE_TAIL".equals(data.kikanType())) {
+            if ("z".equals(attackKey)) return lizardExplosion(player);
+            if (!kikanAbilityReady(player, "lizard_c")) return 0;
+            LivingEntity target=nearestTarget(player,4.5D); if(target==null)return 0;
+            startKikanCooldown(player, "lizard_c", 12);
+            target.hurt(player.damageSources().playerAttack(player),14.0F+Math.max(0,data.strength()-1)*0.5F); target.addEffect(new net.minecraft.world.effect.MobEffectInstance(KenCraftEffects.QUEBRA_DE_MEMBROS,30*20,0,false,true)); player.swing(net.minecraft.world.InteractionHand.MAIN_HAND); return 1;
+        }
         List<LivingEntity> targets=player.serverLevel().getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(4.0D),entity->entity!=player&&entity.isAlive()); LivingEntity target=targets.stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null); if(target==null)return 0;
         float damage=attackKey.equals("z")?6.0F:9.0F; target.hurt(player.damageSources().playerAttack(player),damage);
         switch(data.kikanType()){case "TENTACLE"->target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,60,attackKey.equals("c")?1:0));case "SCORPION_TAIL"->target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON,attackKey.equals("c")?100:60,0));case "CROCODILE_TAIL"->target.setDeltaMovement(target.getDeltaMovement().add(player.getLookAngle().scale(0.45D)));default->{ }}
         player.swing(net.minecraft.world.InteractionHand.MAIN_HAND); return 1;
     }
 
-    private static int butterflySlowPoison(ServerPlayer player){LivingEntity target=nearestTarget(player,8.0D);if(target==null)return 0;target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,30*20,1));target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON,30*20,0));target.hurt(player.damageSources().playerAttack(player),5.0F+Math.max(0,player.getData(ModAttachments.PLAYER_DATA).strength()-1)*0.25F);player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);return 1;}
-    private static int lizardExplosion(ServerPlayer player){ServerLevel level=player.serverLevel();level.explode(player,player.getX(),player.getY(),player.getZ(),2.5F,false,net.minecraft.world.level.Level.ExplosionInteraction.NONE);for(LivingEntity target:level.getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(4.0D),entity->entity!=player&&entity.isAlive())){target.hurt(player.damageSources().playerAttack(player),8.0F);Vec3 away=target.position().subtract(player.position());Vec3 horizontal=new Vec3(away.x,0.0D,away.z);if(horizontal.lengthSqr()>0.0001D)horizontal=horizontal.normalize().scale(0.45D);target.setDeltaMovement(horizontal.x,1.05D,horizontal.z);target.hurtMarked=true;}player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);return 1;}
+    private static boolean kikanAbilityReady(ServerPlayer player, String abilityId) {
+        String key = "kencraft_kikan_cooldown_" + abilityId;
+        long remainingTicks = player.getPersistentData().getLong(key) - player.level().getGameTime();
+        if (remainingTicks <= 0) return true;
+        int remainingSeconds = (int) Math.ceil(remainingTicks / 20.0D);
+        player.sendSystemMessage(Component.literal("Kikan em recarga: " + remainingSeconds + "s."));
+        return false;
+    }
+
+    private static void startKikanCooldown(ServerPlayer player, String abilityId, int baseCooldownSeconds) {
+        int intelligence = Math.max(1, player.getData(ModAttachments.PLAYER_DATA).intelligence());
+        double reduction = Math.min(0.20D, (intelligence - 1) * 0.005D);
+        int cooldownTicks = (int) Math.ceil(baseCooldownSeconds * 20.0D * (1.0D - reduction));
+        player.getPersistentData().putLong("kencraft_kikan_cooldown_" + abilityId, player.level().getGameTime() + cooldownTicks);
+    }
+
+    private static int butterflySlowPoison(ServerPlayer player) {
+        if (!kikanAbilityReady(player, "butterfly_z")) return 0;
+        LivingEntity target=nearestTarget(player,8.0D); if(target==null)return 0;
+        startKikanCooldown(player, "butterfly_z", 8);
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,30*20,1));
+        target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON,30*20,0));
+        target.hurt(player.damageSources().playerAttack(player),5.0F+Math.max(0,player.getData(ModAttachments.PLAYER_DATA).strength()-1)*0.25F);
+        player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);return 1;
+    }
+
+    private static int lizardExplosion(ServerPlayer player) {
+        if (!kikanAbilityReady(player, "lizard_z")) return 0;
+        startKikanCooldown(player, "lizard_z", 12);
+        ServerLevel level=player.serverLevel();level.explode(player,player.getX(),player.getY(),player.getZ(),2.5F,false,net.minecraft.world.level.Level.ExplosionInteraction.NONE);
+        for(LivingEntity target:level.getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(4.0D),entity->entity!=player&&entity.isAlive())){target.hurt(player.damageSources().playerAttack(player),8.0F);Vec3 away=target.position().subtract(player.position());Vec3 horizontal=new Vec3(away.x,0.0D,away.z);if(horizontal.lengthSqr()>0.0001D)horizontal=horizontal.normalize().scale(0.45D);target.setDeltaMovement(horizontal.x,1.05D,horizontal.z);target.hurtMarked=true;}
+        player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);return 1;
+    }
     private static LivingEntity nearestTarget(ServerPlayer player,double radius){return player.serverLevel().getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(radius),entity->entity!=player&&entity.isAlive()).stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);}
     private static String prettyKikan(String type){return switch(type){case "CROCODILE_TAIL"->"Cauda de crocodilo";case "TENTACLE"->"Tentáculo";case "SCORPION_TAIL"->"Cauda de escorpião";case "BUTTERFLY_TENTACLE"->"Borboleta";case "LIZARD_CROCODILE_TAIL"->"Lagarto";default->"Nenhuma";};}
 }
