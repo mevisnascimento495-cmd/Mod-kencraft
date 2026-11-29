@@ -284,7 +284,7 @@ public final class KenCraftScreenV2 extends Screen {
             return;
         }
         String technique = PlayerData.normalizeTechnique(d.jioTechnique());
-        int maxJio = d.race() == Race.HUMAN ? d.calculatedHumanMaxJio() : d.maxJio();
+        int maxJio = d.maxJio();
         drawInfoRow(g, "Jio disponível", d.jio() + "/" + maxJio, top + 126);
         drawInfoRow(g, "Técnica", prettyJio(technique), top + 155);
         drawInfoRow(g, "Habilidade equipada", (d.jioAbilitySlot() + 1) + "/3", top + 184);

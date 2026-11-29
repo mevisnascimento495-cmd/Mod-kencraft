@@ -110,7 +110,7 @@ public final class KenCraftScreen extends Screen {
     private void renderJio(GuiGraphics g, PlayerData d) {
         if (d.race() != Race.HUMAN) { g.drawString(font, Component.literal("Jio é exclusivo dos humanos."), left + 24, top + 112, 0xFFFFFFFF); return; }
         String technique = PlayerData.normalizeTechnique(d.jioTechnique());
-        g.drawString(font, Component.literal("Jio: " + d.jio() + "/" + d.calculatedHumanMaxJio()), left + 24, top + 112, 0xFF7AD7FF);
+        g.drawString(font, Component.literal("Jio: " + d.jio() + "/" + d.maxJio()), left + 24, top + 112, 0xFF7AD7FF);
         g.drawString(font, Component.literal("Técnica: " + prettyJio(technique)), left + 24, top + 132, 0xFFFFFFFF);
         g.drawString(font, Component.literal("Habilidade: " + (d.jioAbilitySlot() + 1) + "/3"), left + 24, top + 152, 0xFFFFFFFF);
         g.drawString(font, Component.literal("F usa a habilidade • G troca a habilidade"), left + 24, top + 176, 0xFFB8C5D1);
