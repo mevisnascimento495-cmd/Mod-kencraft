@@ -5,6 +5,8 @@ import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
 import br.mevis.kencraft.data.Race;
 import br.mevis.kencraft.entity.ArfInvestigatorEntity;
+import br.mevis.kencraft.entity.ArfGeneralEntity;
+import br.mevis.kencraft.entity.AodaiEntity;
 import br.mevis.kencraft.entity.RankCRinkaEntity;
 import br.mevis.kencraft.entity.RinkaEntity;
 import br.mevis.kencraft.entity.OnokiEntity;
@@ -30,10 +32,19 @@ public final class KenCraftNpcRewards {
 
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
 
-        // Only hostile KenCraft monsters award attribute XP. NPCs, shops and
-        // training entities cannot be farmed for progression.
         String namespace = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).getNamespace();
-        if (KenCraft.MOD_ID.equals(namespace) && victim.getType().getCategory() == MobCategory.MONSTER) {
+        boolean kenCraftEntity = KenCraft.MOD_ID.equals(namespace);
+        boolean hostileMonster = kenCraftEntity
+                && victim.getType().getCategory() == MobCategory.MONSTER;
+        // Combat NPCs also award Mental XP. Passive story/shop NPCs remain excluded.
+        // Onoki keeps his dedicated 100 Mental + 100 Physical XP reward.
+        boolean combatNpc = kenCraftEntity
+                && (victim instanceof AodaiEntity
+                || victim instanceof ArfInvestigatorEntity
+                || victim instanceof ArfGeneralEntity)
+                && !(victim instanceof OnokiEntity);
+
+        if (hostileMonster || combatNpc) {
             boolean physical = victim instanceof RinkaEntity;
             int reward = Math.max(1, Math.min(20, (int) Math.ceil(victim.getMaxHealth() / 15.0D)));
             int mentalXp = data.mentalXp();
