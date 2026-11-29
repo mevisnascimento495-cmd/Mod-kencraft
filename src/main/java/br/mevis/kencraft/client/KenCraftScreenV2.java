@@ -136,23 +136,38 @@ public final class KenCraftScreenV2 extends Screen {
     }
 
     private void initPointShop() {
+        PlayerData d = data();
+        boolean humanShop = d.race() == Race.HUMAN || d.race() == Race.HYBRID || d.race() == Race.JASHIN;
+        boolean rinkaShop = d.race() == Race.RINKA || d.race() == Race.HYBRID;
+        if ((shopChoice == 1 && !humanShop) || (shopChoice == 2 && !rinkaShop)) shopChoice = 0;
+
         int buttonWidth = Math.max(120, contentWidth - 16);
         int buttonX = contentLeft + 8;
         if (shopChoice == 0) {
-            addRenderableWidget(Button.builder(Component.literal("HUMANO"),
-                    b -> { shopChoice = 1; rebuildWidgets(); })
-                    .bounds(buttonX, top + 166, buttonWidth, 25).build());
-            addRenderableWidget(Button.builder(Component.literal("RINKA"),
-                    b -> { shopChoice = 2; rebuildWidgets(); })
-                    .bounds(buttonX, top + 199, buttonWidth, 25).build());
+            if (humanShop) {
+                Button human = Button.builder(Component.literal("HUMANO — 100 XP MENTAL"),
+                        b -> { shopChoice = 1; rebuildWidgets(); })
+                        .bounds(buttonX, top + 166, buttonWidth, 25).build();
+                human.active = d.mentalXp() >= 100;
+                addRenderableWidget(human);
+            }
+            if (rinkaShop) {
+                Button rinka = Button.builder(Component.literal("RINKA — 100 XP FÍSICA"),
+                        b -> { shopChoice = 2; rebuildWidgets(); })
+                        .bounds(buttonX, top + (humanShop ? 199 : 166), buttonWidth, 25).build();
+                rinka.active = d.physicalXp() >= 100;
+                addRenderableWidget(rinka);
+            }
         } else {
             String label = shopChoice == 1
                     ? "Reset de Técnica Jio — 100 XP Mental"
                     : "Reset de Kikan — 100 XP Física";
             String command = shopChoice == 1 ? "kencraft loja pontos humano" : "kencraft loja pontos rinka";
-            addRenderableWidget(Button.builder(Component.literal(label),
+            Button purchase = Button.builder(Component.literal(label),
                     b -> { chat(command); onClose(); })
-                    .bounds(buttonX, top + 166, buttonWidth, 29).build());
+                    .bounds(buttonX, top + 166, buttonWidth, 29).build();
+            purchase.active = shopChoice == 1 ? d.mentalXp() >= 100 : d.physicalXp() >= 100;
+            addRenderableWidget(purchase);
             addRenderableWidget(Button.builder(Component.literal("VOLTAR"),
                     b -> { shopChoice = 0; rebuildWidgets(); })
                     .bounds(buttonX, top + 204, buttonWidth, 22).build());
@@ -306,19 +321,28 @@ public final class KenCraftScreenV2 extends Screen {
 
     private void renderPointShop(GuiGraphics g) {
         renderSectionTitle(g, "LOJA DE PONTOS", "Serviços de redefinição de habilidades.");
+        PlayerData d = data();
         if (shopChoice == 0) {
-            g.drawString(font, Component.literal("Escolha a categoria da sua loja:"),
+            g.drawString(font, Component.literal("Escolha um serviço disponível para sua raça:"),
                     contentLeft + 10, top + 135, TEXT);
+            g.drawString(font, Component.literal("XP Mental: " + d.mentalXp()),
+                    contentLeft + 10, top + 235, MUTED);
+            g.drawString(font, Component.literal("XP Física: " + d.physicalXp()),
+                    contentLeft + 10, top + 250, MUTED);
         } else if (shopChoice == 1) {
             g.drawString(font, Component.literal("LOJA HUMANA"),
                     contentLeft + 10, top + 135, TEXT);
             g.drawString(font, Component.literal("Redefinir Técnica Jio custa 100 XP Mental."),
                     contentLeft + 10, top + 151, MUTED);
+            g.drawString(font, Component.literal("Seu saldo: " + d.mentalXp() + " XP Mental."),
+                    contentLeft + 10, top + 169, ACCENT);
         } else {
             g.drawString(font, Component.literal("LOJA RINKA"),
                     contentLeft + 10, top + 135, TEXT);
             g.drawString(font, Component.literal("Redefinir Kikan custa 100 XP Física."),
                     contentLeft + 10, top + 151, MUTED);
+            g.drawString(font, Component.literal("Seu saldo: " + d.physicalXp() + " XP Física."),
+                    contentLeft + 10, top + 169, ACCENT);
         }
     }
 

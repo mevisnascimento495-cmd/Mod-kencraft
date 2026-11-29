@@ -35,16 +35,13 @@ public final class OnokiPointShopChat {
             return;
         }
 
-        if (race == Race.HUMAN && !choice.equals("humano")) {
-            say(player, "Loja de Pontos: como Humano, escolha Humano.");
+        if (choice.equals("humano")
+                && race != Race.HUMAN && race != Race.HYBRID && race != Race.JASHIN) {
+            say(player, "Loja de Pontos: o reset de Técnica Jio está disponível para Humanos, Híbridos e Jashin.");
             return;
         }
-        if (race == Race.RINKA && !choice.equals("rinka")) {
-            say(player, "Loja de Pontos: como Rinka, escolha Rinka.");
-            return;
-        }
-        if (race != Race.HUMAN && race != Race.RINKA && race != Race.HYBRID && race != Race.JASHIN) {
-            say(player, "Loja de Pontos: sua raça não pode usar esta loja.");
+        if (choice.equals("rinka") && race != Race.RINKA && race != Race.HYBRID) {
+            say(player, "Loja de Pontos: o reset de Kikan está disponível para Rinkas e Híbridos.");
             return;
         }
 
