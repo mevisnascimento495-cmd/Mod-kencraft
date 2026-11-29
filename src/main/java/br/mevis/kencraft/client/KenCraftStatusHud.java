@@ -50,7 +50,7 @@ public final class KenCraftStatusHud {
 
         int health = (int) Math.ceil(minecraft.player.getHealth());
         int maxHealth = Math.max(1, (int) Math.ceil(minecraft.player.getMaxHealth()));
-        int maxJio = data.race() == Race.HUMAN ? data.calculatedHumanMaxJio() : data.maxJio();
+        int maxJio = data.maxJio();
 
         String[] names = rinka
                 ? new String[]{"Força", "Defesa/Resistência", "Inteligência", "Velocidade", "Genética"}

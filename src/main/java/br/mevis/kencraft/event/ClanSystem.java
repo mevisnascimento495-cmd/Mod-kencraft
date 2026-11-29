@@ -19,6 +19,7 @@ public final class ClanSystem {
     private static final String KIRISAI="KIRISAI", HIKARI="HIKARI", YAKUMORI="YAKUMORI";
     private static final String[] CLANS={KIRISAI,HIKARI,YAKUMORI};
     private static final ResourceLocation CLAN_LIFE_ID=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"clan_life");
+    private static final String JIO_REGEN_PROGRESS = "kencraft_jio_regen_progress";
     private ClanSystem(){}
     @SubscribeEvent public static void onPlayerTick(PlayerTickEvent.Post event){
         if(!(event.getEntity() instanceof ServerPlayer player)||player.level().isClientSide())return;
@@ -27,8 +28,37 @@ public final class ClanSystem {
         if(player.tickCount%5==0)applyLifeBonus(player);regenerateJio(player);
     }
     private static void applyLifeBonus(ServerPlayer player){String clan=player.getData(ModAttachments.CLAN_DATA).clan();double bonus=switch(clan){case KIRISAI->.10D;case HIKARI->.07D;case YAKUMORI->.20D;default->0D;};var health=player.getAttributes().getInstance(Attributes.MAX_HEALTH);health.addOrUpdateTransientModifier(new AttributeModifier(CLAN_LIFE_ID,bonus,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));if(player.getHealth()>player.getMaxHealth())player.setHealth(player.getMaxHealth());}
-    private static void regenerateJio(ServerPlayer player){PlayerData data=player.getData(ModAttachments.PLAYER_DATA);if((data.race()!=Race.HUMAN&&data.race()!=Race.HYBRID&&data.race()!=Race.JASHIN)||data.maxJio()<=0)return;double speed=jioRegenMultiplier(player);int interval=Math.max(1,(int)Math.round(20.0D/speed));if(player.tickCount%interval!=0)return;int max=maxJio(player,data);if(data.jio()<max)player.setData(ModAttachments.PLAYER_DATA,data.withJio(Math.min(max,data.jio()+1),max));}
-    public static int maxJio(ServerPlayer player,PlayerData data){int base=data.calculatedHumanMaxJio();return (int)Math.round(base*jioStockMultiplier(player));}
+    private static void regenerateJio(ServerPlayer player) {
+        PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
+        if (data.race() != Race.HUMAN && data.race() != Race.HYBRID && data.race() != Race.JASHIN) return;
+
+        int max = maxJio(player, data);
+        int current = Math.min(data.jio(), max);
+        if (data.maxJio() != max || data.jio() != current) {
+            data = data.withJio(current, max);
+            player.setData(ModAttachments.PLAYER_DATA, data);
+        }
+        if (current >= max) {
+            player.getPersistentData().putDouble(JIO_REGEN_PROGRESS, 0.0D);
+            return;
+        }
+
+        int regenerationPerSecond = 1 + PlayerData.spentPoints(data.spiritualDevelopment()) / 3;
+        double progress = player.getPersistentData().getDouble(JIO_REGEN_PROGRESS)
+                + regenerationPerSecond * jioRegenMultiplier(player) / 20.0D;
+        int gained = (int) Math.floor(progress);
+        progress -= gained;
+        int next = Math.min(max, current + gained);
+        if (next >= max) progress = 0.0D;
+        player.getPersistentData().putDouble(JIO_REGEN_PROGRESS, progress);
+        if (next > current) {
+            player.setData(ModAttachments.PLAYER_DATA, data.withJio(next, max));
+        }
+    }
+
+    public static int maxJio(ServerPlayer player, PlayerData data) {
+        return (int) Math.round(data.calculatedJioMax() * jioStockMultiplier(player));
+    }
     public static double jioRegenMultiplier(ServerPlayer player){return switch(player.getData(ModAttachments.CLAN_DATA).clan()){case KIRISAI->1.05D;case YAKUMORI->1.30D;default->1.0D;};}
     public static double jioStockMultiplier(ServerPlayer player){return switch(player.getData(ModAttachments.CLAN_DATA).clan()){case KIRISAI->1.05D;case YAKUMORI->1.30D;default->1.0D;};}
     public static double strengthMultiplier(ServerPlayer player){return HIKARI.equals(player.getData(ModAttachments.CLAN_DATA).clan())?1.03D:1.0D;}

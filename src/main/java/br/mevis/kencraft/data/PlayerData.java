@@ -199,10 +199,18 @@ public record PlayerData(
         return 1.0D + spentPoints(spiritualDevelopment) * 0.03D;
     }
 
-    public int calculatedHumanMaxJio() {
-        return race == Race.HUMAN
+    public double intelligenceCooldownReduction() {
+        return Math.min(0.20D, spentPoints(intelligence) * 0.0052D);
+    }
+
+    public int calculatedJioMax() {
+        return race == Race.HUMAN || race == Race.HYBRID || race == Race.JASHIN
                 ? (int) Math.round(100.0D * jioMultiplier())
                 : maxJio;
+    }
+
+    public int calculatedHumanMaxJio() {
+        return calculatedJioMax();
     }
 
     public static PlayerData forRinka() {

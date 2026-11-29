@@ -78,7 +78,7 @@ public final class KenCraftNpcCommand {
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
         boolean canJio = data.race() == Race.HUMAN || data.race() == Race.HYBRID || data.race() == Race.JASHIN;
         if (!canJio || (data.race() == Race.HUMAN && data.arfClass() < 4)) { source.sendFailure(Component.literal("Você precisa ter acesso ao Jio para carregá-lo.")); return 0; }
-        int max = Math.max(data.maxJio(), data.calculatedHumanMaxJio()); int next = Math.min(max, data.jio() + 2);
+        int max = ClanSystem.maxJio(player, data); int next = Math.min(max, data.jio() + 2);
         if (next == data.jio()) return 0;
         player.setData(ModAttachments.PLAYER_DATA,data.withJio(next,max)); return 1;
     }
@@ -121,7 +121,10 @@ public final class KenCraftNpcCommand {
             startKikanCooldown(player, "lizard_c", 12);
             target.hurt(player.damageSources().playerAttack(player),14.0F+Math.max(0,data.strength()-1)*0.5F); target.addEffect(new net.minecraft.world.effect.MobEffectInstance(KenCraftEffects.QUEBRA_DE_MEMBROS,30*20,0,false,true)); player.swing(net.minecraft.world.InteractionHand.MAIN_HAND); return 1;
         }
+        String abilityId = "basic_" + data.kikanType().toLowerCase(Locale.ROOT) + "_" + attackKey;
+        if (!kikanAbilityReady(player, abilityId)) return 0;
         List<LivingEntity> targets=player.serverLevel().getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(4.0D),entity->entity!=player&&entity.isAlive()); LivingEntity target=targets.stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null); if(target==null)return 0;
+        startKikanCooldown(player, abilityId, attackKey.equals("z") ? 5 : 8);
         float damage=attackKey.equals("z")?6.0F:9.0F; target.hurt(player.damageSources().playerAttack(player),damage);
         switch(data.kikanType()){case "TENTACLE"->target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,60,attackKey.equals("c")?1:0));case "SCORPION_TAIL"->target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON,attackKey.equals("c")?100:60,0));case "CROCODILE_TAIL"->target.setDeltaMovement(target.getDeltaMovement().add(player.getLookAngle().scale(0.45D)));default->{ }}
         player.swing(net.minecraft.world.InteractionHand.MAIN_HAND); return 1;
@@ -137,8 +140,7 @@ public final class KenCraftNpcCommand {
     }
 
     private static void startKikanCooldown(ServerPlayer player, String abilityId, int baseCooldownSeconds) {
-        int intelligence = Math.max(1, player.getData(ModAttachments.PLAYER_DATA).intelligence());
-        double reduction = Math.min(0.20D, (intelligence - 1) * 0.005D);
+        double reduction = player.getData(ModAttachments.PLAYER_DATA).intelligenceCooldownReduction();
         int cooldownTicks = (int) Math.ceil(baseCooldownSeconds * 20.0D * (1.0D - reduction));
         player.getPersistentData().putLong("kencraft_kikan_cooldown_" + abilityId, player.level().getGameTime() + cooldownTicks);
     }

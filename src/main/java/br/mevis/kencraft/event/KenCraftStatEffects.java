@@ -24,15 +24,14 @@ public final class KenCraftStatEffects {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
         if (player.tickCount % 5 != 0) return;
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
-        boolean kikakogouActive = player.getData(ModAttachments.KIKAKOGOU_STATE).active();
         var speed = player.getAttributes().getInstance(Attributes.MOVEMENT_SPEED);
-        speed.addOrUpdateTransientModifier(new AttributeModifier(SPEED_ID, kikakogouActive ? 0.0D : (data.speed() - 1) * 0.035D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        speed.addOrUpdateTransientModifier(new AttributeModifier(SPEED_ID, (data.speed() - 1) * 0.02D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         var health = player.getAttributes().getInstance(Attributes.MAX_HEALTH);
         health.addOrUpdateTransientModifier(new AttributeModifier(LIFE_ID, (data.life() - 1) * 1.0D, AttributeModifier.Operation.ADD_VALUE));
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
         if (player.getAttributes().hasAttribute(Attributes.ENTITY_INTERACTION_RANGE)) {
             var reach = player.getAttributes().getInstance(Attributes.ENTITY_INTERACTION_RANGE);
-            reach.addOrUpdateTransientModifier(new AttributeModifier(REACH_ID, (data.perception() - 1) * 0.12D, AttributeModifier.Operation.ADD_VALUE));
+            reach.addOrUpdateTransientModifier(new AttributeModifier(REACH_ID, (data.perception() - 1) * 0.08D, AttributeModifier.Operation.ADD_VALUE));
         }
     }
 
@@ -40,7 +39,7 @@ public final class KenCraftStatEffects {
     public static void onDamage(LivingDamageEvent.Pre event) {
         if (event.getEntity() instanceof ServerPlayer victim) {
             PlayerData data = victim.getData(ModAttachments.PLAYER_DATA);
-            float reduction = Math.min(0.60F, Math.max(0F, (data.defense() - 1) * 0.025F * (float)ClanSystem.defenseMultiplier(victim)));
+            float reduction = Math.min(0.60F, Math.max(0F, (data.defense() - 1) * 0.0125F * (float)ClanSystem.defenseMultiplier(victim)));
             event.getContainer().setNewDamage(event.getNewDamage() * (1.0F - reduction));
         }
         if (event.getSource().getEntity() instanceof ServerPlayer attacker) {

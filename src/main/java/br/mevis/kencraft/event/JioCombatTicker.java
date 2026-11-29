@@ -43,7 +43,7 @@ public final class JioCombatTicker {
     }
 
     private static float spiritualDamage(ServerPlayer player, float base, float scale) {
-        return base + player.getData(ModAttachments.PLAYER_DATA).spiritualDevelopment() * scale;
+        return base + PlayerData.spentPoints(player.getData(ModAttachments.PLAYER_DATA).spiritualDevelopment()) * scale;
     }
 
     private static void hakai(ServerPlayer player, int ability, long elapsed) {
@@ -52,7 +52,7 @@ public final class JioCombatTicker {
             if (target != null) { target.hurt(player.damageSources().playerAttack(player), 8.0F); target.setDeltaMovement(target.getDeltaMovement().add(player.getLookAngle().scale(1.4D))); impactExplosion(target); }
         } else if (ability == 1 && elapsed >= 10 && elapsed <= 136 && (elapsed - 10) % 14 == 0) {
             LivingEntity target = target(player, 5.0D);
-            if (target != null) { target.hurt(player.damageSources().playerAttack(player), 3.5F + player.getData(ModAttachments.PLAYER_DATA).spiritualDevelopment() * 0.5F); target.setRemainingFireTicks(Math.max(100, target.getRemainingFireTicks())); punchImpact(target); }
+            if (target != null) { target.hurt(player.damageSources().playerAttack(player), 3.5F + PlayerData.spentPoints(player.getData(ModAttachments.PLAYER_DATA).spiritualDevelopment()) * 0.5F); target.setRemainingFireTicks(Math.max(100, target.getRemainingFireTicks())); punchImpact(target); }
         } else if (ability == 2 && elapsed == 7) {
             LivingEntity target = target(player, 5.0D);
             if (target != null) { target.hurt(player.damageSources().playerAttack(player), 70.0F); target.setDeltaMovement(target.getDeltaMovement().add(player.getLookAngle().scale(0.75D))); punchImpact(target); }

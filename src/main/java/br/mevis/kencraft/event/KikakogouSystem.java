@@ -222,8 +222,7 @@ public final class KikakogouSystem {
 
     private static void startAbilityCooldown(ServerPlayer player, String abilityId, int baseCooldownSeconds) {
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
-        int intelligence = Math.max(1, data.intelligence());
-        double reduction = Math.min(0.20D, (intelligence - 1) * 0.005D);
+        double reduction = data.intelligenceCooldownReduction();
         int cooldownTicks = (int) Math.ceil(baseCooldownSeconds * 20.0D * (1.0D - reduction));
         String key = "kencraft_kikakogou_cooldown_" + abilityId;
         player.getPersistentData().putLong(key, player.level().getGameTime() + cooldownTicks);

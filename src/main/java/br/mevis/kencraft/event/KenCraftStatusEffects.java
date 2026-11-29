@@ -22,24 +22,13 @@ public final class KenCraftStatusEffects {
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
         if (data.race() == Race.RINKA) {
             applyRinkaRegeneration(player, data);
-        } else if (data.race() == Race.HUMAN) {
-            restoreHumanJio(player, data);
         }
     }
 
     private static void applyRinkaRegeneration(ServerPlayer player, PlayerData data) {
         if (player.getHealth() >= player.getMaxHealth()) return;
-        float amount = 0.10F + (data.genetics() * 0.05F);
+        float amount = 0.10F + (PlayerData.spentPoints(data.genetics()) * 0.05F);
         player.heal(amount);
     }
 
-    private static void restoreHumanJio(ServerPlayer player, PlayerData data) {
-        int max = data.calculatedHumanMaxJio();
-        int current = Math.min(data.jio(), max);
-        if (current >= max) return;
-
-        int regeneration = 1 + Math.max(0, data.spiritualDevelopment() - 1) / 3;
-        int next = Math.min(max, current + regeneration);
-        player.setData(ModAttachments.PLAYER_DATA, data.withJio(next, max));
-    }
 }
