@@ -86,6 +86,11 @@ public final class JioSystem {
         if(!eligible(data)){player.sendSystemMessage(Component.literal("Você não pode liberar o estado espiritual sem acesso ao Jio."));return 0;}
         String technique=PlayerData.normalizeTechnique(data.jioTechnique());
         if(NONE.equals(technique)){player.sendSystemMessage(Component.literal("Primeiro obtenha uma Técnica de Jio."));return 0;}
+        if ((PARADISE.equals(technique) || KING_OF_LIES.equals(technique))
+                && !SpiritualTrainingSystem.hasCompletedTraining(player, technique)) {
+            player.sendSystemMessage(Component.literal("Conclua o treinamento do seu Espírito Interior antes de liberar o Estado Sujo desta técnica."));
+            return 0;
+        }
         if(!SpiritualStateAccessGuard.canActivate(data)){
             player.sendSystemMessage(SpiritualStateAccessGuard.requirementMessage());
             return 0;

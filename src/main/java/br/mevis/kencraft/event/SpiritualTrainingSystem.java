@@ -4,6 +4,7 @@ import br.mevis.kencraft.KenCraft;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
 import br.mevis.kencraft.data.SpiritualState;
+import br.mevis.kencraft.data.Race;
 import br.mevis.kencraft.entity.KenCraftEntities;
 import br.mevis.kencraft.entity.InteriorSpiritEntity;
 import net.minecraft.core.BlockPos;
@@ -43,6 +44,7 @@ public final class SpiritualTrainingSystem {
     private static final String ORIGIN_PITCH = "kencraft_spirit_origin_pitch";
     private static final String SUJO_EXPIRY = "kencraft_sujo_expiry";
     private static final String SPIRIT_TAG = "kencraft_interior_spirit";
+    private static final String TRAINED_PREFIX = "kencraft_spirit_trained_";
     private static final String PARADISE = "The Paradise";
     private static final String KING = "The King of Lies";
 
@@ -60,8 +62,14 @@ public final class SpiritualTrainingSystem {
             player.sendSystemMessage(Component.literal("Você ainda não possui uma técnica com treinamento espiritual."));
             return 0;
         }
-        if (data.arfClass() < 2) {
-            player.sendSystemMessage(Component.literal("Você precisa estar na Segunda Classe para iniciar seu treinamento espiritual."));
+        boolean classReady = data.race() == Race.HYBRID || data.race() == Race.JASHIN
+                || (data.race() == Race.HUMAN && data.arfClass() >= 2);
+        if (!classReady) {
+            player.sendSystemMessage(Component.literal("Humanos precisam alcançar a Segunda Classe; Híbridos e Jashin podem iniciar sem promoção da ARF."));
+            return 0;
+        }
+        if (hasCompletedTraining(player, technique)) {
+            player.sendSystemMessage(Component.literal("Você já concluiu o treinamento do seu Espírito Interior. Use o comando de Estado Sujo para liberar o poder novamente."));
             return 0;
         }
         if (player.getPersistentData().getBoolean(TRAINING)) {
@@ -128,10 +136,12 @@ public final class SpiritualTrainingSystem {
         }
 
         long expiry = player.getPersistentData().getLong(SUJO_EXPIRY);
+        long currentTime = player.getServer() == null ? player.serverLevel().getGameTime()
+                : player.getServer().overworld().getGameTime();
         if (expiry == 0L) {
             int duration = (PARADISE.equals(technique) || KING.equals(technique)) ? 2000 : 800;
-            player.getPersistentData().putLong(SUJO_EXPIRY, player.serverLevel().getGameTime() + duration);
-        } else if (player.serverLevel().getGameTime() >= expiry) {
+            player.getPersistentData().putLong(SUJO_EXPIRY, currentTime + duration);
+        } else if (currentTime >= expiry) {
             player.setData(ModAttachments.SPIRITUAL_STATE, SpiritualState.DEFAULT);
             player.getPersistentData().putLong(SUJO_EXPIRY, 0L);
             player.sendSystemMessage(Component.literal("Seu Estado Sujo terminou. O poder voltou ao estado normal."));
@@ -181,19 +191,25 @@ public final class SpiritualTrainingSystem {
         if (!player.getPersistentData().getBoolean(TRAINING)) return;
 
         String technique = player.getPersistentData().getString(TRAINING_TECHNIQUE);
-        player.getPersistentData().putBoolean("kencraft_spirit_trained_" + safe(technique), true);
+        if (!PARADISE.equals(technique) && !KING.equals(technique)) return;
+        player.getPersistentData().putBoolean(TRAINED_PREFIX + safe(technique), true);
+        returnToOrigin(player);
         clearTraining(player);
         player.setData(ModAttachments.SPIRITUAL_STATE, new SpiritualState(SpiritualState.SUJO));
-        player.getPersistentData().putLong(SUJO_EXPIRY, player.serverLevel().getGameTime() + 2000L);
-        returnToOrigin(player);
-        player.sendSystemMessage(Component.literal("Você venceu seu Espírito Interior! " + technique + " — Estado Sujo desbloqueado."));
+        long currentTime = player.getServer() == null ? player.serverLevel().getGameTime()
+                : player.getServer().overworld().getGameTime();
+        player.getPersistentData().putLong(SUJO_EXPIRY, currentTime + 2000L);
+        player.sendSystemMessage(Component.literal("Você venceu seu Espírito Interior! " + technique + " — Estado Sujo desbloqueado permanentemente."));
     }
 
     @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && player.getPersistentData().getBoolean(TRAINING)) {
+            returnToOrigin(player);
             clearTraining(player);
             player.setData(ModAttachments.SPIRITUAL_STATE, SpiritualState.DEFAULT);
+            player.getPersistentData().putLong(SUJO_EXPIRY, 0L);
+            player.sendSystemMessage(Component.literal("O treinamento foi interrompido. Você voltou ao local de onde partiu."));
         }
     }
 
@@ -259,6 +275,11 @@ public final class SpiritualTrainingSystem {
 
     public static void ensureArena(ServerLevel level) {
         ensureArena(level, PARADISE);
+    }
+
+    public static boolean hasCompletedTraining(ServerPlayer player, String technique) {
+        String normalized = PlayerData.normalizeTechnique(technique);
+        return player.getPersistentData().getBoolean(TRAINED_PREFIX + safe(normalized));
     }
 
     private static String safe(String technique) {
