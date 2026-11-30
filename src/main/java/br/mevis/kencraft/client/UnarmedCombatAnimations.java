@@ -12,7 +12,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.EntityHitResult;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -23,11 +25,9 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Client-side, keyframed bare-hand animations.
- *
- * A three-click combo plays two punches followed by one kick. Local input is
- * read directly so clicks on blocks never enter the combo; remote players use
- * their replicated swing animation as the input signal.
+ * Client-side unarmed combo animations with server-authoritative hit timing.
+ * Each queued animation schedules one normal Minecraft entity attack at its
+ * impact frame, rather than dealing damage at the original mouse click.
  */
 public final class UnarmedCombatAnimations {
     private static final ResourceLocation LAYER_ID =
@@ -44,14 +44,17 @@ public final class UnarmedCombatAnimations {
 
     private static final int COMBO_WINDOW_TICKS = 10;
     private static final int MAX_QUEUED_ANIMATIONS = 6;
+    private static final int PUNCH_IMPACT_TICKS = 3;
+    private static final int KICK_IMPACT_TICKS = 4;
+    private static final double MAX_HIT_DISTANCE_SQUARED = 12.25D;
 
     private static final Map<UUID, SwingState> SWING_STATES = new HashMap<>();
     private static final Map<UUID, Deque<ResourceLocation>> PENDING_ANIMATIONS = new HashMap<>();
+    private static final Map<UUID, Integer> PENDING_HITS = new HashMap<>();
     private static ClientLevel trackedLevel;
 
     private UnarmedCombatAnimations() {}
 
-    /** Register one animation controller for every client-side player. */
     public static void register() {
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
                 LAYER_ID,
@@ -63,10 +66,7 @@ public final class UnarmedCombatAnimations {
         );
     }
 
-    /**
-     * Called for the local player's attack input. Block-targeted clicks are
-     * filtered by the input event before this method is reached.
-     */
+    /** Called for local unarmed attack input after block clicks are filtered. */
     public static void handleLocalAttack(Minecraft minecraft) {
         AbstractClientPlayer player = minecraft.player;
         if (player == null || !canPlayUnarmedAnimation(minecraft, player)) return;
@@ -78,7 +78,6 @@ public final class UnarmedCombatAnimations {
         queueNextComboAnimation(player, state);
     }
 
-    /** Detect remote player swings and advance queued clips for every player. */
     public static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         ClientLevel level = minecraft.level;
@@ -86,6 +85,7 @@ public final class UnarmedCombatAnimations {
         if (level == null) {
             SWING_STATES.clear();
             PENDING_ANIMATIONS.clear();
+            PENDING_HITS.clear();
             trackedLevel = null;
             return;
         }
@@ -93,6 +93,7 @@ public final class UnarmedCombatAnimations {
         if (trackedLevel != level) {
             SWING_STATES.clear();
             PENDING_ANIMATIONS.clear();
+            PENDING_HITS.clear();
             trackedLevel = level;
         }
 
@@ -110,25 +111,21 @@ public final class UnarmedCombatAnimations {
             SwingState state = SWING_STATES.get(id);
             if (state == null) {
                 SWING_STATES.put(id, new SwingState(progress));
-                continue;
-            }
-
-            // Local attacks are handled from the input event, which can
-            // distinguish a real attack click from block mining.
-            if (player == minecraft.player) {
+            } else if (player != minecraft.player) {
+                boolean swingStarted = state.lastProgress <= 0.001F && progress > 0.001F;
                 state.lastProgress = progress;
-                continue;
+                if (swingStarted && canPlayUnarmedAnimation(minecraft, player)) {
+                    queueNextComboAnimation(player, state);
+                }
+            } else {
+                state.lastProgress = progress;
+                processPendingHit(minecraft, player);
             }
-
-            boolean swingStarted = state.lastProgress <= 0.001F && progress > 0.001F;
-            state.lastProgress = progress;
-
-            if (!swingStarted || !canPlayUnarmedAnimation(minecraft, player)) continue;
-            queueNextComboAnimation(player, state);
         }
 
         SWING_STATES.keySet().removeIf(id -> !presentPlayers.contains(id));
         PENDING_ANIMATIONS.keySet().removeIf(id -> !presentPlayers.contains(id));
+        PENDING_HITS.keySet().removeIf(id -> !presentPlayers.contains(id));
     }
 
     private static boolean queueNextComboAnimation(AbstractClientPlayer player, SwingState state) {
@@ -167,7 +164,9 @@ public final class UnarmedCombatAnimations {
         }
 
         controller.stopTriggeredAnimation();
-        return controller.triggerAnimation(animation);
+        if (!controller.triggerAnimation(animation)) return false;
+        scheduleImpact(player, animation);
+        return true;
     }
 
     private static void advanceQueuedAnimation(AbstractClientPlayer player) {
@@ -180,10 +179,42 @@ public final class UnarmedCombatAnimations {
         if (!controller.isActive() || controller.hasAnimationFinished()) {
             ResourceLocation next = queue.removeFirst();
             controller.stopTriggeredAnimation();
-            if (!controller.triggerAnimation(next)) queue.clear();
+            if (controller.triggerAnimation(next)) {
+                scheduleImpact(player, next);
+            } else {
+                queue.clear();
+            }
         }
 
         if (queue.isEmpty()) PENDING_ANIMATIONS.remove(player.getUUID());
+    }
+
+    private static void scheduleImpact(AbstractClientPlayer player, ResourceLocation animation) {
+        int delay = animation.equals(KICK_LEFT) || animation.equals(KICK_RIGHT)
+                ? KICK_IMPACT_TICKS : PUNCH_IMPACT_TICKS;
+        PENDING_HITS.put(player.getUUID(), delay);
+    }
+
+    private static void processPendingHit(Minecraft minecraft, AbstractClientPlayer player) {
+        UUID id = player.getUUID();
+        Integer remaining = PENDING_HITS.get(id);
+        if (remaining == null) return;
+
+        if (remaining > 1) {
+            PENDING_HITS.put(id, remaining - 1);
+            return;
+        }
+        PENDING_HITS.remove(id);
+
+        if (minecraft.gameMode == null || !canPlayUnarmedAnimation(minecraft, player)) return;
+        if (!(minecraft.hitResult instanceof EntityHitResult entityHit)) return;
+        if (!(entityHit.getEntity() instanceof LivingEntity target)) return;
+        if (target == player || !target.isAlive() || !player.hasLineOfSight(target)) return;
+        if (player.getEyePosition().distanceToSqr(target.getBoundingBox().getCenter())
+                > MAX_HIT_DISTANCE_SQUARED) return;
+
+        // Uses Minecraft's normal attack packet and server-side combat checks.
+        minecraft.gameMode.attack(player, target);
     }
 
     private static boolean canPlayUnarmedAnimation(Minecraft minecraft, Player player) {

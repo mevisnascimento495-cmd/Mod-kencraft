@@ -29,7 +29,16 @@ public final class KenCraftClientEvents {
             return;
         }
 
-        UnarmedCombatAnimations.handleLocalAttack(minecraft);
+        // Unarmed attacks are resolved at the animation's impact frame.
+        // Cancel vanilla's immediate hit so each combo animation deals only
+        // one hit, at the moment the fist or foot visually connects.
+        if (minecraft.player.getMainHandItem().isEmpty()
+                && minecraft.player.getOffhandItem().isEmpty()
+                && !minecraft.player.isUsingItem()) {
+            event.setCanceled(true);
+            event.setSwingHand(false);
+            UnarmedCombatAnimations.handleLocalAttack(minecraft);
+        }
     }
 
     @SubscribeEvent
