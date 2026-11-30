@@ -300,6 +300,27 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
         d.xRot = 0.34F * pose + 0.10F * contact;
     }
 
+
+    private static float segment(float value, float start, float end) {
+        if (end <= start) return value >= end ? 1.0F : 0.0F;
+        return Math.max(0.0F, Math.min(1.0F, (value - start) / (end - start)));
+    }
+
+    private static float easeIn(float value) {
+        float t = Math.max(0.0F, Math.min(1.0F, value));
+        return t * t;
+    }
+
+    private static float easeOut(float value) {
+        float t = Math.max(0.0F, Math.min(1.0F, value));
+        return 1.0F - (1.0F - t) * (1.0F - t);
+    }
+
+    private static float easeInOut(float value) {
+        float t = Math.max(0.0F, Math.min(1.0F, value));
+        return t * t * (3.0F - 2.0F * t);
+    }
+
     public void resetPose() {
         reset(crocodile1); reset(crocodile2); reset(crocodile3);
         reset(tentacle1); reset(tentacle2); reset(tentacle3); reset(tentacle4);
