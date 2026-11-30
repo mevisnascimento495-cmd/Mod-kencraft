@@ -42,6 +42,7 @@ public final class KenCraftClient {
     @SubscribeEvent
     public static void registerPlayerAnimations(FMLClientSetupEvent event) {
         event.enqueueWork(UnarmedCombatAnimations::register);
+        event.enqueueWork(PlayerLocomotionAnimations::register);
     }
 
     @SubscribeEvent

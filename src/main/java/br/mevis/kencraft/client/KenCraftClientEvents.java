@@ -38,6 +38,7 @@ public final class KenCraftClientEvents {
         KikanAnimationState.tick();
         JioAnimationState.tick();
         UnarmedCombatAnimations.tick();
+        PlayerLocomotionAnimations.tick();
 
         if (minecraft.screen == null && KenCraftClient.OPEN_MENU.consumeClick()) {
             minecraft.setScreen(new KenCraftScreenV2());
