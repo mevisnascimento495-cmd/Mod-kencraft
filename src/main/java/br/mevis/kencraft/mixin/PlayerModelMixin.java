@@ -40,9 +40,9 @@ public abstract class PlayerModelMixin<T extends LivingEntity> {
     }
 
     /**
-     * Builds on the vanilla gait instead of replacing it: the stride remains
-     * familiar, while torso rotation, head counter-motion, arm follow-through
-     * and a restrained vertical bounce give walking and sprinting more weight.
+     * Replaces the previous additive torso sway with a stable, coordinated gait.
+     * The torso remains aligned with the movement direction; only the limbs
+     * alternate through a clear stride cycle.
      */
     private static void kencraft$applyLocomotion(PlayerModel<?> model, Player player,
                                                   float limbSwing, float limbSwingAmount) {
@@ -53,33 +53,35 @@ public abstract class PlayerModelMixin<T extends LivingEntity> {
         if (amount < 0.01F) return;
 
         boolean sprinting = player.isSprinting();
-        float intensity = amount * (sprinting ? 1.0F : 0.72F);
         float cycle = limbSwing * 0.6662F;
-        float stride = (float) Math.sin(cycle);
-        float counterStride = (float) Math.cos(cycle);
+        float step = (float) Math.cos(cycle);
+        float stride = sprinting ? 1.18F : 0.92F;
+        float armStride = sprinting ? 0.78F : 0.58F;
+
+        // Alternating legs: one advances while the other moves back.
+        model.rightLeg.xRot = -step * stride * amount;
+        model.leftLeg.xRot = step * stride * amount;
+        model.rightLeg.yRot = 0.0F;
+        model.leftLeg.yRot = 0.0F;
+
+        // Arms counter-swing against the legs, giving the gait a connected rhythm.
+        // Keep vanilla item-use poses intact whenever either hand is occupied.
+        if (player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()
+                && !player.swinging) {
+            model.rightArm.xRot = step * armStride * amount;
+            model.leftArm.xRot = -step * armStride * amount;
+            model.rightArm.zRot = 0.0F;
+            model.leftArm.zRot = 0.0F;
+        }
+
+        // A restrained forward lean distinguishes sprinting without rotating the torso.
+        model.body.xRot = sprinting ? -0.13F * amount : 0.0F;
+        model.body.yRot = 0.0F;
+        model.body.zRot = 0.0F;
+
+        // Small vertical compression/release follows the footfall instead of circular sway.
         float bounce = (float) Math.abs(Math.sin(cycle * 2.0F));
-
-        // Forward lean and alternating torso rotation make each step readable.
-        model.body.xRot += (sprinting ? -0.145F : -0.045F) * intensity;
-        model.body.yRot += stride * (sprinting ? 0.085F : 0.045F) * intensity;
-        model.body.zRot += counterStride * (sprinting ? 0.035F : 0.018F) * intensity;
-        model.body.y += bounce * (sprinting ? 0.24F : 0.10F) * intensity;
-
-        // The arms follow through more clearly without replacing vanilla timing.
-        float armSwing = counterStride * (sprinting ? 0.20F : 0.12F) * amount;
-        model.rightArm.xRot += armSwing;
-        model.leftArm.xRot -= armSwing;
-        model.rightArm.zRot += (sprinting ? 0.045F : 0.025F) * amount;
-        model.leftArm.zRot -= (sprinting ? 0.045F : 0.025F) * amount;
-
-        // A small opposite leg correction adds weight while preserving the gait.
-        float legFollow = stride * (sprinting ? 0.10F : 0.055F) * amount;
-        model.rightLeg.xRot += legFollow;
-        model.leftLeg.xRot -= legFollow;
-
-        // The head subtly compensates for torso movement, keeping the gaze stable.
-        model.head.yRot -= stride * (sprinting ? 0.035F : 0.020F) * intensity;
-        model.head.zRot -= model.body.zRot * 0.22F;
+        model.body.y = bounce * (sprinting ? 0.16F : 0.055F) * amount;
     }
 
     /**
