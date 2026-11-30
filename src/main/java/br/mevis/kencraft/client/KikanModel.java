@@ -173,81 +173,131 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
         String key = attackKey == null ? "z" : attackKey.toLowerCase();
 
         if (crocodile1.visible) {
-            float whip = (float)Math.sin(p * Math.PI) * power;
-            crocodile1.yRot = 0.48F * whip + 0.30F * contact;
-            crocodile2.yRot = -0.86F * whip - 0.42F * contact;
-            crocodile3.yRot = 1.08F * whip + 0.58F * contact;
-            crocodile1.xRot = -0.24F * whip;
-            crocodile2.xRot = 0.16F * whip;
-            crocodile3.xRot = -0.18F * contact;
+            if ("z".equals(key)) {
+                // Barrage: a quick sequence of lateral tail strikes, each segment following the previous one.
+                float burst = (float)Math.sin(p * Math.PI * 5.0F) * (0.35F + 0.65F * contact);
+                float sweep = (float)Math.sin(p * Math.PI * 2.0F);
+                crocodile1.yRot = 0.34F * sweep * power;
+                crocodile2.yRot = -0.72F * sweep * power - 0.18F * burst;
+                crocodile3.yRot = 1.02F * sweep * power + 0.36F * burst + 0.42F * contact;
+                crocodile1.xRot = -0.12F * Math.abs(sweep);
+                crocodile2.xRot = 0.20F * burst;
+                crocodile3.xRot = -0.26F * contact;
+            } else {
+                // Jump slam: coil the tail during take-off, hold it overhead, then snap it down at landing.
+                float coil = easeOut(segment(p, 0.00F, 0.30F));
+                float hold = segment(p, 0.30F, 0.62F);
+                float slam = easeInOut(segment(p, 0.62F, 0.82F));
+                float recover = easeOut(segment(p, 0.82F, 1.00F));
+                float raised = coil * (1.0F - hold) + hold;
+                crocodile1.xRot = -0.48F * raised + 0.16F * recover;
+                crocodile2.xRot = 0.82F * raised - 0.32F * slam + 0.12F * recover;
+                crocodile3.xRot = -1.12F * raised + 1.42F * slam + 0.24F * recover;
+                crocodile1.yRot = 0.18F * raised;
+                crocodile2.yRot = -0.32F * raised;
+                crocodile3.yRot = 0.48F * slam + 0.12F * contact;
+            }
             return;
         }
 
         if (tentacle1.visible) {
-            animateTentacleChain(tentacle1, tentacle2, tentacle3, tentacle4, p, contact, key, 1.0F, -0.28F);
-            if (kikakogouActive) {
-                animateTentacleChain(tentacle5, tentacle6, tentacle7, tentacle8, p, contact, key, 0.96F, -0.10F);
-                animateTentacleChain(tentacle9, tentacle10, tentacle11, tentacle12, p, contact, key, 1.04F, 0.10F);
-                animateTentacleChain(tentacle13, tentacle14, tentacle15, tentacle16, p, contact, key, 0.92F, 0.28F);
+            if ("z".equals(key)) {
+                // Whip: the main tentacle winds back, then sends a travelling wave through each segment.
+                animateTentacleWhip(tentacle1, tentacle2, tentacle3, tentacle4, p, contact, 1.0F, -0.28F);
+                if (kikakogouActive) {
+                    animateTentacleWhip(tentacle5, tentacle6, tentacle7, tentacle8, p, contact, 0.96F, -0.10F);
+                    animateTentacleWhip(tentacle9, tentacle10, tentacle11, tentacle12, p, contact, 1.04F, 0.10F);
+                    animateTentacleWhip(tentacle13, tentacle14, tentacle15, tentacle16, p, contact, 0.92F, 0.28F);
+                }
+            } else {
+                // Grab: spread the tendrils, curl their tips inward, then hold the captured target.
+                animateTentacleGrab(tentacle1, tentacle2, tentacle3, tentacle4, p, contact, 1.0F, -0.28F);
+                if (kikakogouActive) {
+                    animateTentacleGrab(tentacle5, tentacle6, tentacle7, tentacle8, p, contact, 0.96F, -0.10F);
+                    animateTentacleGrab(tentacle9, tentacle10, tentacle11, tentacle12, p, contact, 1.04F, 0.10F);
+                    animateTentacleGrab(tentacle13, tentacle14, tentacle15, tentacle16, p, contact, 0.92F, 0.28F);
+                }
             }
             return;
         }
 
         if (scorpion1.visible) {
             if ("z".equals(key)) {
-                float slash = (float)Math.sin(p * Math.PI);
-                scorpion1.yRot = 0.52F * slash * power;
-                scorpion2.yRot = -0.92F * slash * power;
-                scorpion3.yRot = 1.18F * slash * power;
-                scorpion4.yRot = -1.34F * slash * power;
-                scorpionStinger.yRot = 1.52F * slash * power;
+                // Sting: lift the segmented tail, drive the stinger forward, then recoil.
+                float lift = easeOut(segment(p, 0.00F, 0.34F));
+                float thrust = easeInOut(segment(p, 0.34F, 0.60F));
+                float recoil = easeOut(segment(p, 0.70F, 1.00F));
+                scorpion1.xRot = -0.48F * lift + 0.16F * recoil;
+                scorpion2.xRot = 0.72F * lift - 0.22F * thrust + 0.12F * recoil;
+                scorpion3.xRot = -0.98F * lift + 0.38F * thrust;
+                scorpion4.xRot = 1.18F * lift - 0.62F * thrust;
+                scorpionStinger.xRot = -1.42F * lift + 1.08F * thrust + 0.30F * recoil;
+                scorpion1.yRot = 0.12F * lift;
+                scorpion2.yRot = -0.20F * lift;
+                scorpion3.yRot = 0.30F * thrust;
+                scorpion4.yRot = -0.42F * thrust;
             } else {
-                float jab = (float)Math.sin(p * Math.PI * 7F) * (0.42F + 0.58F * contact);
-                scorpion1.xRot = -0.28F * jab;
-                scorpion2.xRot = 0.48F * jab;
-                scorpion3.xRot = -0.68F * jab;
-                scorpion4.xRot = 0.88F * jab;
-                scorpionStinger.xRot = -1.16F * jab - 0.28F * contact;
+                // Hallucination: open the claws, raise the stinger, and sustain a controlled tremor.
+                float spread = easeOut(segment(p, 0.00F, 0.30F));
+                float hold = 1.0F - easeIn(segment(p, 0.84F, 1.00F));
+                float pose = spread * hold;
+                float tremor = (float)Math.sin(p * Math.PI * 12.0F) * 0.12F * pose;
+                scorpion1.xRot = -0.18F * pose;
+                scorpion2.xRot = 0.38F * pose;
+                scorpion3.xRot = -0.62F * pose;
+                scorpion4.xRot = 0.86F * pose;
+                scorpionStinger.xRot = -1.18F * pose - tremor;
+                scorpionStinger.yRot = 0.24F * pose + tremor;
             }
             if (kikakogouActive) {
-                float arm = (float)Math.sin(p * Math.PI) * power;
-                scorpionArmLeftUpper.xRot = -0.45F * arm;
-                scorpionArmLeftLower.xRot = 0.75F * arm;
-                scorpionArmRightUpper.xRot = -0.45F * arm;
-                scorpionArmRightLower.xRot = 0.75F * arm;
+                float arm = easeOut(segment(p, 0.04F, 0.34F)) * (1.0F - easeIn(segment(p, 0.84F, 1.00F)));
+                float pulse = (float)Math.sin(p * Math.PI * 8.0F) * 0.10F * arm;
+                scorpionArmLeftUpper.xRot = -0.52F * arm - pulse;
+                scorpionArmLeftLower.xRot = 0.82F * arm + pulse;
+                scorpionArmRightUpper.xRot = -0.52F * arm + pulse;
+                scorpionArmRightLower.xRot = 0.82F * arm - pulse;
                 if ("c".equals(key)) {
-                    scorpionArmLeftUpper.yRot = 0.55F * arm;
-                    scorpionArmRightUpper.yRot = -0.55F * arm;
+                    scorpionArmLeftUpper.yRot = 0.72F * arm;
+                    scorpionArmRightUpper.yRot = -0.72F * arm;
+                } else {
+                    scorpionArmLeftUpper.yRot = -0.32F * arm;
+                    scorpionArmRightUpper.yRot = 0.32F * arm;
                 }
             }
         }
     }
 
-    private static void animateTentacleChain(ModelPart a, ModelPart b, ModelPart c, ModelPart d,
-                                              float p, float contact, String key, float multiplier, float splay) {
-        if ("z".equals(key)) {
-            float thrust = (float)Math.sin(p * Math.PI) * multiplier;
-            a.yRot = splay + 0.18F * thrust;
-            b.yRot = -0.30F * thrust;
-            c.yRot = 0.46F * thrust;
-            d.yRot = -0.60F * thrust;
-            d.xRot = -0.20F * contact;
-        } else {
-            float close = (float)Math.sin(p * Math.PI * 0.5F) * multiplier;
-            a.yRot = splay + 0.24F * close;
-            b.yRot = -0.54F * close;
-            c.yRot = 0.78F * close;
-            d.yRot = -1.00F * close;
-            a.xRot = -0.10F * close;
-            b.xRot = 0.14F * close;
-            c.xRot = -0.18F * close;
-            d.xRot = 0.22F * close;
-            if (p > 0.58F) {
-                float hold = (p - 0.58F) / 0.42F;
-                c.yRot -= 0.20F * hold;
-                d.yRot += 0.24F * hold;
-            }
-        }
+    private static void animateTentacleWhip(ModelPart a, ModelPart b, ModelPart c, ModelPart d,
+                                               float p, float contact, float multiplier, float splay) {
+        float windup = 1.0F - easeIn(segment(p, 0.00F, 0.28F));
+        float snap = easeOut(segment(p, 0.28F, 0.62F));
+        float recover = easeOut(segment(p, 0.74F, 1.00F));
+        a.yRot = splay - 0.42F * windup + 0.22F * snap + 0.10F * recover;
+        b.yRot = 0.68F * windup - 0.72F * snap;
+        c.yRot = -0.92F * windup + 1.08F * snap;
+        d.yRot = 1.12F * windup - 1.42F * snap;
+        a.xRot = -0.12F * snap;
+        b.xRot = 0.18F * snap;
+        c.xRot = -0.24F * snap;
+        d.xRot = 0.34F * snap + 0.18F * contact;
+        float recoil = 0.12F * recover * multiplier;
+        d.yRot += recoil;
+    }
+
+    private static void animateTentacleGrab(ModelPart a, ModelPart b, ModelPart c, ModelPart d,
+                                               float p, float contact, float multiplier, float splay) {
+        float spread = easeOut(segment(p, 0.00F, 0.30F));
+        float curl = easeInOut(segment(p, 0.28F, 0.62F));
+        float hold = 1.0F - easeIn(segment(p, 0.82F, 1.00F));
+        float pose = spread * hold * multiplier;
+        a.yRot = splay + 0.34F * spread - 0.12F * curl;
+        b.yRot = -0.42F * spread - 0.42F * curl;
+        c.yRot = 0.58F * spread + 0.62F * curl;
+        d.yRot = -0.72F * spread - 0.88F * curl;
+        a.xRot = -0.08F * pose;
+        b.xRot = 0.16F * pose;
+        c.xRot = -0.24F * pose;
+        d.xRot = 0.34F * pose + 0.10F * contact;
     }
 
     public void resetPose() {
