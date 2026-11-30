@@ -126,16 +126,21 @@ public final class JioSystem {
         int techniqueIndex=indexOf(technique),slot=data.jioAbilitySlot();
         if(PARADISE.equals(technique)){
             if(sujo(data, player)) return useParadiseSujo(player, slot);
-            if(slot==0&&ParadiseController.isActive(player)){ParadiseController.end(player);player.sendSystemMessage(Component.literal("The Paradise: a paralisação terminou."));return 1;}
-            if(slot==0){if(data.jio()<100){player.sendSystemMessage(Component.literal("Jio insuficiente. Custo: 100 Jio."));return 0;}int max=ClanSystem.maxJio(player,data);player.setData(ModAttachments.PLAYER_DATA,data.withJio(data.jio()-100,max));ParadiseController.start(player);player.sendSystemMessage(Component.literal("The Paradise: o tempo foi interrompido em um raio de 30 blocos."));return 1;}
+            if(slot==0&&ParadiseController.isActive(player)){triggerJioAnimation(player,PARADISE,slot);ParadiseController.end(player);player.sendSystemMessage(Component.literal("The Paradise: a paralisação terminou."));return 1;}
+            if(slot==0){if(data.jio()<100){player.sendSystemMessage(Component.literal("Jio insuficiente. Custo: 100 Jio."));return 0;}int max=ClanSystem.maxJio(player,data);player.setData(ModAttachments.PLAYER_DATA,data.withJio(data.jio()-100,max));triggerJioAnimation(player,PARADISE,slot);ParadiseController.start(player);player.sendSystemMessage(Component.literal("The Paradise: o tempo foi interrompido em um raio de 30 blocos."));return 1;}
             if(!ParadiseController.isActive(player)){player.sendSystemMessage(Component.literal("Ative a Habilidade 1 do The Paradise primeiro."));return 0;}
-            int cost=30;if(data.jio()<cost){player.sendSystemMessage(Component.literal("Jio insuficiente. Custo desta habilidade: "+cost+" Jio."));return 0;}int max=ClanSystem.maxJio(player,data);player.setData(ModAttachments.PLAYER_DATA,data.withJio(data.jio()-cost,max));ParadiseController.useSecondary(player,slot);return 1;
+            int cost=30;if(data.jio()<cost){player.sendSystemMessage(Component.literal("Jio insuficiente. Custo desta habilidade: "+cost+" Jio."));return 0;}int max=ClanSystem.maxJio(player,data);player.setData(ModAttachments.PLAYER_DATA,data.withJio(data.jio()-cost,max));triggerJioAnimation(player,PARADISE,slot);ParadiseController.useSecondary(player,slot);return 1;
         }
         if(sujo(data, player)) return useSujo(player, techniqueIndex, slot);
         if(KING_OF_LIES.equals(technique)){
             int cost=slot==2?150:30;if(data.jio()<cost){player.sendSystemMessage(Component.literal("Jio insuficiente. Custo: "+cost+" Jio."));return 0;}int max=ClanSystem.maxJio(player,data);player.setData(ModAttachments.PLAYER_DATA,data.withJio(data.jio()-cost,max));useKingOfLies(player,slot);return 1;
         }
         int cost=cost(techniqueIndex,slot);if(data.jio()<cost){player.sendSystemMessage(Component.literal("Jio insuficiente. Custo: "+cost+" Jio."));return 0;}int max=ClanSystem.maxJio(player,data);player.setData(ModAttachments.PLAYER_DATA,data.withJio(data.jio()-cost,max));int duration=animationDuration(techniqueIndex,slot);if(duration>0)player.setData(ModAttachments.JIO_ANIMATION,new JioAnimationData(technique,slot,player.level().getGameTime(),duration));if(techniqueIndex==0&&slot==2)player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,100,4,false,true));else if(techniqueIndex==2&&slot==0){player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,240,2,false,true));player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST,240,1,false,true));player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,240,1,false,true));}return 1;
+    }
+
+    private static void triggerJioAnimation(ServerPlayer player,String technique,int slot){
+        int duration=animationDuration(indexOf(technique),slot);
+        if(duration>0)player.setData(ModAttachments.JIO_ANIMATION,new JioAnimationData(technique,slot,player.level().getGameTime(),duration));
     }
 
     private static int useSujo(ServerPlayer player,int techniqueIndex,int slot){
@@ -169,13 +174,14 @@ public final class JioSystem {
 
     private static int useParadiseSujo(ServerPlayer player,int slot){
         PlayerData data=player.getData(ModAttachments.PLAYER_DATA);
-        if(slot==0){ if(ParadiseController.isActive(player)){ParadiseController.end(player);return 1;} if(data.jio()<100){player.sendSystemMessage(Component.literal("Jio insuficiente. Custo: 100 Jio."));return 0;} int max=ClanSystem.maxJio(player,data);player.setData(ModAttachments.PLAYER_DATA,data.withJio(data.jio()-100,max));ParadiseController.startSujo(player);player.sendSystemMessage(Component.literal("The Paradise — Estado Sujo: dimensão espiritual aberta. O mundo parou e a chuva começou."));return 1; }
+        if(slot==0){ if(ParadiseController.isActive(player)){triggerJioAnimation(player,PARADISE,slot);ParadiseController.end(player);return 1;} if(data.jio()<100){player.sendSystemMessage(Component.literal("Jio insuficiente. Custo: 100 Jio."));return 0;} int max=ClanSystem.maxJio(player,data);player.setData(ModAttachments.PLAYER_DATA,data.withJio(data.jio()-100,max));triggerJioAnimation(player,PARADISE,slot);ParadiseController.startSujo(player);player.sendSystemMessage(Component.literal("The Paradise — Estado Sujo: dimensão espiritual aberta. O mundo parou e a chuva começou."));return 1; }
         if(!ParadiseController.isActive(player)){player.sendSystemMessage(Component.literal("Primeiro abra a dimensão do The Paradise."));return 0;}
         if(data.jio()<30){player.sendSystemMessage(Component.literal("Jio insuficiente. Custo: 30 Jio."));return 0;}
-        int max=ClanSystem.maxJio(player,data);player.setData(ModAttachments.PLAYER_DATA,data.withJio(data.jio()-30,max));ParadiseController.useSujoSecondary(player,slot);return 1;
+        int max=ClanSystem.maxJio(player,data);player.setData(ModAttachments.PLAYER_DATA,data.withJio(data.jio()-30,max));triggerJioAnimation(player,PARADISE,slot);ParadiseController.useSujoSecondary(player,slot);return 1;
     }
 
     private static void useKingOfLiesSujo(ServerPlayer player,int slot){
+        triggerJioAnimation(player,KING_OF_LIES,slot);
         if(slot==0){player.sendSystemMessage(Component.literal("Você é fraco, patético!"));LivingEntity target=findNearestLivingTarget(player,30.0D);if(target!=null){target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,260,4));target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,260,4));}}
         else if(slot==1){player.sendSystemMessage(Component.literal("Você tem uma chance de ter comido um veneno letal"));LivingEntity target=findAimedLivingTarget(player,64.0D);if(target!=null){target.addEffect(new MobEffectInstance(MobEffects.POISON,100,4));target.addEffect(new MobEffectInstance(KenCraftEffects.ALUCINACAO,100,0));}}
         else {player.sendSystemMessage(Component.literal("Massacre letal"));player.getPersistentData().putInt(SUJO_ATTACK,200);player.getPersistentData().putInt(SUJO_AUX,120);}
@@ -280,13 +286,13 @@ public final class JioSystem {
         persistent.remove(INTANGIBLE_TICKS);
     }
 
-    private static void useKingOfLies(ServerPlayer player,int slot){switch(slot){case 0->{player.sendSystemMessage(Component.literal("Você é forte demais"));player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST,120,9,false,true));}case 1->{player.sendSystemMessage(Component.literal("Seus órgãos podem explodir"));LivingEntity target=findNearestLivingTarget(player,30.0D);if(target!=null){ServerLevel level=player.serverLevel();level.explode(player,target.getX(),target.getY(),target.getZ(),2.0F,false,net.minecraft.world.level.Level.ExplosionInteraction.NONE);target.kill();}}case 2->{player.sendSystemMessage(Component.literal("Você morreu"));LivingEntity target=findAimedLivingTarget(player,64.0D);if(target!=null)target.kill();}default->{}}}
+    private static void useKingOfLies(ServerPlayer player,int slot){triggerJioAnimation(player,KING_OF_LIES,slot);switch(slot){case 0->{player.sendSystemMessage(Component.literal("Você é forte demais"));player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST,120,9,false,true));}case 1->{player.sendSystemMessage(Component.literal("Seus órgãos podem explodir"));LivingEntity target=findNearestLivingTarget(player,30.0D);if(target!=null){ServerLevel level=player.serverLevel();level.explode(player,target.getX(),target.getY(),target.getZ(),2.0F,false,net.minecraft.world.level.Level.ExplosionInteraction.NONE);target.kill();}}case 2->{player.sendSystemMessage(Component.literal("Você morreu"));LivingEntity target=findAimedLivingTarget(player,64.0D);if(target!=null)target.kill();}default->{}}}
     private static LivingEntity findNearestLivingTarget(ServerPlayer player,double range){AABB box=player.getBoundingBox().inflate(range);return player.level().getEntitiesOfClass(LivingEntity.class,box,e->e.isAlive()&&e!=player).stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);}
     private static LivingEntity findAimedLivingTarget(ServerPlayer player,double range){Vec3 start=player.getEyePosition(),look=player.getLookAngle().normalize(),end=start.add(look.scale(range));BlockHitResult blockHit=player.level().clip(new ClipContext(start,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,player));double maxDistance=start.distanceToSqr(blockHit.getLocation());AABB search=player.getBoundingBox().expandTowards(look.scale(range)).inflate(2.0D);LivingEntity best=null;double bestDistance=Double.MAX_VALUE;for(LivingEntity entity:player.level().getEntitiesOfClass(LivingEntity.class,search,target->target.isAlive()&&target!=player)){java.util.Optional<Vec3> hit=entity.getBoundingBox().inflate(0.15D).clip(start,end);if(hit.isEmpty())continue;double distance=start.distanceToSqr(hit.get());if(distance>maxDistance||distance>=bestDistance)continue;best=entity;bestDistance=distance;}return best;}
     private static int charge(CommandSourceStack source){if(!(source.getEntity() instanceof ServerPlayer player))return 0;PlayerData data=player.getData(ModAttachments.PLAYER_DATA);if(!eligible(data))return 0;int max=ClanSystem.maxJio(player,data);if(data.jio()<max)player.setData(ModAttachments.PLAYER_DATA,data.withJio(Math.min(max,data.jio()+2),max));return 1;}
     static int indexOf(String t){for(int i=0;i<TECHNIQUES.length;i++)if(TECHNIQUES[i].equals(t))return i;return -1;}
     static int cost(int t,int s){if(t==0&&s==2)return 50;if(t==1&&s==2)return 100;return 30;}
-    static int animationDuration(int t,int s){if(t==0)return switch(s){case 0->14;case 1->80;case 2->100;default->0;};if(t==1)return switch(s){case 0->16;case 1->140;case 2->14;default->0;};if(t==2)return switch(s){case 1->28;case 2->42;default->0;};if(t==3)return switch(s){case 1->12;case 2->200;default->0;};if(t==4)return switch(s){case 0->120;case 1->20;case 2->10;default->0;};return 0;}
+    static int animationDuration(int t,int s){if(t==0)return switch(s){case 0->14;case 1->80;case 2->100;default->0;};if(t==1)return switch(s){case 0->16;case 1->140;case 2->14;default->0;};if(t==2)return switch(s){case 1->28;case 2->42;default->0;};if(t==3)return switch(s){case 0->40;case 1->30;case 2->200;default->0;};if(t==4)return switch(s){case 0->120;case 1->20;case 2->24;default->0;};return 0;}
 
     @SubscribeEvent
     public static void onPlayerDeath(LivingDeathEvent event) {
