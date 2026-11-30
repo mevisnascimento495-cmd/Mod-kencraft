@@ -80,7 +80,8 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
      * change the animation intensity without changing the model geometry.
      */
     public void animate(float ageInTicks, float limbSwing, float limbSwingAmount,
-                        boolean kikakogouActive, boolean flying) {
+                        boolean kikakogouActive, boolean flying,
+                        String attackKey, float attackProgress) {
         root.getAllParts().forEach(ModelPart::resetPose);
 
         float movement = Math.max(0.0F, Math.min(1.0F, limbSwingAmount));
@@ -88,7 +89,7 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
         float flap = (float) Math.sin(phase);
         float wingPower = kikakogouActive ? 0.88F : (flying ? 0.72F : 0.42F);
 
-        // Butterfly: paired wing strokes with a delayed, softer wing-tip follow-through.
+        // Butterfly idle/flight motion.
         leftWing.zRot = 0.22F + flap * wingPower;
         rightWing.zRot = -0.22F - flap * wingPower;
         leftWing.xRot = -0.08F + (float) Math.cos(phase) * 0.10F;
@@ -97,7 +98,7 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
         leftWingTip.zRot = 0.18F + tipFlap * wingPower * 0.48F;
         rightWingTip.zRot = -0.18F - tipFlap * wingPower * 0.48F;
 
-        // Lizard: a travelling lateral wave through the three tail segments.
+        // Lizard idle motion: a travelling lateral wave through the tail.
         float tailAmplitude = 0.12F + movement * 0.22F + (kikakogouActive ? 0.10F : 0.0F);
         float tailPhase = ageInTicks * (0.16F + movement * 0.10F);
         lizardTail1.yRot = (float) Math.sin(tailPhase) * tailAmplitude;
@@ -106,6 +107,57 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
         lizardTail1.xRot = (float) Math.sin(tailPhase * 0.7F) * (0.035F + movement * 0.04F);
         lizardTail2.xRot = (float) Math.sin(tailPhase * 0.7F - 0.35F) * 0.045F;
         lizardTail3.xRot = (float) Math.sin(tailPhase * 0.7F - 0.7F) * 0.055F;
+
+        if (attackProgress <= 0.0F || attackKey == null) return;
+        float p = Math.max(0.0F, Math.min(1.0F, attackProgress));
+        float strike = (float) Math.sin(p * Math.PI);
+        boolean heavy = "c".equalsIgnoreCase(attackKey);
+
+        if (leftWing.visible) {
+            if (heavy) {
+                // Butterfly C: open both wings to their full span, then pulse them rapidly
+                // as the pheromone illusion is released.
+                float pulse = (float) Math.sin(ageInTicks * 2.8F) * (0.12F + strike * 0.18F);
+                float spread = strike * 0.58F;
+                leftWing.zRot = 0.22F + spread + pulse;
+                rightWing.zRot = -0.22F - spread - pulse;
+                leftWingTip.zRot = 0.18F + spread * 0.55F - pulse * 0.7F;
+                rightWingTip.zRot = -0.18F - spread * 0.55F + pulse * 0.7F;
+                leftWing.xRot = -0.08F - strike * 0.22F;
+                rightWing.xRot = -0.08F - strike * 0.22F;
+            } else {
+                // Butterfly Z: a sharp inward wing fold followed by a poisonous release.
+                float fold = (float) Math.sin(p * Math.PI);
+                leftWing.zRot = 0.22F - fold * 0.72F;
+                rightWing.zRot = -0.22F + fold * 0.72F;
+                leftWingTip.zRot = 0.18F - fold * 0.42F;
+                rightWingTip.zRot = -0.18F + fold * 0.42F;
+                leftWing.xRot = -0.08F - fold * 0.28F;
+                rightWing.xRot = -0.08F - fold * 0.28F;
+            }
+        }
+
+        if (lizardTail1.visible) {
+            if (heavy) {
+                // Lizard C: coil the tail, then snap it upward in a heavy strike.
+                float snap = (float) Math.sin(p * Math.PI);
+                lizardTail1.xRot = -0.10F - snap * 0.78F;
+                lizardTail2.xRot = 0.05F + snap * 1.12F;
+                lizardTail3.xRot = -0.04F - snap * 1.42F;
+                lizardTail1.yRot = snap * 0.16F;
+                lizardTail2.yRot = -snap * 0.24F;
+                lizardTail3.yRot = snap * 0.34F;
+            } else {
+                // Lizard Z: a broad circular tail sweep that accompanies the blast.
+                float sweep = (float) Math.sin(p * Math.PI);
+                lizardTail1.yRot = 0.20F + sweep * 0.82F;
+                lizardTail2.yRot = -0.30F - sweep * 1.08F;
+                lizardTail3.yRot = 0.42F + sweep * 1.34F;
+                lizardTail1.xRot = -sweep * 0.24F;
+                lizardTail2.xRot = sweep * 0.38F;
+                lizardTail3.xRot = -sweep * 0.52F;
+            }
+        }
     }
 
     @Override
