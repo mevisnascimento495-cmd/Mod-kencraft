@@ -75,17 +75,37 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
         }
     }
 
-    public void animate(float ageInTicks) {
-        float flap = (float)Math.sin(ageInTicks * 0.55F);
-        leftWing.zRot = 0.22F + flap * 0.38F;
-        rightWing.zRot = -0.22F - flap * 0.38F;
-        leftWingTip.zRot = 0.18F + flap * 0.22F;
-        rightWingTip.zRot = -0.18F - flap * 0.22F;
+    /**
+     * Continuous species-specific motion. Locomotion and Kikakogou state
+     * change the animation intensity without changing the model geometry.
+     */
+    public void animate(float ageInTicks, float limbSwing, float limbSwingAmount,
+                        boolean kikakogouActive, boolean flying) {
+        root.getAllParts().forEach(ModelPart::resetPose);
 
-        float tail = (float)Math.sin(ageInTicks * 0.22F) * 0.24F;
-        lizardTail1.yRot = tail;
-        lizardTail2.yRot = -tail * 1.35F;
-        lizardTail3.yRot = tail * 1.7F;
+        float movement = Math.max(0.0F, Math.min(1.0F, limbSwingAmount));
+        float phase = ageInTicks * (flying ? 1.25F : 0.82F);
+        float flap = (float) Math.sin(phase);
+        float wingPower = kikakogouActive ? 0.88F : (flying ? 0.72F : 0.42F);
+
+        // Butterfly: paired wing strokes with a delayed, softer wing-tip follow-through.
+        leftWing.zRot = 0.22F + flap * wingPower;
+        rightWing.zRot = -0.22F - flap * wingPower;
+        leftWing.xRot = -0.08F + (float) Math.cos(phase) * 0.10F;
+        rightWing.xRot = -0.08F - (float) Math.cos(phase) * 0.10F;
+        float tipFlap = (float) Math.sin(phase - 0.42F);
+        leftWingTip.zRot = 0.18F + tipFlap * wingPower * 0.48F;
+        rightWingTip.zRot = -0.18F - tipFlap * wingPower * 0.48F;
+
+        // Lizard: a travelling lateral wave through the three tail segments.
+        float tailAmplitude = 0.12F + movement * 0.22F + (kikakogouActive ? 0.10F : 0.0F);
+        float tailPhase = ageInTicks * (0.16F + movement * 0.10F);
+        lizardTail1.yRot = (float) Math.sin(tailPhase) * tailAmplitude;
+        lizardTail2.yRot = (float) Math.sin(tailPhase - 0.48F) * tailAmplitude * 0.82F;
+        lizardTail3.yRot = (float) Math.sin(tailPhase - 0.96F) * tailAmplitude * 0.64F;
+        lizardTail1.xRot = (float) Math.sin(tailPhase * 0.7F) * (0.035F + movement * 0.04F);
+        lizardTail2.xRot = (float) Math.sin(tailPhase * 0.7F - 0.35F) * 0.045F;
+        lizardTail3.xRot = (float) Math.sin(tailPhase * 0.7F - 0.7F) * 0.055F;
     }
 
     @Override

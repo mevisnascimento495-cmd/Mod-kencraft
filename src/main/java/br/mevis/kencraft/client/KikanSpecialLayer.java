@@ -38,7 +38,8 @@ public final class KikanSpecialLayer extends RenderLayer<AbstractClientPlayer, P
 
         boolean active = player.getData(ModAttachments.KIKAKOGOU_STATE).active();
         model.setType(data.kikanType(), active);
-        model.animate(ageInTicks);
+        model.animate(ageInTicks, limbSwing, limbSwingAmount, active,
+                player.isFallFlying() || player.getAbilities().flying);
 
         poseStack.pushPose();
         poseStack.translate(0.0D, 0.72D, 0.24D);
