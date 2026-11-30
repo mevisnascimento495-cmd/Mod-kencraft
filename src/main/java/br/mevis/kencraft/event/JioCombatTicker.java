@@ -22,6 +22,7 @@ public final class JioCombatTicker {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide()) return;
+        if (player.getData(ModAttachments.SPIRITUAL_STATE).isSujo()) return;
         JioAnimationData animation = player.getData(ModAttachments.JIO_ANIMATION);
         if (!animation.activeAt(player.level().getGameTime())) return;
         long elapsed = player.level().getGameTime() - animation.startTick();

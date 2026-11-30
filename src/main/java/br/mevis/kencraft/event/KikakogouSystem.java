@@ -1,6 +1,7 @@
 package br.mevis.kencraft.event;
 
 import br.mevis.kencraft.KenCraft;
+import br.mevis.kencraft.data.KikanAnimationData;
 import br.mevis.kencraft.data.KikakogouState;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
@@ -104,17 +105,23 @@ public final class KikakogouSystem {
         KikakogouState state = player.getData(ModAttachments.KIKAKOGOU_STATE);
         if (!state.active()) return 0;
         String form = normalizeForm(state.type());
+        String attackKey = slot.toLowerCase(Locale.ROOT);
+        int result = 0;
         if ("crocodile".equals(form)) {
-            if ("z".equalsIgnoreCase(slot)) return crocodileBarragem(player);
-            if ("c".equalsIgnoreCase(slot)) return crocodileSuperJump(player);
+            if ("z".equals(attackKey)) result = crocodileBarragem(player);
+            else if ("c".equals(attackKey)) result = crocodileSuperJump(player);
         } else if ("scorpion".equals(form)) {
-            if ("z".equalsIgnoreCase(slot)) return scorpionSting(player);
-            if ("c".equalsIgnoreCase(slot)) return scorpionHallucination(player);
+            if ("z".equals(attackKey)) result = scorpionSting(player);
+            else if ("c".equals(attackKey)) result = scorpionHallucination(player);
         } else if ("tentacle".equals(form)) {
-            if ("z".equalsIgnoreCase(slot)) return tentacleWhip(player);
-            if ("c".equalsIgnoreCase(slot)) return tentacleGrab(player);
+            if ("z".equals(attackKey)) result = tentacleWhip(player);
+            else if ("c".equals(attackKey)) result = tentacleGrab(player);
         }
-        return 0;
+        if (result > 0) {
+            player.setData(ModAttachments.KIKAN_ANIMATION,
+                    KikanAnimationData.forAttack(attackKey, player.level().getGameTime()));
+        }
+        return result;
     }
 
     private static int crocodileBarragem(ServerPlayer player) {

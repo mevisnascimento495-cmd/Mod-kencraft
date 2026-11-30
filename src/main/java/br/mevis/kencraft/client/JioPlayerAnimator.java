@@ -18,6 +18,8 @@ public final class JioPlayerAnimator {
         if ("Seishin dan".equalsIgnoreCase(technique)) applySeishin(model, ability, p, hit);
         else if ("Hakai satsu Totetsu: Seimei kui".equalsIgnoreCase(technique)) applyHakai(model, ability, p, hit);
         else if ("Kata kyoka".equalsIgnoreCase(technique)) applyKata(model, ability, p, hit);
+        else if ("The Paradise".equalsIgnoreCase(technique)) applyParadise(model, ability, p, hit);
+        else if ("The King of Lies".equalsIgnoreCase(technique)) applyKingOfLies(model, ability, p, hit);
     }
 
     private static void applySeishin(PlayerModel<?> m, int a, float p, float hit) {
@@ -100,7 +102,21 @@ public final class JioPlayerAnimator {
 
     private static void applyKata(PlayerModel<?> m, int a, float p, float hit) {
         switch (a) {
-            case 0 -> { }
+            case 0 -> {
+                // Gather spiritual power into a guarded stance before the reinforcement takes hold.
+                float brace = easeOut(segment(p, 0.00F, 0.24F));
+                float settle = 1.0F - easeIn(segment(p, 0.82F, 1.00F));
+                float pose = brace * settle;
+                float pulse = (float)Math.sin(p * Math.PI * 4.0F) * 0.035F * pose;
+                m.rightArm.xRot += -0.62F * pose - pulse;
+                m.leftArm.xRot += -0.62F * pose + pulse;
+                m.rightArm.zRot += 0.22F * pose;
+                m.leftArm.zRot -= 0.22F * pose;
+                m.rightLeg.xRot += -0.12F * pose;
+                m.leftLeg.xRot += -0.12F * pose;
+                m.body.xRot += -0.07F * pose;
+                m.body.yRot += 0.035F * hit;
+            }
             case 1 -> {
                 // Reach -> close both hands -> hold. The hold remains stable until recovery.
                 float reach = easeOut(segment(p, 0.00F, 0.32F));
@@ -127,6 +143,91 @@ public final class JioPlayerAnimator {
                 m.leftLeg.xRot -= 0.48F * leg * envelope;
                 m.body.yRot += 0.16F * torso * envelope + 0.04F * hit;
                 m.body.xRot += -0.035F * Math.abs(arm) * envelope;
+            }
+            default -> { }
+        }
+    }
+
+    private static void applyParadise(PlayerModel<?> m, int a, float p, float hit) {
+        switch (a) {
+            case 0 -> {
+                float open = easeOut(segment(p, 0.00F, 0.25F));
+                float release = easeIn(segment(p, 0.84F, 1.00F));
+                float pose = open * (1.0F - release);
+                m.rightArm.xRot += -0.52F * pose;
+                m.leftArm.xRot += -0.52F * pose;
+                m.rightArm.zRot += 0.72F * pose;
+                m.leftArm.zRot -= 0.72F * pose;
+                m.rightArm.yRot += -0.18F * pose;
+                m.leftArm.yRot += 0.18F * pose;
+                m.body.xRot += -0.06F * pose;
+                m.body.yRot += 0.045F * hit;
+            }
+            case 1 -> {
+                float reach = easeInOut(segment(p, 0.04F, 0.34F));
+                float release = easeIn(segment(p, 0.78F, 1.00F));
+                float pose = reach * (1.0F - release);
+                m.rightArm.xRot += -1.22F * pose;
+                m.leftArm.xRot += -1.22F * pose;
+                m.rightArm.yRot += -0.18F * pose;
+                m.leftArm.yRot += 0.18F * pose;
+                m.rightArm.zRot += 0.23F * pose;
+                m.leftArm.zRot -= 0.23F * pose;
+                m.body.xRot += -0.10F * pose;
+                m.body.yRot += 0.055F * hit;
+            }
+            case 2 -> {
+                float lift = easeOut(segment(p, 0.00F, 0.18F));
+                float lower = easeIn(segment(p, 0.92F, 1.00F));
+                float pose = lift * (1.0F - lower);
+                float pulse = (float)Math.sin(p * Math.PI * 10.0F) * 0.035F * pose;
+                m.rightArm.xRot += -1.58F * pose - pulse;
+                m.leftArm.xRot += -1.58F * pose + pulse;
+                m.rightArm.zRot += 0.34F * pose;
+                m.leftArm.zRot -= 0.34F * pose;
+                m.body.xRot += -0.08F * pose;
+                m.head.xRot += -0.08F * pose;
+                m.body.yRot += 0.035F * hit;
+            }
+            default -> { }
+        }
+    }
+
+    private static void applyKingOfLies(PlayerModel<?> m, int a, float p, float hit) {
+        switch (a) {
+            case 0 -> {
+                float settle = easeOut(segment(p, 0.00F, 0.20F));
+                float release = easeIn(segment(p, 0.88F, 1.00F));
+                float pose = settle * (1.0F - release);
+                m.rightArm.xRot += -1.02F * pose;
+                m.leftArm.xRot += -1.02F * pose;
+                m.rightArm.yRot += -0.34F * pose;
+                m.leftArm.yRot += 0.34F * pose;
+                m.rightArm.zRot += 0.62F * pose;
+                m.leftArm.zRot -= 0.62F * pose;
+                m.body.xRot += -0.04F * pose;
+                m.body.yRot += 0.035F * hit;
+            }
+            case 1 -> {
+                float point = easeOut(segment(p, 0.00F, 0.34F));
+                float recoil = easeOut(segment(p, 0.58F, 1.00F));
+                m.rightArm.xRot += -1.52F * point + 0.42F * recoil;
+                m.rightArm.yRot += -0.16F * point;
+                m.rightArm.zRot += 0.06F * point;
+                m.leftArm.xRot += -0.18F * point;
+                m.body.yRot += 0.18F * hit;
+                m.body.xRot += -0.08F * point + 0.05F * recoil;
+            }
+            case 2 -> {
+                float raise = easeOut(segment(p, 0.00F, 0.30F));
+                float execute = easeInOut(segment(p, 0.34F, 0.60F));
+                float recover = easeOut(segment(p, 0.78F, 1.00F));
+                m.rightArm.xRot += -1.62F * raise + 0.72F * execute + 0.22F * recover;
+                m.rightArm.yRot += -0.12F * execute;
+                m.rightArm.zRot += 0.08F * raise;
+                m.leftArm.xRot += -0.28F * raise;
+                m.body.xRot += -0.10F * execute + 0.04F * recover;
+                m.body.yRot += 0.16F * hit;
             }
             default -> { }
         }

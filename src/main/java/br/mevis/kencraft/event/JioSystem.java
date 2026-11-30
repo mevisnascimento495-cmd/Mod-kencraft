@@ -152,6 +152,9 @@ public final class JioSystem {
         player.getPersistentData().putInt(SUJO_ATTACK,0);
         player.getPersistentData().putInt(SUJO_AUX,0);
         player.getPersistentData().putInt(SUJO_AUX2,0);
+        if (techniqueIndex == 0 || techniqueIndex == 1) {
+            triggerJioAnimation(player, TECHNIQUES[techniqueIndex], slot);
+        }
         switch(techniqueIndex){
             case 0 -> {
                 if(slot==0) { player.getPersistentData().putInt(SUJO_ATTACK,200); player.sendSystemMessage(Component.literal("Seishin dan — Metralhadora de Jio por 10s.")); }
@@ -292,7 +295,7 @@ public final class JioSystem {
     private static int charge(CommandSourceStack source){if(!(source.getEntity() instanceof ServerPlayer player))return 0;PlayerData data=player.getData(ModAttachments.PLAYER_DATA);if(!eligible(data))return 0;int max=ClanSystem.maxJio(player,data);if(data.jio()<max)player.setData(ModAttachments.PLAYER_DATA,data.withJio(Math.min(max,data.jio()+2),max));return 1;}
     static int indexOf(String t){for(int i=0;i<TECHNIQUES.length;i++)if(TECHNIQUES[i].equals(t))return i;return -1;}
     static int cost(int t,int s){if(t==0&&s==2)return 50;if(t==1&&s==2)return 100;return 30;}
-    static int animationDuration(int t,int s){if(t==0)return switch(s){case 0->14;case 1->80;case 2->100;default->0;};if(t==1)return switch(s){case 0->16;case 1->140;case 2->14;default->0;};if(t==2)return switch(s){case 1->28;case 2->42;default->0;};if(t==3)return switch(s){case 0->40;case 1->30;case 2->200;default->0;};if(t==4)return switch(s){case 0->120;case 1->20;case 2->24;default->0;};return 0;}
+    static int animationDuration(int t,int s){if(t==0)return switch(s){case 0->14;case 1->80;case 2->100;default->0;};if(t==1)return switch(s){case 0->16;case 1->140;case 2->14;default->0;};if(t==2)return switch(s){case 0->28;case 1->28;case 2->42;default->0;};if(t==3)return switch(s){case 0->40;case 1->30;case 2->200;default->0;};if(t==4)return switch(s){case 0->120;case 1->20;case 2->24;default->0;};return 0;}
 
     @SubscribeEvent
     public static void onPlayerDeath(LivingDeathEvent event) {

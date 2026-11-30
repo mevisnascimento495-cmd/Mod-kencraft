@@ -44,7 +44,6 @@ public final class KenCraftClientEvents {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        KikanAnimationState.tick();
         JioAnimationState.tick();
         UnarmedCombatAnimations.tick();
         PlayerLocomotionAnimations.tick();
@@ -89,12 +88,10 @@ public final class KenCraftClientEvents {
                 jioChargeTicker = 0;
             }
             if (KenCraftClient.KIKAN_Z.consumeClick() && canKikan) {
-                KikanAnimationState.trigger("z");
                 if (active) minecraft.player.connection.sendCommand("kencraft kikakogou ability z");
                 else minecraft.player.connection.sendCommand("kencraft kikan attack z");
             }
             if (KenCraftClient.KIKAN_C.consumeClick() && canKikan) {
-                KikanAnimationState.trigger("c");
                 if (active) minecraft.player.connection.sendCommand("kencraft kikakogou ability c");
                 else minecraft.player.connection.sendCommand("kencraft kikan attack c");
             }

@@ -165,8 +165,10 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
 
     public void animate(float progress, boolean heavy, String attackKey) {
         resetPose();
-        float contact = KikanAnimationState.impactEnvelope();
         float p = Math.max(0F, Math.min(1F, progress));
+        float contactCenter = heavy ? 0.54F : 0.50F;
+        float contactWidth = heavy ? 0.24F : 0.26F;
+        float contact = Math.max(0.0F, 1.0F - Math.abs(p - contactCenter) / contactWidth);
         float power = heavy ? 1F : 0.82F;
         String key = attackKey == null ? "z" : attackKey.toLowerCase();
 

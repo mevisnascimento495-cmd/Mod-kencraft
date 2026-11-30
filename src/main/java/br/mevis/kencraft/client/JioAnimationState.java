@@ -60,9 +60,25 @@ public final class JioAnimationState {
         }
         if (technique.equalsIgnoreCase("Kata kyoka")) {
             return switch (ability) {
-                case 0 -> 0;    // reinforcement itself has no attack animation
+                case 0 -> 28;   // reinforcement stance
                 case 1 -> 28;   // grab / hold
                 case 2 -> 42;   // multi-hit combo
+                default -> 0;
+            };
+        }
+        if (technique.equalsIgnoreCase("The Paradise")) {
+            return switch (ability) {
+                case 0 -> 40;
+                case 1 -> 30;
+                case 2 -> 200;
+                default -> 0;
+            };
+        }
+        if (technique.equalsIgnoreCase("The King of Lies")) {
+            return switch (ability) {
+                case 0 -> 120;
+                case 1 -> 20;
+                case 2 -> 24;
                 default -> 0;
             };
         }

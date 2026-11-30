@@ -1,5 +1,6 @@
 package br.mevis.kencraft.client;
 
+import br.mevis.kencraft.data.KikanAnimationData;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
 import br.mevis.kencraft.data.Race;
@@ -38,9 +39,11 @@ public final class KikanSpecialLayer extends RenderLayer<AbstractClientPlayer, P
 
         boolean active = player.getData(ModAttachments.KIKAKOGOU_STATE).active();
         model.setType(data.kikanType(), active);
+        KikanAnimationData animation = player.getData(ModAttachments.KIKAN_ANIMATION);
+        double animationTime = player.level().getGameTime() + partialTick;
         model.animate(ageInTicks, limbSwing, limbSwingAmount, active,
                 player.isFallFlying() || player.getAbilities().flying,
-                KikanAnimationState.key(), KikanAnimationState.progress());
+                animation.key(), animation.progressAt(animationTime));
 
         poseStack.pushPose();
         poseStack.translate(0.0D, 0.72D, 0.24D);

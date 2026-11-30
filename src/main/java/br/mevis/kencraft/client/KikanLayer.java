@@ -1,6 +1,7 @@
 package br.mevis.kencraft.client;
 
 import br.mevis.kencraft.data.KikakogouState;
+import br.mevis.kencraft.data.KikanAnimationData;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
 import br.mevis.kencraft.data.Race;
@@ -37,7 +38,9 @@ public final class KikanLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         KikakogouState kikakogou = player.getData(ModAttachments.KIKAKOGOU_STATE);
         model.setKikakogouActive(kikakogou.active());
         model.setType(data.kikanType());
-        model.animate(KikanAnimationState.progress(), KikanAnimationState.isHeavy(), KikanAnimationState.key());
+        KikanAnimationData animation = player.getData(ModAttachments.KIKAN_ANIMATION);
+        double animationTime = player.level().getGameTime() + partialTick;
+        model.animate(animation.progressAt(animationTime), animation.isHeavy(), animation.key());
 
         poseStack.pushPose();
         poseStack.translate(0.0D, 0.72D, 0.24D);

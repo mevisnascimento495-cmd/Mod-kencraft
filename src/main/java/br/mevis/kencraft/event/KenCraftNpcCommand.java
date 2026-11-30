@@ -1,6 +1,7 @@
 package br.mevis.kencraft.event;
 
 import br.mevis.kencraft.KenCraft;
+import br.mevis.kencraft.data.KikanAnimationData;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
 import br.mevis.kencraft.data.Race;
@@ -103,31 +104,74 @@ public final class KenCraftNpcCommand {
         String chosen = choices[player.getRandom().nextInt(choices.length)]; player.setData(ModAttachments.PLAYER_DATA,data.withKikanType(chosen)); source.sendSuccess(() -> Component.literal("Sua Kikan foi definida como: " + prettyKikan(chosen)),false); return 1;
     }
 
-    private static int kikanAttack(CommandSourceStack source,String key) {
+    private static int kikanAttack(CommandSourceStack source, String key) {
         if (!(source.getEntity() instanceof ServerPlayer player)) return 0;
-        PlayerData data=player.getData(ModAttachments.PLAYER_DATA); if (!data.canUseKikan() || "NONE".equals(data.kikanType())) { source.sendFailure(Component.literal("Você precisa ser Rinka/Híbrido e girar uma Kikan primeiro.")); return 0; }
-        String attackKey=key.toLowerCase(Locale.ROOT); if (!attackKey.equals("z")&&!attackKey.equals("c")) return 0;
+        PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
+        if (!data.canUseKikan() || "NONE".equals(data.kikanType())) {
+            source.sendFailure(Component.literal("Você precisa ser Rinka/Híbrido e girar uma Kikan primeiro."));
+            return 0;
+        }
+        String attackKey = key.toLowerCase(Locale.ROOT);
+        if (!attackKey.equals("z") && !attackKey.equals("c")) return 0;
+
+        int result;
         if ("BUTTERFLY_TENTACLE".equals(data.kikanType())) {
-            if ("z".equals(attackKey)) return butterflySlowPoison(player);
-            if (!kikanAbilityReady(player, "butterfly_c")) return 0;
-            LivingEntity target=nearestTarget(player,8.0D); if(target==null)return 0;
-            startKikanCooldown(player, "butterfly_c", 25);
-            KikanSpecialSystem.startButterflyHallucination(player,target); player.swing(net.minecraft.world.InteractionHand.MAIN_HAND); return 1;
+            if ("z".equals(attackKey)) {
+                result = butterflySlowPoison(player);
+            } else {
+                if (!kikanAbilityReady(player, "butterfly_c")) return 0;
+                LivingEntity target = nearestTarget(player, 8.0D);
+                if (target == null) return 0;
+                startKikanCooldown(player, "butterfly_c", 25);
+                KikanSpecialSystem.startButterflyHallucination(player, target);
+                player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                result = 1;
+            }
+        } else if ("LIZARD_CROCODILE_TAIL".equals(data.kikanType())) {
+            if ("z".equals(attackKey)) {
+                result = lizardExplosion(player);
+            } else {
+                if (!kikanAbilityReady(player, "lizard_c")) return 0;
+                LivingEntity target = nearestTarget(player, 4.5D);
+                if (target == null) return 0;
+                startKikanCooldown(player, "lizard_c", 12);
+                target.hurt(player.damageSources().playerAttack(player),
+                        14.0F + Math.max(0, data.strength() - 1) * 0.5F);
+                target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        KenCraftEffects.QUEBRA_DE_MEMBROS, 30 * 20, 0, false, true));
+                player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                result = 1;
+            }
+        } else {
+            String abilityId = "basic_" + data.kikanType().toLowerCase(Locale.ROOT) + "_" + attackKey;
+            if (!kikanAbilityReady(player, abilityId)) return 0;
+            List<LivingEntity> targets = player.serverLevel().getEntitiesOfClass(
+                    LivingEntity.class, player.getBoundingBox().inflate(4.0D),
+                    entity -> entity != player && entity.isAlive());
+            LivingEntity target = targets.stream()
+                    .min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+            if (target == null) return 0;
+            startKikanCooldown(player, abilityId, attackKey.equals("z") ? 5 : 8);
+            float damage = attackKey.equals("z") ? 6.0F : 9.0F;
+            target.hurt(player.damageSources().playerAttack(player), damage);
+            switch (data.kikanType()) {
+                case "TENTACLE" -> target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60,
+                        attackKey.equals("c") ? 1 : 0));
+                case "SCORPION_TAIL" -> target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.POISON, attackKey.equals("c") ? 100 : 60, 0));
+                case "CROCODILE_TAIL" -> target.setDeltaMovement(
+                        target.getDeltaMovement().add(player.getLookAngle().scale(0.45D)));
+                default -> { }
+            }
+            player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+            result = 1;
         }
-        if ("LIZARD_CROCODILE_TAIL".equals(data.kikanType())) {
-            if ("z".equals(attackKey)) return lizardExplosion(player);
-            if (!kikanAbilityReady(player, "lizard_c")) return 0;
-            LivingEntity target=nearestTarget(player,4.5D); if(target==null)return 0;
-            startKikanCooldown(player, "lizard_c", 12);
-            target.hurt(player.damageSources().playerAttack(player),14.0F+Math.max(0,data.strength()-1)*0.5F); target.addEffect(new net.minecraft.world.effect.MobEffectInstance(KenCraftEffects.QUEBRA_DE_MEMBROS,30*20,0,false,true)); player.swing(net.minecraft.world.InteractionHand.MAIN_HAND); return 1;
+        if (result > 0) {
+            player.setData(ModAttachments.KIKAN_ANIMATION,
+                    KikanAnimationData.forAttack(attackKey, player.level().getGameTime()));
         }
-        String abilityId = "basic_" + data.kikanType().toLowerCase(Locale.ROOT) + "_" + attackKey;
-        if (!kikanAbilityReady(player, abilityId)) return 0;
-        List<LivingEntity> targets=player.serverLevel().getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(4.0D),entity->entity!=player&&entity.isAlive()); LivingEntity target=targets.stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null); if(target==null)return 0;
-        startKikanCooldown(player, abilityId, attackKey.equals("z") ? 5 : 8);
-        float damage=attackKey.equals("z")?6.0F:9.0F; target.hurt(player.damageSources().playerAttack(player),damage);
-        switch(data.kikanType()){case "TENTACLE"->target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,60,attackKey.equals("c")?1:0));case "SCORPION_TAIL"->target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.POISON,attackKey.equals("c")?100:60,0));case "CROCODILE_TAIL"->target.setDeltaMovement(target.getDeltaMovement().add(player.getLookAngle().scale(0.45D)));default->{ }}
-        player.swing(net.minecraft.world.InteractionHand.MAIN_HAND); return 1;
+        return result;
     }
 
     private static boolean kikanAbilityReady(ServerPlayer player, String abilityId) {
