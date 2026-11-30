@@ -7,8 +7,8 @@ import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -62,7 +62,7 @@ public final class PlayerLocomotionAnimations {
         }
 
         Set<UUID> present = new HashSet<>();
-        for (Player player : level.players()) {
+        for (AbstractClientPlayer player : level.players()) {
             UUID id = player.getUUID();
             present.add(id);
 
@@ -90,7 +90,7 @@ public final class PlayerLocomotionAnimations {
         PLAYING.keySet().removeIf(id -> !present.contains(id));
     }
 
-    private static ResourceLocation getDesiredAnimation(Player player) {
+    private static ResourceLocation getDesiredAnimation(AbstractClientPlayer player) {
         if (!player.isAlive()
                 || !player.onGround()
                 || player.isPassenger()
@@ -108,7 +108,7 @@ public final class PlayerLocomotionAnimations {
         return player.isSprinting() ? RUN : WALK;
     }
 
-    private static void stop(Player player) {
+    private static void stop(AbstractClientPlayer player) {
         Object layer = PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER_ID);
         if (layer instanceof PlayerAnimationController controller) {
             controller.stopTriggeredAnimation();

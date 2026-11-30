@@ -68,7 +68,7 @@ public final class UnarmedCombatAnimations {
      * filtered by the input event before this method is reached.
      */
     public static void handleLocalAttack(Minecraft minecraft) {
-        Player player = minecraft.player;
+        AbstractClientPlayer player = minecraft.player;
         if (player == null || !canPlayUnarmedAnimation(minecraft, player)) return;
 
         SwingState state = SWING_STATES.computeIfAbsent(
@@ -131,7 +131,7 @@ public final class UnarmedCombatAnimations {
         PENDING_ANIMATIONS.keySet().removeIf(id -> !presentPlayers.contains(id));
     }
 
-    private static boolean queueNextComboAnimation(Player player, SwingState state) {
+    private static boolean queueNextComboAnimation(AbstractClientPlayer player, SwingState state) {
         long now = player.level().getGameTime();
         if (state.lastComboTick == Long.MIN_VALUE
                 || now - state.lastComboTick > COMBO_WINDOW_TICKS) {
@@ -151,7 +151,7 @@ public final class UnarmedCombatAnimations {
         return true;
     }
 
-    private static boolean queueAnimation(Player player, ResourceLocation animation) {
+    private static boolean queueAnimation(AbstractClientPlayer player, ResourceLocation animation) {
         Object layer = PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER_ID);
         if (!(layer instanceof PlayerAnimationController controller)) return false;
 
@@ -170,7 +170,7 @@ public final class UnarmedCombatAnimations {
         return controller.triggerAnimation(animation);
     }
 
-    private static void advanceQueuedAnimation(Player player) {
+    private static void advanceQueuedAnimation(AbstractClientPlayer player) {
         Deque<ResourceLocation> queue = PENDING_ANIMATIONS.get(player.getUUID());
         if (queue == null || queue.isEmpty()) return;
 
