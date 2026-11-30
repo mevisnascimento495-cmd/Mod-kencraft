@@ -13,6 +13,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 @EventBusSubscriber(modid = KenCraft.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
 public final class KenCraftClientEvents {
     private static int jioChargeTicker;
+
     private KenCraftClientEvents() {}
 
     @SubscribeEvent
@@ -20,13 +21,17 @@ public final class KenCraftClientEvents {
         Minecraft minecraft = Minecraft.getInstance();
         KikanAnimationState.tick();
         JioAnimationState.tick();
+        UnarmedCombatAnimations.tick();
+
         if (minecraft.screen == null && KenCraftClient.OPEN_MENU.consumeClick()) {
             minecraft.setScreen(new KenCraftScreenV2());
             return;
         }
         if (minecraft.player == null) return;
+
         boolean active = minecraft.player.getData(ModAttachments.KIKAKOGOU_STATE).active();
         if (active && minecraft.screen != null) minecraft.setScreen(null);
+
         if (minecraft.screen == null) {
             PlayerData data = minecraft.player.getData(ModAttachments.PLAYER_DATA);
             String technique = PlayerData.normalizeTechnique(data.jioTechnique());

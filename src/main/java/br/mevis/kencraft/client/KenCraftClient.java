@@ -7,6 +7,7 @@ import net.minecraft.client.KeyMapping;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
@@ -23,11 +24,28 @@ public final class KenCraftClient {
     public static final KeyMapping JIO_G = new KeyMapping("key.kencraft.jio_g", KeyConflictContext.IN_GAME, KeyModifier.NONE, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.kencraft");
     public static final KeyMapping SPIRITUAL_SUJO = new KeyMapping("key.kencraft.spiritual_sujo", KeyConflictContext.IN_GAME, KeyModifier.NONE, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.kencraft");
     public static final KeyMapping SPIRITUAL_TRAIN = new KeyMapping("key.kencraft.spiritual_train", KeyConflictContext.IN_GAME, KeyModifier.NONE, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.kencraft");
+
     private KenCraftClient() {}
-    @SubscribeEvent public static void registerKeyMapping(RegisterKeyMappingsEvent event) {
-        event.register(OPEN_MENU); event.register(KIKAN_Z); event.register(KIKAN_C); event.register(TALENT_USE); event.register(JIO_F); event.register(JIO_G); event.register(SPIRITUAL_SUJO); event.register(SPIRITUAL_TRAIN);
+
+    @SubscribeEvent
+    public static void registerKeyMapping(RegisterKeyMappingsEvent event) {
+        event.register(OPEN_MENU);
+        event.register(KIKAN_Z);
+        event.register(KIKAN_C);
+        event.register(TALENT_USE);
+        event.register(JIO_F);
+        event.register(JIO_G);
+        event.register(SPIRITUAL_SUJO);
+        event.register(SPIRITUAL_TRAIN);
     }
-    @SubscribeEvent public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+
+    @SubscribeEvent
+    public static void registerPlayerAnimations(FMLClientSetupEvent event) {
+        event.enqueueWork(UnarmedCombatAnimations::register);
+    }
+
+    @SubscribeEvent
+    public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(KenCraftEntities.SHIN_HOMARE.get(), ShinHomareRenderer::new);
         event.registerEntityRenderer(KenCraftEntities.KAORI_HOMARE.get(), KaoriHomareRenderer::new);
         event.registerEntityRenderer(KenCraftEntities.ARF_INVESTIGATOR.get(), ArfInvestigatorRenderer::new);

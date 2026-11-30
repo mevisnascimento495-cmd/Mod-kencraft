@@ -8,6 +8,14 @@ version = mod_version
 
 repositories {
     mavenCentral()
+    maven {
+        name = "RedlanceMinecraft"
+        url = uri("https://repo.redlance.org/public")
+    }
+}
+
+dependencies {
+    implementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:" + property("pal_version"))
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
