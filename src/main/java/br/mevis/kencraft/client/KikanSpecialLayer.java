@@ -33,9 +33,11 @@ public final class KikanSpecialLayer extends RenderLayer<AbstractClientPlayer, P
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
         if (data.race() != Race.RINKA) return;
 
+        // The articulated crocodile tail is rendered by KikanLayer/KikanModel.
+        // This secondary layer is reserved for the butterfly wings to avoid drawing
+        // a second, overlapping crocodile tail over the new model.
         boolean butterfly = "BUTTERFLY_TENTACLE".equalsIgnoreCase(data.kikanType());
-        boolean lizard = "LIZARD_CROCODILE_TAIL".equalsIgnoreCase(data.kikanType());
-        if (!butterfly && !lizard) return;
+        if (!butterfly) return;
 
         boolean active = player.getData(ModAttachments.KIKAKOGOU_STATE).active();
         model.setType(data.kikanType(), active);

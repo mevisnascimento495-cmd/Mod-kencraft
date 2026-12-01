@@ -14,7 +14,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 
 public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
     private final ModelPart root;
-    private final ModelPart crocodile1, crocodile2, crocodile3;
+    private final ModelPart crocodile1, crocodile2, crocodile3, crocodile4, crocodile5;
     private final ModelPart tentacle1, tentacle2, tentacle3, tentacle4;
     private final ModelPart tentacle5, tentacle6, tentacle7, tentacle8;
     private final ModelPart tentacle9, tentacle10, tentacle11, tentacle12;
@@ -30,6 +30,8 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
         crocodile1 = root.getChild("crocodile1");
         crocodile2 = crocodile1.getChild("crocodile2");
         crocodile3 = crocodile2.getChild("crocodile3");
+        crocodile4 = crocodile3.getChild("crocodile4");
+        crocodile5 = crocodile4.getChild("crocodile5");
         tentacle1 = root.getChild("tentacle1");
         tentacle2 = tentacle1.getChild("tentacle2");
         tentacle3 = tentacle2.getChild("tentacle3");
@@ -61,15 +63,34 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
+        // Crocodile Kikan: a broad armored tail with five independently articulated segments.
         PartDefinition c1 = root.addOrReplaceChild("crocodile1",
-                CubeListBuilder.create().texOffs(0, 0).addBox(-2.2F, -2.2F, 0F, 4.4F, 4.4F, 5F),
+                CubeListBuilder.create().texOffs(0, 0).addBox(-2.3F, -2.0F, 0F, 4.6F, 4.0F, 4.0F),
                 PartPose.offset(0F, 0F, 1.5F));
+        c1.addOrReplaceChild("crocodileArmor1",
+                CubeListBuilder.create().texOffs(24, 0).addBox(-0.8F, -2.7F, 1.0F, 1.6F, 0.8F, 1.8F),
+                PartPose.ZERO);
         PartDefinition c2 = c1.addOrReplaceChild("crocodile2",
-                CubeListBuilder.create().texOffs(0, 8).addBox(-2F, -2F, 0F, 4F, 4F, 5F),
-                PartPose.offset(0F, 0F, 5F));
-        c2.addOrReplaceChild("crocodile3",
-                CubeListBuilder.create().texOffs(0, 16).addBox(-1.5F, -1.5F, 0F, 3F, 3F, 5F),
-                PartPose.offset(0F, 0F, 5F));
+                CubeListBuilder.create().texOffs(0, 8).addBox(-2.0F, -1.8F, 0F, 4.0F, 3.6F, 4.5F),
+                PartPose.offset(0F, 0F, 4F));
+        c2.addOrReplaceChild("crocodileArmor2",
+                CubeListBuilder.create().texOffs(24, 4).addBox(-0.7F, -2.4F, 1.0F, 1.4F, 0.7F, 1.6F),
+                PartPose.ZERO);
+        PartDefinition c3 = c2.addOrReplaceChild("crocodile3",
+                CubeListBuilder.create().texOffs(0, 16).addBox(-1.6F, -1.45F, 0F, 3.2F, 2.9F, 4.5F),
+                PartPose.offset(0F, 0F, 4.5F));
+        c3.addOrReplaceChild("crocodileArmor3",
+                CubeListBuilder.create().texOffs(24, 8).addBox(-0.6F, -2.0F, 0.9F, 1.2F, 0.6F, 1.5F),
+                PartPose.ZERO);
+        PartDefinition c4 = c3.addOrReplaceChild("crocodile4",
+                CubeListBuilder.create().texOffs(0, 24).addBox(-1.2F, -1.1F, 0F, 2.4F, 2.2F, 4.2F),
+                PartPose.offset(0F, 0F, 4.5F));
+        c4.addOrReplaceChild("crocodileArmor4",
+                CubeListBuilder.create().texOffs(24, 12).addBox(-0.45F, -1.6F, 0.9F, 0.9F, 0.5F, 1.4F),
+                PartPose.ZERO);
+        PartDefinition c5 = c4.addOrReplaceChild("crocodile5",
+                CubeListBuilder.create().texOffs(16, 24).addBox(-0.75F, -0.7F, 0F, 1.5F, 1.4F, 3.8F),
+                PartPose.offset(0F, 0F, 4.2F));
 
         addTentacleChain(root, "tentacle1", "tentacle2", "tentacle3", "tentacle4", 0, 0);
         addTentacleChain(root, "tentacle5", "tentacle6", "tentacle7", "tentacle8", 0, 8);
@@ -124,7 +145,8 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
     }
 
     public void setType(String type) {
-        boolean crocodile = "CROCODILE_TAIL".equalsIgnoreCase(type);
+        boolean crocodile = "CROCODILE_TAIL".equalsIgnoreCase(type)
+                || "LIZARD_CROCODILE_TAIL".equalsIgnoreCase(type);
         boolean tentacle = "TENTACLE".equalsIgnoreCase(type);
         boolean scorpion = "SCORPION_TAIL".equalsIgnoreCase(type) || "SCORPION".equalsIgnoreCase(type);
 
@@ -180,9 +202,13 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
                 crocodile1.yRot = 0.34F * sweep * power;
                 crocodile2.yRot = -0.72F * sweep * power - 0.18F * burst;
                 crocodile3.yRot = 1.02F * sweep * power + 0.36F * burst + 0.42F * contact;
+                crocodile4.yRot = -1.12F * sweep * power - 0.42F * burst;
+                crocodile5.yRot = 1.18F * sweep * power + 0.48F * burst;
                 crocodile1.xRot = -0.12F * Math.abs(sweep);
                 crocodile2.xRot = 0.20F * burst;
                 crocodile3.xRot = -0.26F * contact;
+                crocodile4.xRot = 0.18F * contact;
+                crocodile5.xRot = -0.12F * contact;
             } else {
                 // Jump slam: coil the tail during take-off, hold it overhead, then snap it down at landing.
                 float coil = easeOut(segment(p, 0.00F, 0.30F));
@@ -193,9 +219,13 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
                 crocodile1.xRot = -0.48F * raised + 0.16F * recover;
                 crocodile2.xRot = 0.82F * raised - 0.32F * slam + 0.12F * recover;
                 crocodile3.xRot = -1.12F * raised + 1.42F * slam + 0.24F * recover;
+                crocodile4.xRot = 0.86F * raised - 1.12F * slam + 0.18F * recover;
+                crocodile5.xRot = -0.62F * raised + 0.92F * slam + 0.12F * recover;
                 crocodile1.yRot = 0.18F * raised;
                 crocodile2.yRot = -0.32F * raised;
                 crocodile3.yRot = 0.48F * slam + 0.12F * contact;
+                crocodile4.yRot = -0.36F * slam;
+                crocodile5.yRot = 0.28F * slam;
             }
             return;
         }
@@ -322,7 +352,7 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
     }
 
     public void resetPose() {
-        reset(crocodile1); reset(crocodile2); reset(crocodile3);
+        reset(crocodile1); reset(crocodile2); reset(crocodile3); reset(crocodile4); reset(crocodile5);
         reset(tentacle1); reset(tentacle2); reset(tentacle3); reset(tentacle4);
         reset(tentacle5); reset(tentacle6); reset(tentacle7); reset(tentacle8);
         reset(tentacle9); reset(tentacle10); reset(tentacle11); reset(tentacle12);
