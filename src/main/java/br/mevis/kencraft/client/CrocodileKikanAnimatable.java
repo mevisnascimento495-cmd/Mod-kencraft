@@ -21,6 +21,8 @@ public final class CrocodileKikanAnimatable implements GeoAnimatable {
     private double horizontalSpeed;
     private boolean attacking;
     private boolean heavyAttack;
+    private long attackStartTick = Long.MIN_VALUE;
+    private boolean restartAttack;
 
     public void update(AbstractClientPlayer player, double gameTime) {
         this.tick = player.tickCount;
@@ -28,12 +30,20 @@ public final class CrocodileKikanAnimatable implements GeoAnimatable {
         var attack = player.getData(br.mevis.kencraft.data.ModAttachments.KIKAN_ANIMATION);
         this.attacking = attack.activeAt(gameTime);
         this.heavyAttack = attack.isHeavy();
+        if (this.attacking && attack.startTick() != this.attackStartTick) {
+            this.attackStartTick = attack.startTick();
+            this.restartAttack = true;
+        }
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "crocodile_motion", 3, state -> {
             if (attacking) {
+                if (restartAttack) {
+                    state.resetCurrentAnimation();
+                    restartAttack = false;
+                }
                 return state.setAndContinue(heavyAttack ? ATTACK_C : ATTACK_Z);
             }
             if (horizontalSpeed < 0.015D) {
