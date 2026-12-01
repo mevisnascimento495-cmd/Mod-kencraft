@@ -20,8 +20,8 @@ public final class CrocodileKikanGeoRenderer extends GeoObjectRenderer<Crocodile
                           boolean isReRender, float partialTick, int packedLight,
                           int packedOverlay, int colour) {
         // Match the existing player-mounted Kikan anchor, without GeoObjectRenderer's block-center offset.
-        poseStack.translate(0.0D, 1.18D, 0.10D);
-        poseStack.scale(0.72F, 0.72F, 0.72F);
+        poseStack.translate(0.0D, 0.72D, 0.24D);
+        poseStack.scale(1.0F, 1.0F, 1.0F);
     }
 
     @Override
