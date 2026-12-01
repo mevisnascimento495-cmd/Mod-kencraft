@@ -27,6 +27,13 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.kencraft]]
+modId = "geckolib"
+type = "required"
+versionRange = "[4.9.5,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.kencraft]]
 modId = "player_animation_library"
 type = "required"
 versionRange = "[1.1.6,)"
