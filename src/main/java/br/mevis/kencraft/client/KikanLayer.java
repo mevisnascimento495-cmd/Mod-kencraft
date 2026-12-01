@@ -1,6 +1,5 @@
 package br.mevis.kencraft.client;
 
-import br.mevis.kencraft.data.KikakogouState;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
 import br.mevis.kencraft.data.Race;
@@ -9,15 +8,14 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 public final class KikanLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("kencraft", "textures/entity/kikan.png");
+    private static final CrocodileKikanGeoRenderer CROCODILE_RENDERER = new CrocodileKikanGeoRenderer();
+    private final Map<AbstractClientPlayer, CrocodileKikanAnimatable> crocodileAnimatables = new WeakHashMap<>();
     private final KikanModel model;
 
     public KikanLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, EntityModelSet modelSet) {
@@ -35,11 +33,20 @@ public final class KikanLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         }
 
         String type = data.kikanType();
-        KikakogouState kikakogou = player.getData(ModAttachments.KIKAKOGOU_STATE);
+        boolean crocodile = "CROCODILE_TAIL".equalsIgnoreCase(type)
+                || "LIZARD_CROCODILE_TAIL".equalsIgnoreCase(type);
 
-        // Every Kikan, including CROCODILE_TAIL, uses the established player-mounted
-        // appendage model. The crocodile option is only the five-segment tail in KikanModel;
-        // never render the separate full-crocodile GeckoLib creature over the player.
+        if (crocodile) {
+            CrocodileKikanAnimatable animatable = crocodileAnimatables.computeIfAbsent(
+                    player, ignored -> new CrocodileKikanAnimatable());
+            animatable.update(player, player.level().getGameTime() + partialTick);
+            poseStack.pushPose();
+            CROCODILE_RENDERER.render(poseStack, animatable, bufferSource, null, null, packedLight, partialTick);
+            poseStack.popPose();
+            return;
+        }
+
+        var kikakogou = player.getData(ModAttachments.KIKAKOGOU_STATE);
         model.setKikakogouActive(kikakogou.active());
         model.setType(type);
         var animation = player.getData(ModAttachments.KIKAN_ANIMATION);
@@ -48,8 +55,9 @@ public final class KikanLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
 
         poseStack.pushPose();
         poseStack.translate(0.0D, 0.72D, 0.24D);
-        model.renderToBuffer(poseStack, bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)),
-                packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        model.renderToBuffer(poseStack, bufferSource.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("kencraft", "textures/entity/kikan.png"))),
+                packedLight, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         poseStack.popPose();
     }
 }
