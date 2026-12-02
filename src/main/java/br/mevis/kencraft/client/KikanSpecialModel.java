@@ -40,27 +40,27 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
                 CubeListBuilder.create().texOffs(0, 0).addBox(-0.35F, -5.0F, -0.5F, 7.0F, 10.0F, 0.6F),
                 PartPose.offsetAndRotation(-1.6F, -2.0F, 1.8F, 0.0F, 0.0F, 0.22F));
         left.addOrReplaceChild("leftWingTip",
-                CubeListBuilder.create().texOffs(0, 11).addBox(-0.25F, -4.0F, -0.3F, 5.0F, 8.0F, 0.5F),
+                CubeListBuilder.create().texOffs(0, 12).addBox(-0.25F, -4.0F, -0.3F, 5.0F, 8.0F, 0.5F),
                 PartPose.offsetAndRotation(6.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.18F));
 
         PartDefinition right = root.addOrReplaceChild("rightWing",
-                CubeListBuilder.create().texOffs(16, 0).addBox(-6.65F, -5.0F, -0.5F, 7.0F, 10.0F, 0.6F),
+                CubeListBuilder.create().texOffs(20, 0).addBox(-6.65F, -5.0F, -0.5F, 7.0F, 10.0F, 0.6F),
                 PartPose.offsetAndRotation(1.6F, -2.0F, 1.8F, 0.0F, 0.0F, -0.22F));
         right.addOrReplaceChild("rightWingTip",
-                CubeListBuilder.create().texOffs(16, 11).addBox(-4.75F, -4.0F, -0.3F, 5.0F, 8.0F, 0.5F),
+                CubeListBuilder.create().texOffs(20, 12).addBox(-4.75F, -4.0F, -0.3F, 5.0F, 8.0F, 0.5F),
                 PartPose.offsetAndRotation(-6.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.18F));
 
         PartDefinition tail1 = root.addOrReplaceChild("lizardTail1",
-                CubeListBuilder.create().texOffs(0, 20).addBox(-1.8F, -1.8F, 0.0F, 3.6F, 3.6F, 5.0F),
+                CubeListBuilder.create().texOffs(0, 24).addBox(-1.8F, -1.8F, 0.0F, 3.6F, 3.6F, 5.0F),
                 PartPose.offset(0.0F, 0.0F, 1.4F));
         PartDefinition tail2 = tail1.addOrReplaceChild("lizardTail2",
-                CubeListBuilder.create().texOffs(0, 29).addBox(-1.45F, -1.45F, 0.0F, 2.9F, 2.9F, 5.0F),
+                CubeListBuilder.create().texOffs(20, 24).addBox(-1.45F, -1.45F, 0.0F, 2.9F, 2.9F, 5.0F),
                 PartPose.offset(0.0F, 0.0F, 5.0F));
         tail2.addOrReplaceChild("lizardTail3",
-                CubeListBuilder.create().texOffs(16, 29).addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 5.0F),
+                CubeListBuilder.create().texOffs(40, 24).addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 5.0F),
                 PartPose.offset(0.0F, 0.0F, 5.0F));
 
-        return LayerDefinition.create(mesh, 32, 38);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     public void setType(String type) {
