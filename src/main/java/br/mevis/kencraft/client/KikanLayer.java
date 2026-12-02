@@ -42,11 +42,8 @@ public final class KikanLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             animatable.update(player, player.level().getGameTime() + partialTick);
             poseStack.pushPose();
 
-            // Attach the tail in the player's torso-local coordinate space.
-            // Keep the attachment offset here, after the body pivot/rotation, so it follows
-            // the player's waist and does not inherit a feet-origin translation.
+            // Anchor to the player's torso, then let GeckoLib apply the tail's local render offset.
             getParentModel().body.translateAndRotate(poseStack);
-            poseStack.translate(0.0D, 0.72D, 0.24D);
 
             CROCODILE_RENDERER.render(poseStack, animatable, bufferSource, null, null, packedLight, partialTick);
             poseStack.popPose();

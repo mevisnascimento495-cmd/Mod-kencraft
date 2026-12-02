@@ -19,9 +19,9 @@ public final class CrocodileKikanGeoRenderer extends GeoObjectRenderer<Crocodile
                           @Nullable com.mojang.blaze3d.vertex.VertexConsumer buffer,
                           boolean isReRender, float partialTick, int packedLight,
                           int packedOverlay, int colour) {
-        // KikanLayer supplies the torso-relative attachment transform before rendering.
-        // Keep this renderer free of positional offsets to avoid applying the anchor twice.
-        poseStack.scale(1.0F, 1.0F, 1.0F);
+        // GeckoLib's pre-render hook applies this offset in the Geo model's render space.
+        // Negative Y raises the tail toward the player's waist in the current layer transform.
+        poseStack.translate(0.0D, -0.72D, 0.24D);
     }
 
     @Override
