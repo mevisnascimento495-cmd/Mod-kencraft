@@ -17,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public final class KikanSpecialLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath("kencraft", "textures/entity/kikan.png");
+            ResourceLocation.fromNamespaceAndPath("kencraft", "textures/entity/kikan_special.png");
     private final KikanSpecialModel model;
 
     public KikanSpecialLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent,
@@ -38,7 +38,7 @@ public final class KikanSpecialLayer extends RenderLayer<AbstractClientPlayer, P
         if (!butterfly && !lizard) return;
 
         boolean active = player.getData(ModAttachments.KIKAKOGOU_STATE).active();
-        model.setType(data.kikanType(), active);
+        model.setType(data.kikanType());
         KikanAnimationData animation = player.getData(ModAttachments.KIKAN_ANIMATION);
         double animationTime = player.level().getGameTime() + partialTick;
         model.animate(ageInTicks, limbSwing, limbSwingAmount, active,

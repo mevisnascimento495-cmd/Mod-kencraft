@@ -63,16 +63,11 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
         return LayerDefinition.create(mesh, 32, 38);
     }
 
-    public void setType(String type, boolean active) {
+    public void setType(String type) {
         boolean butterfly = "BUTTERFLY_TENTACLE".equalsIgnoreCase(type);
         boolean lizard = "LIZARD_CROCODILE_TAIL".equalsIgnoreCase(type);
         leftWing.visible = rightWing.visible = leftWingTip.visible = rightWingTip.visible = butterfly;
         lizardTail1.visible = lizardTail2.visible = lizardTail3.visible = lizard;
-        if (active) {
-            leftWingTip.yRot = rightWingTip.yRot = 0.08F;
-        } else {
-            leftWingTip.yRot = rightWingTip.yRot = 0.0F;
-        }
     }
 
     /**
@@ -85,28 +80,30 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
         root.getAllParts().forEach(ModelPart::resetPose);
 
         float movement = Math.max(0.0F, Math.min(1.0F, limbSwingAmount));
-        float phase = ageInTicks * (flying ? 1.25F : 0.82F);
+        float phase = ageInTicks * (flying ? 1.55F : 0.78F + movement * 0.38F);
         float flap = (float) Math.sin(phase);
-        float wingPower = kikakogouActive ? 0.88F : (flying ? 0.72F : 0.42F);
+        float wingPower = kikakogouActive ? 1.05F : (flying ? 0.88F : 0.62F);
 
-        // Butterfly idle/flight motion.
-        leftWing.zRot = 0.22F + flap * wingPower;
-        rightWing.zRot = -0.22F - flap * wingPower;
-        leftWing.xRot = -0.08F + (float) Math.cos(phase) * 0.10F;
-        rightWing.xRot = -0.08F - (float) Math.cos(phase) * 0.10F;
-        float tipFlap = (float) Math.sin(phase - 0.42F);
-        leftWingTip.zRot = 0.18F + tipFlap * wingPower * 0.48F;
-        rightWingTip.zRot = -0.18F - tipFlap * wingPower * 0.48F;
+        // Butterfly: lift both wings around the shoulder axis; tips follow a fraction later.
+        float tipFlap = (float) Math.sin(phase - 0.58F);
+        leftWing.xRot = -0.10F + flap * wingPower;
+        rightWing.xRot = -0.10F + flap * wingPower;
+        leftWing.zRot = 0.22F + flap * 0.16F;
+        rightWing.zRot = -0.22F - flap * 0.16F;
+        leftWingTip.xRot = -0.04F + tipFlap * wingPower * 0.68F;
+        rightWingTip.xRot = -0.04F + tipFlap * wingPower * 0.68F;
+        leftWingTip.zRot = 0.18F + tipFlap * 0.20F;
+        rightWingTip.zRot = -0.18F - tipFlap * 0.20F;
 
-        // Lizard idle motion: a travelling lateral wave through the tail.
-        float tailAmplitude = 0.12F + movement * 0.22F + (kikakogouActive ? 0.10F : 0.0F);
-        float tailPhase = ageInTicks * (0.16F + movement * 0.10F);
+        // Lizard: a smooth, travelling wave with a delayed response at each tail segment.
+        float tailAmplitude = 0.10F + movement * 0.26F + (kikakogouActive ? 0.12F : 0.0F);
+        float tailPhase = ageInTicks * (0.13F + movement * 0.17F);
         lizardTail1.yRot = (float) Math.sin(tailPhase) * tailAmplitude;
-        lizardTail2.yRot = (float) Math.sin(tailPhase - 0.48F) * tailAmplitude * 0.82F;
-        lizardTail3.yRot = (float) Math.sin(tailPhase - 0.96F) * tailAmplitude * 0.64F;
-        lizardTail1.xRot = (float) Math.sin(tailPhase * 0.7F) * (0.035F + movement * 0.04F);
-        lizardTail2.xRot = (float) Math.sin(tailPhase * 0.7F - 0.35F) * 0.045F;
-        lizardTail3.xRot = (float) Math.sin(tailPhase * 0.7F - 0.7F) * 0.055F;
+        lizardTail2.yRot = (float) Math.sin(tailPhase - 0.48F) * tailAmplitude * 0.78F;
+        lizardTail3.yRot = (float) Math.sin(tailPhase - 0.96F) * tailAmplitude * 0.56F;
+        lizardTail1.xRot = (float) Math.sin(tailPhase * 0.72F) * (0.04F + movement * 0.06F);
+        lizardTail2.xRot = (float) Math.sin(tailPhase * 0.72F - 0.34F) * (0.045F + movement * 0.04F);
+        lizardTail3.xRot = (float) Math.sin(tailPhase * 0.72F - 0.68F) * (0.05F + movement * 0.035F);
 
         if (attackProgress <= 0.0F || attackKey == null) return;
         float p = Math.max(0.0F, Math.min(1.0F, attackProgress));
@@ -123,8 +120,10 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
                 rightWing.zRot = -0.22F - spread - pulse;
                 leftWingTip.zRot = 0.18F + spread * 0.55F - pulse * 0.7F;
                 rightWingTip.zRot = -0.18F - spread * 0.55F + pulse * 0.7F;
-                leftWing.xRot = -0.08F - strike * 0.22F;
-                rightWing.xRot = -0.08F - strike * 0.22F;
+                leftWing.xRot = -0.10F + strike * 0.62F;
+                rightWing.xRot = -0.10F + strike * 0.62F;
+                leftWingTip.xRot = -0.04F + strike * 0.48F;
+                rightWingTip.xRot = -0.04F + strike * 0.48F;
             } else {
                 // Butterfly Z: a sharp inward wing fold followed by a poisonous release.
                 float fold = (float) Math.sin(p * Math.PI);
@@ -132,8 +131,10 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
                 rightWing.zRot = -0.22F + fold * 0.72F;
                 leftWingTip.zRot = 0.18F - fold * 0.42F;
                 rightWingTip.zRot = -0.18F + fold * 0.42F;
-                leftWing.xRot = -0.08F - fold * 0.28F;
-                rightWing.xRot = -0.08F - fold * 0.28F;
+                leftWing.xRot = -0.10F + fold * 0.58F;
+                rightWing.xRot = -0.10F + fold * 0.58F;
+                leftWingTip.xRot = -0.04F + fold * 0.42F;
+                rightWingTip.xRot = -0.04F + fold * 0.42F;
             }
         }
 
