@@ -19,8 +19,8 @@ public final class CrocodileKikanGeoRenderer extends GeoObjectRenderer<Crocodile
                           @Nullable com.mojang.blaze3d.vertex.VertexConsumer buffer,
                           boolean isReRender, float partialTick, int packedLight,
                           int packedOverlay, int colour) {
-        // Match the existing player-mounted Kikan anchor, without GeoObjectRenderer's block-center offset.
-        poseStack.translate(0.0D, 0.72D, 0.24D);
+        // KikanLayer supplies the torso-relative attachment transform before rendering.
+        // Keep this renderer free of positional offsets to avoid applying the anchor twice.
         poseStack.scale(1.0F, 1.0F, 1.0F);
     }
 

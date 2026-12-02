@@ -42,17 +42,11 @@ public final class KikanLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             animatable.update(player, player.level().getGameTime() + partialTick);
             poseStack.pushPose();
 
-            // Anchor the Geo tail to the player's actual torso pivot/rotation instead of
-            // the entity feet-origin. The legacy KikanModel placed its first tail segment
-            // 1.5 model units behind the torso pivot.
+            // Attach the tail in the player's torso-local coordinate space.
+            // Keep the attachment offset here, after the body pivot/rotation, so it follows
+            // the player's waist and does not inherit a feet-origin translation.
             getParentModel().body.translateAndRotate(poseStack);
-
-            // Crocodile Geo coordinates put the first tail pivot at model Y=10, Z=2.
-            // The Geo renderer also applies its existing (0.72, 0.24) world offset.
-            // Cancel those two offsets here, then retain the legacy 1.5/16-block rear
-            // attachment distance. This converts model-space pixels to world units once.
-            poseStack.translate(0.0D, -(0.72D + 10.0D / 16.0D),
-                    (1.5D / 16.0D) - (0.24D + 2.0D / 16.0D));
+            poseStack.translate(0.0D, 0.72D, 0.24D);
 
             CROCODILE_RENDERER.render(poseStack, animatable, bufferSource, null, null, packedLight, partialTick);
             poseStack.popPose();
