@@ -48,7 +48,7 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
                 CubeListBuilder.create().texOffs(32, 0).addBox(-3.0F, -2.2F, -0.25F, 3.0F, 4.5F, 0.5F),
                 PartPose.offsetAndRotation(-4.5F, -2.4F, 0.0F, 0.0F, 0.0F, -0.08F));
         left.addOrReplaceChild("leftWingLower",
-                CubeListBuilder.create().texOffs(0, 20).addBox(-0.5F, -0.2F, -0.25F, 4.0F, 3.2F, 0.5F),
+                CubeListBuilder.create().texOffs(0, 44).addBox(-0.5F, -0.2F, -0.25F, 4.0F, 3.2F, 0.5F),
                 PartPose.offsetAndRotation(-4.0F, 2.5F, 0.0F, 0.0F, 0.0F, 0.12F));
 
         PartDefinition right = root.addOrReplaceChild("rightWing",
