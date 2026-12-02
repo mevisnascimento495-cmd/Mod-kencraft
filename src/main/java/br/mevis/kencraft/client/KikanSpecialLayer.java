@@ -31,13 +31,11 @@ public final class KikanSpecialLayer extends RenderLayer<AbstractClientPlayer, P
                        AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
-        if (data.race() != Race.RINKA) return;
+        if (data.race() != Race.RINKA || data.kikanType() == null) return;
 
-        // The articulated crocodile tail is rendered by KikanLayer/KikanModel.
-        // This secondary layer is reserved for the butterfly wings to avoid drawing
-        // a second, overlapping crocodile tail over the new model.
         boolean butterfly = "BUTTERFLY_TENTACLE".equalsIgnoreCase(data.kikanType());
-        if (!butterfly) return;
+        boolean lizard = "LIZARD_CROCODILE_TAIL".equalsIgnoreCase(data.kikanType());
+        if (!butterfly && !lizard) return;
 
         boolean active = player.getData(ModAttachments.KIKAKOGOU_STATE).active();
         model.setType(data.kikanType(), active);
@@ -48,7 +46,14 @@ public final class KikanSpecialLayer extends RenderLayer<AbstractClientPlayer, P
                 animation.key(), animation.progressAt(animationTime));
 
         poseStack.pushPose();
-        poseStack.translate(0.0D, 0.72D, 0.24D);
+        // Anchor both special Kikans to the player model instead of the feet-origin layer space.
+        getParentModel().body.translateAndRotate(poseStack);
+        if (lizard) {
+            // The lizard tail attaches at the lower torso; wings remain at the shoulder blades.
+            poseStack.translate(0.0D, 0.45D, 0.24D);
+        } else {
+            poseStack.translate(0.0D, 0.0D, 0.24D);
+        }
         model.renderToBuffer(poseStack,
                 bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)),
                 packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);

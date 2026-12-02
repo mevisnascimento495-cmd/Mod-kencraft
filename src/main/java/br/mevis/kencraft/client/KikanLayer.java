@@ -33,8 +33,7 @@ public final class KikanLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         }
 
         String type = data.kikanType();
-        boolean crocodile = "CROCODILE_TAIL".equalsIgnoreCase(type)
-                || "LIZARD_CROCODILE_TAIL".equalsIgnoreCase(type);
+        boolean crocodile = "CROCODILE_TAIL".equalsIgnoreCase(type);
 
         if (crocodile) {
             CrocodileKikanAnimatable animatable = crocodileAnimatables.computeIfAbsent(
@@ -42,7 +41,7 @@ public final class KikanLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             animatable.update(player, player.level().getGameTime() + partialTick);
             poseStack.pushPose();
 
-            // Anchor to the player's torso, then let GeckoLib apply the tail's local render offset.
+            // Attach the Geo tail to the player's torso; GeckoLib applies its local offset.
             getParentModel().body.translateAndRotate(poseStack);
 
             CROCODILE_RENDERER.render(poseStack, animatable, bufferSource, null, null, packedLight, partialTick);
