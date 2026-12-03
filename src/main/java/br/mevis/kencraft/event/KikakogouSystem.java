@@ -411,8 +411,8 @@ public final class KikakogouSystem {
         String type = kikanType == null ? "" : kikanType.trim().toLowerCase(Locale.ROOT);
         if (type.contains("crocod")) return "crocodile";
         if (type.contains("escorp") || type.contains("scorpion")) return "scorpion";
-        if (type.contains("tent")) return "tentacle";
         if (type.contains("butterfly") || type.contains("borboleta")) return "butterfly";
+        if (type.contains("tent")) return "tentacle";
         return "NONE";
     }
 
