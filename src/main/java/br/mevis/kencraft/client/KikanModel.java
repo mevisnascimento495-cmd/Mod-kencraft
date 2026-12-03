@@ -97,21 +97,25 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
         addTentacleChain(root, "tentacle9", "tentacle10", "tentacle11", "tentacle12", 8, 0);
         addTentacleChain(root, "tentacle13", "tentacle14", "tentacle15", "tentacle16", 8, 8);
 
+        // Scorpion tail: broader armored base, progressively slimmer joints, and a distinct hooked tip.
         PartDefinition s1 = root.addOrReplaceChild("scorpion1",
-                CubeListBuilder.create().texOffs(0, 24).addBox(-2F, -2F, 0F, 4F, 4F, 4F),
+                CubeListBuilder.create().texOffs(0, 24).addBox(-2.2F, -2.0F, 0F, 4.4F, 4.0F, 4.2F),
                 PartPose.offset(0F, 0F, 1.5F));
         PartDefinition s2 = s1.addOrReplaceChild("scorpion2",
-                CubeListBuilder.create().texOffs(8, 24).addBox(-1.7F, -1.7F, 0F, 3.4F, 3.4F, 4F),
-                PartPose.offset(0F, 0F, 4F));
+                CubeListBuilder.create().texOffs(8, 24).addBox(-1.8F, -1.65F, 0F, 3.6F, 3.3F, 4.2F),
+                PartPose.offset(0F, 0F, 4.0F));
         PartDefinition s3 = s2.addOrReplaceChild("scorpion3",
-                CubeListBuilder.create().texOffs(16, 24).addBox(-1.4F, -1.4F, 0F, 2.8F, 2.8F, 4F),
-                PartPose.offset(0F, 0F, 4F));
+                CubeListBuilder.create().texOffs(16, 24).addBox(-1.45F, -1.35F, 0F, 2.9F, 2.7F, 4.2F),
+                PartPose.offset(0F, 0F, 4.0F));
         PartDefinition s4 = s3.addOrReplaceChild("scorpion4",
-                CubeListBuilder.create().texOffs(24, 24).addBox(-1.2F, -1.2F, 0F, 2.4F, 2.4F, 4F),
-                PartPose.offset(0F, 0F, 4F));
-        s4.addOrReplaceChild("scorpionStinger",
-                CubeListBuilder.create().texOffs(28, 0).addBox(-1F, -1F, 0F, 2F, 2F, 3F),
-                PartPose.offset(0F, -1.5F, 4F));
+                CubeListBuilder.create().texOffs(24, 24).addBox(-1.1F, -1.05F, 0F, 2.2F, 2.1F, 4.0F),
+                PartPose.offset(0F, 0F, 4.0F));
+        PartDefinition stinger = s4.addOrReplaceChild("scorpionStinger",
+                CubeListBuilder.create().texOffs(28, 0).addBox(-0.9F, -0.85F, 0F, 1.8F, 1.7F, 2.6F),
+                PartPose.offset(0F, -1.0F, 3.8F));
+        stinger.addOrReplaceChild("scorpionStingerTip",
+                CubeListBuilder.create().texOffs(28, 8).addBox(-0.45F, -0.45F, 0F, 0.9F, 0.9F, 2.2F),
+                PartPose.offset(0F, -0.25F, 2.4F));
 
         PartDefinition leftUpper = root.addOrReplaceChild("scorpionArmLeftUpper",
                 CubeListBuilder.create().texOffs(0, 28).addBox(-1.5F, -1.5F, -0.5F, 3F, 4.5F, 3F),
@@ -130,18 +134,19 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
     }
 
     private static void addTentacleChain(PartDefinition root, String a, String b, String c, String d, int tx, int ty) {
+        // Tapered, overlapping sections give each tendril an organic silhouette instead of a rigid rod.
         PartDefinition p1 = root.addOrReplaceChild(a,
-                CubeListBuilder.create().texOffs(tx, ty).addBox(-1.35F, -1.35F, 0F, 2.7F, 2.7F, 3F),
+                CubeListBuilder.create().texOffs(tx, ty).addBox(-1.45F, -1.35F, 0F, 2.9F, 2.7F, 3.4F),
                 PartPose.offset(0F, 0F, 1.0F));
         PartDefinition p2 = p1.addOrReplaceChild(b,
-                CubeListBuilder.create().texOffs(tx, ty + 6).addBox(-1.2F, -1.2F, 0F, 2.4F, 2.4F, 3F),
-                PartPose.offset(0F, 0F, 3F));
+                CubeListBuilder.create().texOffs(tx, ty + 6).addBox(-1.18F, -1.15F, 0F, 2.36F, 2.3F, 3.4F),
+                PartPose.offset(0F, 0F, 3.2F));
         PartDefinition p3 = p2.addOrReplaceChild(c,
-                CubeListBuilder.create().texOffs(tx, ty + 12).addBox(-1.05F, -1.05F, 0F, 2.1F, 2.1F, 3F),
-                PartPose.offset(0F, 0F, 3F));
+                CubeListBuilder.create().texOffs(tx, ty + 12).addBox(-0.88F, -0.9F, 0F, 1.76F, 1.8F, 3.4F),
+                PartPose.offset(0F, 0F, 3.2F));
         p3.addOrReplaceChild(d,
-                CubeListBuilder.create().texOffs(tx, ty + 18).addBox(-0.9F, -0.9F, 0F, 1.8F, 1.8F, 3F),
-                PartPose.offset(0F, 0F, 3F));
+                CubeListBuilder.create().texOffs(tx, ty + 18).addBox(-0.56F, -0.6F, 0F, 1.12F, 1.2F, 3.2F),
+                PartPose.offset(0F, 0F, 3.2F));
     }
 
     public void setType(String type) {
@@ -185,8 +190,26 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
         kikakogouActive = active;
     }
 
-    public void animate(float progress, boolean heavy, String attackKey) {
+    public void animate(float progress, boolean heavy, String attackKey, float ageInTicks, float movementAmount) {
         resetPose();
+
+        // Idle pose: tentacles keep a soft S-curve; the scorpion tail stays raised above the back.
+        float idle = ageInTicks * 0.075F;
+        float sway = (float)Math.sin(idle);
+        float move = Math.max(0F, Math.min(1F, movementAmount));
+        poseTentacleIdle(tentacle1, tentacle2, tentacle3, tentacle4, idle, -0.18F, 1.0F + move * 0.35F);
+        if (kikakogouActive) {
+            poseTentacleIdle(tentacle5, tentacle6, tentacle7, tentacle8, idle + 0.8F, -0.24F, 0.85F);
+            poseTentacleIdle(tentacle9, tentacle10, tentacle11, tentacle12, idle + 1.6F, 0.24F, 0.85F);
+            poseTentacleIdle(tentacle13, tentacle14, tentacle15, tentacle16, idle + 2.4F, 0.18F, 0.85F);
+        }
+        scorpion1.xRot = -0.42F + sway * 0.035F;
+        scorpion2.xRot = 0.68F + (float)Math.sin(idle - 0.35F) * 0.045F;
+        scorpion3.xRot = -0.92F + (float)Math.sin(idle - 0.7F) * 0.055F;
+        scorpion4.xRot = 1.05F + (float)Math.sin(idle - 1.0F) * 0.065F;
+        scorpionStinger.xRot = -0.48F + (float)Math.sin(idle - 1.3F) * 0.08F;
+        scorpionStinger.yRot = 0.08F + sway * 0.06F;
+
         float p = Math.max(0F, Math.min(1F, progress));
         float contactCenter = heavy ? 0.54F : 0.50F;
         float contactWidth = heavy ? 0.24F : 0.26F;
@@ -295,6 +318,19 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
                 }
             }
         }
+    }
+
+    private static void poseTentacleIdle(ModelPart a, ModelPart b, ModelPart c, ModelPart d,
+                                             float phase, float splay, float scale) {
+        float wave = (float)Math.sin(phase) * 0.12F * scale;
+        a.yRot = splay + wave * 0.45F;
+        b.yRot = -splay * 0.75F + (float)Math.sin(phase - 0.45F) * 0.18F * scale;
+        c.yRot = splay * 0.55F + (float)Math.sin(phase - 0.9F) * 0.24F * scale;
+        d.yRot = -splay * 0.35F + (float)Math.sin(phase - 1.35F) * 0.30F * scale;
+        a.xRot = -0.10F + wave * 0.3F;
+        b.xRot = 0.16F + (float)Math.sin(phase - 0.5F) * 0.07F;
+        c.xRot = -0.20F + (float)Math.sin(phase - 1.0F) * 0.09F;
+        d.xRot = 0.24F + (float)Math.sin(phase - 1.5F) * 0.12F;
     }
 
     private static void animateTentacleWhip(ModelPart a, ModelPart b, ModelPart c, ModelPart d,
