@@ -190,6 +190,11 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
         kikakogouActive = active;
     }
 
+    // Backward-compatible overload for entity render layers that do not provide player movement data.
+    public void animate(float progress, boolean heavy, String attackKey) {
+        animate(progress, heavy, attackKey, 0F, 0F);
+    }
+
     public void animate(float progress, boolean heavy, String attackKey, float ageInTicks, float movementAmount) {
         resetPose();
 
