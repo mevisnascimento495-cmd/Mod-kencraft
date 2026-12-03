@@ -423,14 +423,14 @@ public final class KikakogouSystem {
         if (scale != null && "crocodile".equals(form) && !scale.hasModifier(SCALE_ID)) scale.addOrUpdateTransientModifier(new AttributeModifier(SCALE_ID, 0.25D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         if (scale != null && "lizard".equals(form) && !scale.hasModifier(LIZARD_SCALE_ID)) scale.addOrUpdateTransientModifier(new AttributeModifier(LIZARD_SCALE_ID, 0.67D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         var attack = player.getAttribute(Attributes.ATTACK_DAMAGE);
-        if (attack != null && "lizard".equals(form) && !attack.hasModifier(LIZARD_DAMAGE_ID)) attack.addOrUpdateTransientModifier(new AttributeModifier(LIZARD_DAMAGE_ID, 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         var maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
+        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (attack != null && "lizard".equals(form) && !attack.hasModifier(LIZARD_DAMAGE_ID)) attack.addOrUpdateTransientModifier(new AttributeModifier(LIZARD_DAMAGE_ID, 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         if (maxHealth != null && "lizard".equals(form) && !maxHealth.hasModifier(LIZARD_HEALTH_ID)) {
             maxHealth.addOrUpdateTransientModifier(new AttributeModifier(LIZARD_HEALTH_ID, 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
             player.setHealth(player.getMaxHealth());
         }
         if (speed != null && "lizard".equals(form) && !speed.hasModifier(LIZARD_SPEED_ID)) speed.addOrUpdateTransientModifier(new AttributeModifier(LIZARD_SPEED_ID, 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
-        var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null && "crocodile".equals(form) && !speed.hasModifier(CROCODILE_SLOW_ID)) speed.addOrUpdateTransientModifier(new AttributeModifier(CROCODILE_SLOW_ID, -0.25D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
 
