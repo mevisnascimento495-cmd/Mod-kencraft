@@ -16,8 +16,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 
 public final class KikanSpecialLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    private static final ResourceLocation TEXTURE =
+    private static final ResourceLocation BUTTERFLY_TEXTURE =
             ResourceLocation.fromNamespaceAndPath("kencraft", "textures/entity/kikan_special.png");
+    private static final ResourceLocation LIZARD_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath("kencraft", "textures/entity/kikan_lizard.png");
     private final KikanSpecialModel model;
 
     public KikanSpecialLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent,
@@ -54,8 +56,9 @@ public final class KikanSpecialLayer extends RenderLayer<AbstractClientPlayer, P
         } else {
             poseStack.translate(0.0D, 0.0D, 0.24D);
         }
+        ResourceLocation texture = lizard ? LIZARD_TEXTURE : BUTTERFLY_TEXTURE;
         model.renderToBuffer(poseStack,
-                bufferSource.getBuffer(RenderType.entityCutoutNoCull(TEXTURE)),
+                bufferSource.getBuffer(RenderType.entityCutoutNoCull(texture)),
                 packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         poseStack.popPose();
     }
