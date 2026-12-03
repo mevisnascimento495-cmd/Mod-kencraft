@@ -436,6 +436,8 @@ public final class KikakogouSystem {
 
     private static void removeTransformationAttributes(ServerPlayer player) {
         var armor = player.getAttribute(Attributes.ARMOR);
+        var attack = player.getAttribute(Attributes.ATTACK_DAMAGE);
+        var maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
         if (armor != null) armor.removeModifier(ARMOR_LOCK_ID);
         var scale = player.getAttribute(Attributes.SCALE);
         if (scale != null) scale.removeModifier(SCALE_ID);
