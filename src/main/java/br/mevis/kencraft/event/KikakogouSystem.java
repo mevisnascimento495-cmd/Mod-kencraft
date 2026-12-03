@@ -116,6 +116,9 @@ public final class KikakogouSystem {
         } else if ("tentacle".equals(form)) {
             if ("z".equals(attackKey)) result = tentacleWhip(player);
             else if ("c".equals(attackKey)) result = tentacleGrab(player);
+        } else if ("butterfly".equals(form)) {
+            if ("z".equals(attackKey)) result = butterflyNecrosis(player);
+            else if ("c".equals(attackKey)) result = butterflyConfusion(player);
         }
         if (result > 0) {
             player.setData(ModAttachments.KIKAN_ANIMATION,
@@ -215,6 +218,42 @@ public final class KikakogouSystem {
         target.setDeltaMovement(pull.x, 0.35D, pull.z);
         target.hurtMarked = true;
         target.hurt(player.damageSources().playerAttack(player), 3.0F);
+        return 1;
+    }
+
+    private static int butterflyNecrosis(ServerPlayer player) {
+        if (!abilityReady(player, "butterfly_z")) return 0;
+        AABB area = player.getBoundingBox().inflate(15.0D);
+        List<LivingEntity> targets = player.level().getEntitiesOfClass(LivingEntity.class, area,
+                target -> target != player && target.isAlive());
+        if (targets.isEmpty()) return 0;
+
+        startAbilityCooldown(player, "butterfly_z", 12);
+        // Blue soul-like motes make the cloud visible instead of leaving the ability invisible.
+        player.serverLevel().sendParticles(ParticleTypes.SOUL, player.getX(), player.getY() + 1.0D,
+                player.getZ(), 180, 5.0D, 2.0D, 5.0D, 0.035D);
+        player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.6D,
+                player.getZ(), 120, 4.0D, 1.2D, 4.0D, 0.025D);
+
+        for (LivingEntity target : targets) {
+            if (player.distanceToSqr(target) > 15.0D * 15.0D) continue;
+            target.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 0));
+            target.addEffect(new MobEffectInstance(MobEffects.WITHER, 80, 0));
+            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 0));
+        }
+        return 1;
+    }
+
+    private static int butterflyConfusion(ServerPlayer player) {
+        if (!abilityReady(player, "butterfly_c")) return 0;
+        LivingEntity target = nearestTarget(player, 15.0D);
+        if (target == null) return 0;
+
+        startAbilityCooldown(player, "butterfly_c", 18);
+        target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
+        target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 200, 0));
+        player.serverLevel().sendParticles(ParticleTypes.WITCH, target.getX(), target.getY() + 1.0D,
+                target.getZ(), 36, 0.65D, 0.8D, 0.65D, 0.04D);
         return 1;
     }
 
@@ -366,6 +405,7 @@ public final class KikakogouSystem {
         if (type.contains("crocod")) return "crocodile";
         if (type.contains("escorp") || type.contains("scorpion")) return "scorpion";
         if (type.contains("tent")) return "tentacle";
+        if (type.contains("butterfly") || type.contains("borboleta")) return "butterfly";
         return "NONE";
     }
 
