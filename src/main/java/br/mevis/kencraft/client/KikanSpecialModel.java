@@ -42,24 +42,24 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
 
         // Separate left/right wing anchors leave a visible gap over the player's back.
         PartDefinition left = root.addOrReplaceChild("leftWing",
-                CubeListBuilder.create().texOffs(0, 0).addBox(-4.8F, -4.5F, -0.35F, 5.0F, 7.5F, 0.6F),
-                PartPose.offsetAndRotation(-1.8F, -2.0F, 1.8F, 0.0F, 0.0F, 0.10F));
+                CubeListBuilder.create().texOffs(0, 0).addBox(-6.0F, -5.5F, -0.35F, 6.5F, 9.5F, 0.6F),
+                PartPose.offsetAndRotation(-2.0F, -2.0F, 1.8F, 0.0F, 0.0F, 0.10F));
         left.addOrReplaceChild("leftWingTip",
-                CubeListBuilder.create().texOffs(32, 0).addBox(-3.0F, -2.2F, -0.25F, 3.0F, 4.5F, 0.5F),
-                PartPose.offsetAndRotation(-4.5F, -2.4F, 0.0F, 0.0F, 0.0F, -0.08F));
+                CubeListBuilder.create().texOffs(32, 0).addBox(-4.2F, -3.0F, -0.25F, 4.2F, 6.0F, 0.5F),
+                PartPose.offsetAndRotation(-5.8F, -3.0F, 0.0F, 0.0F, 0.0F, -0.08F));
         left.addOrReplaceChild("leftWingLower",
-                CubeListBuilder.create().texOffs(0, 44).addBox(-0.5F, -0.2F, -0.25F, 4.0F, 3.2F, 0.5F),
-                PartPose.offsetAndRotation(-4.0F, 2.5F, 0.0F, 0.0F, 0.0F, 0.12F));
+                CubeListBuilder.create().texOffs(0, 44).addBox(-0.5F, -0.3F, -0.25F, 5.5F, 4.2F, 0.5F),
+                PartPose.offsetAndRotation(-4.8F, 3.0F, 0.0F, 0.0F, 0.0F, 0.12F));
 
         PartDefinition right = root.addOrReplaceChild("rightWing",
-                CubeListBuilder.create().texOffs(0, 0).addBox(-0.2F, -4.5F, -0.35F, 5.0F, 7.5F, 0.6F),
-                PartPose.offsetAndRotation(1.8F, -2.0F, 1.8F, 0.0F, 0.0F, -0.10F));
+                CubeListBuilder.create().texOffs(0, 0).addBox(-0.5F, -5.5F, -0.35F, 6.5F, 9.5F, 0.6F),
+                PartPose.offsetAndRotation(2.0F, -2.0F, 1.8F, 0.0F, 0.0F, -0.10F));
         right.addOrReplaceChild("rightWingTip",
-                CubeListBuilder.create().texOffs(32, 0).addBox(0.0F, -2.2F, -0.25F, 3.0F, 4.5F, 0.5F),
-                PartPose.offsetAndRotation(4.5F, -2.4F, 0.0F, 0.0F, 0.0F, 0.08F));
+                CubeListBuilder.create().texOffs(32, 0).addBox(0.0F, -3.0F, -0.25F, 4.2F, 6.0F, 0.5F),
+                PartPose.offsetAndRotation(5.8F, -3.0F, 0.0F, 0.0F, 0.0F, 0.08F));
         right.addOrReplaceChild("rightWingLower",
-                CubeListBuilder.create().texOffs(0, 20).addBox(-3.5F, -0.2F, -0.25F, 4.0F, 3.2F, 0.5F),
-                PartPose.offsetAndRotation(4.0F, 2.5F, 0.0F, 0.0F, 0.0F, -0.12F));
+                CubeListBuilder.create().texOffs(0, 20).addBox(-5.0F, -0.3F, -0.25F, 5.5F, 4.2F, 0.5F),
+                PartPose.offsetAndRotation(4.8F, 3.0F, 0.0F, 0.0F, 0.0F, -0.12F));
 
         // A visibly tapered lizard tail with a raised segmented dorsal ridge.
         PartDefinition tail1 = root.addOrReplaceChild("lizardTail1",
