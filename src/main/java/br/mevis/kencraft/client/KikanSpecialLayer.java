@@ -48,12 +48,12 @@ public final class KikanSpecialLayer extends RenderLayer<AbstractClientPlayer, P
                 animation.key(), animation.progressAt(animationTime));
 
         poseStack.pushPose();
-        // Anchor both special Kikans to the player model instead of the feet-origin layer space.
-        getParentModel().body.translateAndRotate(poseStack);
         if (lizard) {
-            // The lizard tail attaches at the lower torso; wings remain at the shoulder blades.
-            poseStack.translate(0.0D, 0.45D, 0.24D);
+            // Match the legacy KikanLayer anchor so the redesigned tail occupies the old tail's position.
+            poseStack.translate(0.0D, 0.72D, 0.24D);
         } else {
+            // Butterfly wings stay attached to the torso at the shoulder-blade position.
+            getParentModel().body.translateAndRotate(poseStack);
             poseStack.translate(0.0D, 0.0D, 0.24D);
         }
         ResourceLocation texture = lizard ? LIZARD_TEXTURE : BUTTERFLY_TEXTURE;
