@@ -4,7 +4,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -34,7 +33,7 @@ public class InteriorSpiritEntity extends Monster {
     protected void registerGoals() {
         // The spirit is an active combat opponent, not a passive training dummy.
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15D, true));
+        goalSelector.addGoal(2, new CombatCycleGoal(this, 1.15D));
         goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 
         // Fight nearby trainees and retaliate immediately when attacked.

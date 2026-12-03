@@ -4,7 +4,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 
 import java.util.EnumSet;
 
@@ -66,25 +65,24 @@ public final class CombatCycleGoal extends Goal {
         }
 
         mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
-        if (sprintTicks > 0) {
-            sprintTicks--;
-            mob.setSprinting(true);
-        } else {
-            mob.setSprinting(false);
-        }
+        if (sprintTicks > 0) sprintTicks--;
 
         if (recoveryTicks > 0) {
             recoveryTicks--;
+            mob.setSprinting(false);
             mob.getNavigation().stop();
             return;
         }
 
         double reach = mob.getBbWidth() + target.getBbWidth() + 1.0D;
         if (mob.distanceToSqr(target) > reach * reach || !mob.hasLineOfSight(target)) {
-            mob.getNavigation().moveTo(target, walkSpeed * (sprintTicks > 0 ? 1.35D : 1.0D));
+            boolean sprinting = sprintTicks > 0;
+            mob.setSprinting(sprinting);
+            mob.getNavigation().moveTo(target, walkSpeed * (sprinting ? 1.35D : 1.0D));
             return;
         }
 
+        mob.setSprinting(false);
         mob.getNavigation().stop();
         if (strikeCooldown > 0) {
             strikeCooldown--;
