@@ -326,6 +326,13 @@ public final class KikakogouSystem {
 
         KikakogouState state = player.getData(ModAttachments.KIKAKOGOU_STATE);
         if (state.active()) {
+            if ("butterfly".equals(state.type()) && player.tickCount % 10 == 0) {
+                AABB scan = player.getBoundingBox().inflate(15.0D);
+                for (LivingEntity nearby : player.level().getEntitiesOfClass(LivingEntity.class, scan,
+                        entity -> entity != player && entity.isAlive())) {
+                    nearby.addEffect(new MobEffectInstance(MobEffects.GLOWING, 15, 0, false, false, true));
+                }
+            }
             if (player.tickCount % 5 == 0) applyTransformationAttributes(player, state.type());
             if ("crocodile".equals(state.type()) && player.getPersistentData().getBoolean(SLAM_ARMED) && player.onGround() && player.getDeltaMovement().y <= 0.05D) resolveCrocodileSlam(player);
             if (player.tickCount % 20 == 0) {
