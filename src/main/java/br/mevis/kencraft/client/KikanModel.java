@@ -93,48 +93,51 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
                 PartPose.offset(0F, 0F, 4.2F));
 
         addTentacleChain(root, "tentacle1", "tentacle2", "tentacle3", "tentacle4", 0, 0);
-        addTentacleChain(root, "tentacle5", "tentacle6", "tentacle7", "tentacle8", 0, 8);
-        addTentacleChain(root, "tentacle9", "tentacle10", "tentacle11", "tentacle12", 8, 0);
-        addTentacleChain(root, "tentacle13", "tentacle14", "tentacle15", "tentacle16", 8, 8);
+        addTentacleChain(root, "tentacle5", "tentacle6", "tentacle7", "tentacle8", 32, 0);
+        addTentacleChain(root, "tentacle9", "tentacle10", "tentacle11", "tentacle12", 64, 0);
+        addTentacleChain(root, "tentacle13", "tentacle14", "tentacle15", "tentacle16", 96, 0);
 
         // Scorpion tail: broader armored base, progressively slimmer joints, and a distinct hooked tip.
-        // A scorpion tail is a raised, arched chain, not a straight tube.
+        // Anatomical scorpion metasoma: five distinct armored links curve upward into a bulb and hooked telson.
         PartDefinition s1 = root.addOrReplaceChild("scorpion1",
-                CubeListBuilder.create().texOffs(0, 24).addBox(-2.15F, -2.0F, 0F, 4.3F, 4.0F, 4.8F),
-                PartPose.offset(0F, 0F, 1.5F));
+                CubeListBuilder.create().texOffs(0, 96).addBox(-2.1F, -1.9F, 0F, 4.2F, 3.8F, 4.6F),
+                PartPose.offset(0F, 1.0F, 1.5F));
         s1.addOrReplaceChild("scorpionPlate1",
-                CubeListBuilder.create().texOffs(40, 0).addBox(-1.65F, -2.35F, 0.5F, 3.3F, 0.55F, 2.8F),
+                CubeListBuilder.create().texOffs(40, 96).addBox(-1.65F, -2.25F, 0.35F, 3.3F, 0.55F, 2.8F),
                 PartPose.ZERO);
         PartDefinition s2 = s1.addOrReplaceChild("scorpion2",
-                CubeListBuilder.create().texOffs(8, 24).addBox(-1.75F, -1.65F, 0F, 3.5F, 3.3F, 4.6F),
-                PartPose.offset(0F, -0.25F, 4.0F));
+                CubeListBuilder.create().texOffs(12, 96).addBox(-1.75F, -1.6F, 0F, 3.5F, 3.2F, 4.2F),
+                PartPose.offset(0F, -0.55F, 3.8F));
         s2.addOrReplaceChild("scorpionPlate2",
-                CubeListBuilder.create().texOffs(40, 4).addBox(-1.35F, -2.0F, 0.45F, 2.7F, 0.5F, 2.7F),
+                CubeListBuilder.create().texOffs(40, 100).addBox(-1.35F, -1.95F, 0.35F, 2.7F, 0.5F, 2.5F),
                 PartPose.ZERO);
         PartDefinition s3 = s2.addOrReplaceChild("scorpion3",
-                CubeListBuilder.create().texOffs(16, 24).addBox(-1.35F, -1.25F, 0F, 2.7F, 2.5F, 4.4F),
-                PartPose.offset(0F, -0.35F, 3.8F));
+                CubeListBuilder.create().texOffs(24, 96).addBox(-1.4F, -1.3F, 0F, 2.8F, 2.6F, 4.0F),
+                PartPose.offset(0F, -0.75F, 3.5F));
         s3.addOrReplaceChild("scorpionPlate3",
-                CubeListBuilder.create().texOffs(40, 8).addBox(-1.0F, -1.6F, 0.45F, 2.0F, 0.45F, 2.5F),
+                CubeListBuilder.create().texOffs(40, 104).addBox(-1.05F, -1.65F, 0.35F, 2.1F, 0.45F, 2.3F),
                 PartPose.ZERO);
         PartDefinition s4 = s3.addOrReplaceChild("scorpion4",
-                CubeListBuilder.create().texOffs(24, 24).addBox(-0.95F, -0.95F, 0F, 1.9F, 1.9F, 4.2F),
-                PartPose.offset(0F, -0.45F, 3.7F));
+                CubeListBuilder.create().texOffs(36, 96).addBox(-1.05F, -1.0F, 0F, 2.1F, 2.0F, 3.8F),
+                PartPose.offset(0F, -0.8F, 3.3F));
         s4.addOrReplaceChild("scorpionPlate4",
-                CubeListBuilder.create().texOffs(40, 12).addBox(-0.7F, -1.25F, 0.45F, 1.4F, 0.4F, 2.3F),
+                CubeListBuilder.create().texOffs(40, 108).addBox(-0.72F, -1.32F, 0.35F, 1.44F, 0.4F, 2.1F),
                 PartPose.ZERO);
-        PartDefinition stinger = s4.addOrReplaceChild("scorpionStinger",
-                CubeListBuilder.create().texOffs(28, 0).addBox(-0.72F, -0.65F, 0F, 1.44F, 1.3F, 2.4F),
-                PartPose.offset(0F, -0.65F, 3.5F));
-        stinger.addOrReplaceChild("scorpionStingerTip",
-                CubeListBuilder.create().texOffs(28, 8).addBox(-0.32F, -0.32F, 0F, 0.64F, 0.64F, 2.5F),
-                PartPose.offset(0F, -0.2F, 2.1F));
+        PartDefinition s5 = s4.addOrReplaceChild("scorpion5",
+                CubeListBuilder.create().texOffs(48, 96).addBox(-0.78F, -0.75F, 0F, 1.56F, 1.5F, 3.4F),
+                PartPose.offset(0F, -0.65F, 3.0F));
+        PartDefinition telson = s5.addOrReplaceChild("scorpionStinger",
+                CubeListBuilder.create().texOffs(68, 96).addBox(-0.92F, -0.82F, 0F, 1.84F, 1.64F, 2.6F),
+                PartPose.offset(0F, -0.55F, 2.8F));
+        telson.addOrReplaceChild("scorpionStingerTip",
+                CubeListBuilder.create().texOffs(84, 96).addBox(-0.38F, -0.38F, 0F, 0.76F, 0.76F, 3.0F),
+                PartPose.offset(0F, -0.2F, 2.3F));
 
         PartDefinition leftUpper = root.addOrReplaceChild("scorpionArmLeftUpper",
-                CubeListBuilder.create().texOffs(0, 28).addBox(-1.5F, -1.5F, -0.5F, 3F, 4.5F, 3F),
+                CubeListBuilder.create().texOffs(0, 112).addBox(-1.5F, -1.5F, -0.5F, 3F, 4.5F, 3F),
                 PartPose.offset(-2.7F, -1.5F, 0F));
         leftUpper.addOrReplaceChild("scorpionArmLeftLower",
-                CubeListBuilder.create().texOffs(12, 28).addBox(-1.35F, -1.35F, 0F, 2.7F, 4F, 2.7F),
+                CubeListBuilder.create().texOffs(16, 112).addBox(-1.35F, -1.35F, 0F, 2.7F, 4F, 2.7F),
                 PartPose.offset(0F, 4F, 0.2F));
         PartDefinition rightUpper = root.addOrReplaceChild("scorpionArmRightUpper",
                 CubeListBuilder.create().texOffs(0, 28).addBox(-1.5F, -1.5F, -0.5F, 3F, 4.5F, 3F),
@@ -143,42 +146,41 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
                 CubeListBuilder.create().texOffs(12, 28).addBox(-1.35F, -1.35F, 0F, 2.7F, 4F, 2.7F),
                 PartPose.offset(0F, 4F, 0.2F));
 
-        return LayerDefinition.create(mesh, 64, 64);
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
     private static void addTentacleChain(PartDefinition root, String a, String b, String c, String d, int tx, int ty) {
-        // Four overlapping, tapered mantle sections create a fleshy, flexible squid-like arm.
+        // Four tapered, overlapping mantle links. Each link has a visible ventral sucker row.
         PartDefinition p1 = root.addOrReplaceChild(a,
-                CubeListBuilder.create().texOffs(tx, ty).addBox(-1.55F, -1.45F, 0F, 3.1F, 2.9F, 4.4F),
+                CubeListBuilder.create().texOffs(tx, ty).addBox(-1.35F, -1.25F, 0F, 2.7F, 2.5F, 4.2F),
                 PartPose.offset(0F, 0F, 1.0F));
-        addSuckerPair(p1, 0.65F, 2.65F);
+        addSuckerPair(p1, 0.55F, 2.35F);
         PartDefinition p2 = p1.addOrReplaceChild(b,
-                CubeListBuilder.create().texOffs(tx, ty + 6).addBox(-1.22F, -1.15F, 0F, 2.44F, 2.3F, 4.4F),
-                PartPose.offset(0F, 0F, 3.4F));
-        addSuckerPair(p2, 0.65F, 2.65F);
-        PartDefinition p3 = p2.addOrReplaceChild(c,
-                CubeListBuilder.create().texOffs(tx, ty + 12).addBox(-0.88F, -0.85F, 0F, 1.76F, 1.7F, 4.2F),
-                PartPose.offset(0F, 0F, 3.4F));
-        addSuckerPair(p3, 0.65F, 2.55F);
-        PartDefinition p4 = p3.addOrReplaceChild(d,
-                CubeListBuilder.create().texOffs(tx, ty + 18).addBox(-0.55F, -0.55F, 0F, 1.1F, 1.1F, 3.8F),
+                CubeListBuilder.create().texOffs(tx, ty + 24).addBox(-1.08F, -1.0F, 0F, 2.16F, 2.0F, 4.0F),
                 PartPose.offset(0F, 0F, 3.2F));
-        addSuckerPair(p4, 0.55F, 2.2F);
-        // Rounded terminal bulb, visually separating the tip from the tapered arm.
+        addSuckerPair(p2, 0.55F, 2.25F);
+        PartDefinition p3 = p2.addOrReplaceChild(c,
+                CubeListBuilder.create().texOffs(tx, ty + 48).addBox(-0.78F, -0.72F, 0F, 1.56F, 1.44F, 3.8F),
+                PartPose.offset(0F, 0F, 3.0F));
+        addSuckerPair(p3, 0.45F, 2.05F);
+        PartDefinition p4 = p3.addOrReplaceChild(d,
+                CubeListBuilder.create().texOffs(tx, ty + 72).addBox(-0.5F, -0.48F, 0F, 1.0F, 0.96F, 3.4F),
+                PartPose.offset(0F, 0F, 2.8F));
+        addSuckerPair(p4, 0.4F, 1.8F);
         p4.addOrReplaceChild(d + "Tip",
-                CubeListBuilder.create().texOffs(48, 48).addBox(-0.48F, -0.42F, 0F, 0.96F, 0.84F, 1.0F),
-                PartPose.offset(0F, 0F, 3.3F));
+                CubeListBuilder.create().texOffs(112, 44).addBox(-0.38F, -0.34F, 0F, 0.76F, 0.68F, 1.0F),
+                PartPose.offset(0F, 0F, 2.9F));
     }
 
     private static void addSuckerPair(PartDefinition segment, float firstZ, float secondZ) {
-        // Flattened cup rims on the underside; paired across the arm like real cephalopod suckers.
+        // Paired, flattened cup rims; the dark center makes each sucker read clearly at game scale.
         for (int row = 0; row < 2; row++) {
             float z = row == 0 ? firstZ : secondZ;
             segment.addOrReplaceChild("suckerL" + row,
-                    CubeListBuilder.create().texOffs(48, 40).addBox(-1.02F, 1.32F, z, 0.72F, 0.22F, 0.72F),
+                    CubeListBuilder.create().texOffs(112, 0).addBox(-0.86F, 1.12F, z, 0.62F, 0.18F, 0.62F),
                     PartPose.ZERO);
             segment.addOrReplaceChild("suckerR" + row,
-                    CubeListBuilder.create().texOffs(48, 40).addBox(0.30F, 1.32F, z, 0.72F, 0.22F, 0.72F),
+                    CubeListBuilder.create().texOffs(112, 0).addBox(0.24F, 1.12F, z, 0.62F, 0.18F, 0.62F),
                     PartPose.ZERO);
         }
     }
