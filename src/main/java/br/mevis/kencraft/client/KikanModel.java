@@ -99,16 +99,16 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
 
         // Scorpion tail: broader armored base, progressively slimmer joints, and a distinct hooked tip.
         PartDefinition s1 = root.addOrReplaceChild("scorpion1",
-                CubeListBuilder.create().texOffs(0, 24).addBox(-2.2F, -2.0F, 0F, 4.4F, 4.0F, 4.2F),
+                CubeListBuilder.create().texOffs(0, 24).addBox(-2.7F, -2.4F, 0F, 5.4F, 4.8F, 5.0F),
                 PartPose.offset(0F, 0F, 1.5F));
         PartDefinition s2 = s1.addOrReplaceChild("scorpion2",
-                CubeListBuilder.create().texOffs(8, 24).addBox(-1.8F, -1.65F, 0F, 3.6F, 3.3F, 4.2F),
+                CubeListBuilder.create().texOffs(8, 24).addBox(-2.25F, -1.95F, 0F, 4.5F, 3.9F, 5.0F),
                 PartPose.offset(0F, 0F, 4.0F));
         PartDefinition s3 = s2.addOrReplaceChild("scorpion3",
-                CubeListBuilder.create().texOffs(16, 24).addBox(-1.45F, -1.35F, 0F, 2.9F, 2.7F, 4.2F),
+                CubeListBuilder.create().texOffs(16, 24).addBox(-1.8F, -1.6F, 0F, 3.6F, 3.2F, 4.8F),
                 PartPose.offset(0F, 0F, 4.0F));
         PartDefinition s4 = s3.addOrReplaceChild("scorpion4",
-                CubeListBuilder.create().texOffs(24, 24).addBox(-1.1F, -1.05F, 0F, 2.2F, 2.1F, 4.0F),
+                CubeListBuilder.create().texOffs(24, 24).addBox(-1.4F, -1.25F, 0F, 2.8F, 2.5F, 4.6F),
                 PartPose.offset(0F, 0F, 4.0F));
         PartDefinition stinger = s4.addOrReplaceChild("scorpionStinger",
                 CubeListBuilder.create().texOffs(28, 0).addBox(-0.9F, -0.85F, 0F, 1.8F, 1.7F, 2.6F),
@@ -130,22 +130,22 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
                 CubeListBuilder.create().texOffs(12, 28).addBox(-1.35F, -1.35F, 0F, 2.7F, 4F, 2.7F),
                 PartPose.offset(0F, 4F, 0.2F));
 
-        return LayerDefinition.create(mesh, 32, 32);
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     private static void addTentacleChain(PartDefinition root, String a, String b, String c, String d, int tx, int ty) {
         // Tapered, overlapping sections give each tendril an organic silhouette instead of a rigid rod.
         PartDefinition p1 = root.addOrReplaceChild(a,
-                CubeListBuilder.create().texOffs(tx, ty).addBox(-1.45F, -1.35F, 0F, 2.9F, 2.7F, 3.4F),
+                CubeListBuilder.create().texOffs(tx, ty).addBox(-1.85F, -1.65F, 0F, 3.7F, 3.3F, 4.2F),
                 PartPose.offset(0F, 0F, 1.0F));
         PartDefinition p2 = p1.addOrReplaceChild(b,
-                CubeListBuilder.create().texOffs(tx, ty + 6).addBox(-1.18F, -1.15F, 0F, 2.36F, 2.3F, 3.4F),
+                CubeListBuilder.create().texOffs(tx, ty + 6).addBox(-1.48F, -1.35F, 0F, 2.96F, 2.7F, 4.2F),
                 PartPose.offset(0F, 0F, 3.2F));
         PartDefinition p3 = p2.addOrReplaceChild(c,
-                CubeListBuilder.create().texOffs(tx, ty + 12).addBox(-0.88F, -0.9F, 0F, 1.76F, 1.8F, 3.4F),
+                CubeListBuilder.create().texOffs(tx, ty + 12).addBox(-1.12F, -1.05F, 0F, 2.24F, 2.1F, 4.0F),
                 PartPose.offset(0F, 0F, 3.2F));
         p3.addOrReplaceChild(d,
-                CubeListBuilder.create().texOffs(tx, ty + 18).addBox(-0.56F, -0.6F, 0F, 1.12F, 1.2F, 3.2F),
+                CubeListBuilder.create().texOffs(tx, ty + 18).addBox(-0.78F, -0.72F, 0F, 1.56F, 1.44F, 3.8F),
                 PartPose.offset(0F, 0F, 3.2F));
     }
 
