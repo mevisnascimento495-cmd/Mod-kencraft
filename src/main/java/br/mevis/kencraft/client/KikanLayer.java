@@ -60,7 +60,7 @@ public final class KikanLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         model.setType(type);
         var animation = player.getData(ModAttachments.KIKAN_ANIMATION);
         double animationTime = player.level().getGameTime() + partialTick;
-        model.animate(animation.progressAt(animationTime), animation.isHeavy(), animation.key());
+        model.animate(animation.progressAt(animationTime), animation.isHeavy(), animation.key(), ageInTicks, limbSwingAmount);
 
         poseStack.pushPose();
         poseStack.translate(0.0D, 0.72D, 0.24D);
