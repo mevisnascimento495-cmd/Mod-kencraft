@@ -18,6 +18,10 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
     private final ModelPart rightWingTip;
     private final ModelPart leftWingLower;
     private final ModelPart rightWingLower;
+    private final ModelPart leftHindWing;
+    private final ModelPart rightHindWing;
+    private final ModelPart leftAntenna;
+    private final ModelPart rightAntenna;
     private final ModelPart lizardTail1;
     private final ModelPart lizardTail2;
     private final ModelPart lizardTail3;
@@ -31,6 +35,10 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
         rightWingTip = rightWing.getChild("rightWingTip");
         leftWingLower = leftWing.getChild("leftWingLower");
         rightWingLower = rightWing.getChild("rightWingLower");
+        leftHindWing = root.getChild("leftHindWing");
+        rightHindWing = root.getChild("rightHindWing");
+        leftAntenna = root.getChild("leftAntenna");
+        rightAntenna = root.getChild("rightAntenna");
         lizardTail1 = root.getChild("lizardTail1");
         lizardTail2 = lizardTail1.getChild("lizardTail2");
         lizardTail3 = lizardTail2.getChild("lizardTail3");
@@ -50,6 +58,28 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
         left.addOrReplaceChild("leftWingLower",
                 CubeListBuilder.create().texOffs(0, 44).addBox(-0.5F, -0.3F, -0.25F, 5.5F, 4.2F, 0.5F),
                 PartPose.offsetAndRotation(-4.8F, 3.0F, 0.0F, 0.0F, 0.0F, 0.12F));
+
+        // Independent lower hindwings: four separate wings anchored to the back.
+        root.addOrReplaceChild("leftHindWing",
+                CubeListBuilder.create().texOffs(0, 44).addBox(-0.5F, -0.3F, -0.25F, 5.5F, 4.2F, 0.5F),
+                PartPose.offsetAndRotation(-2.0F, 1.0F, 2.0F, 0.0F, 0.0F, 0.18F));
+        root.addOrReplaceChild("rightHindWing",
+                CubeListBuilder.create().texOffs(0, 20).addBox(-5.0F, -0.3F, -0.25F, 5.5F, 4.2F, 0.5F),
+                PartPose.offsetAndRotation(2.0F, 1.0F, 2.0F, 0.0F, 0.0F, -0.18F));
+
+        // Clubbed butterfly antennae with rounded tips.
+        PartDefinition antennaL = root.addOrReplaceChild("leftAntenna",
+                CubeListBuilder.create().texOffs(48, 0).addBox(-0.25F, -3.2F, -0.25F, 0.5F, 3.4F, 0.5F),
+                PartPose.offsetAndRotation(-1.6F, -5.0F, 0.6F, 0.0F, 0.0F, -0.18F));
+        antennaL.addOrReplaceChild("leftAntennaClub",
+                CubeListBuilder.create().texOffs(52, 0).addBox(-0.55F, -0.7F, -0.45F, 1.1F, 1.0F, 0.9F),
+                PartPose.offsetAndRotation(-0.05F, -3.0F, 0.0F, 0.0F, 0.0F, -0.18F));
+        PartDefinition antennaR = root.addOrReplaceChild("rightAntenna",
+                CubeListBuilder.create().texOffs(48, 0).addBox(-0.25F, -3.2F, -0.25F, 0.5F, 3.4F, 0.5F),
+                PartPose.offsetAndRotation(1.6F, -5.0F, 0.6F, 0.0F, 0.0F, 0.18F));
+        antennaR.addOrReplaceChild("rightAntennaClub",
+                CubeListBuilder.create().texOffs(52, 0).addBox(-0.55F, -0.7F, -0.45F, 1.1F, 1.0F, 0.9F),
+                PartPose.offsetAndRotation(0.05F, -3.0F, 0.0F, 0.0F, 0.0F, 0.18F));
 
         PartDefinition right = root.addOrReplaceChild("rightWing",
                 CubeListBuilder.create().texOffs(0, 0).addBox(-0.5F, -5.5F, -0.35F, 6.5F, 9.5F, 0.6F),
@@ -89,6 +119,7 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
         boolean butterfly = "BUTTERFLY_TENTACLE".equalsIgnoreCase(type);
         boolean lizard = "LIZARD_CROCODILE_TAIL".equalsIgnoreCase(type);
         leftWing.visible = rightWing.visible = leftWingTip.visible = rightWingTip.visible = leftWingLower.visible = rightWingLower.visible = butterfly;
+        leftHindWing.visible = rightHindWing.visible = leftAntenna.visible = rightAntenna.visible = butterfly;
         lizardTail1.visible = lizardTail2.visible = lizardTail3.visible = lizard;
     }
 
@@ -109,6 +140,12 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
         // Butterfly: lift both wings around the shoulder axis; tips follow a fraction later.
         float tipFlap = (float) Math.sin(phase - 0.58F);
         // Z rotation raises/lowers the wings outward from the back; X adds a subtle sweep.
+        leftHindWing.zRot = 0.18F - flap * wingPower * 0.72F;
+        rightHindWing.zRot = -0.18F + flap * wingPower * 0.72F;
+        leftHindWing.xRot = -0.04F + tipFlap * 0.08F;
+        rightHindWing.xRot = -0.04F + tipFlap * 0.08F;
+        leftAntenna.zRot = -0.18F + (float)Math.sin(ageInTicks * 0.08F) * 0.04F;
+        rightAntenna.zRot = 0.18F - (float)Math.sin(ageInTicks * 0.08F) * 0.04F;
         leftWing.zRot = 0.10F - flap * wingPower * 0.92F;
         rightWing.zRot = -0.10F + flap * wingPower * 0.92F;
         leftWing.xRot = -0.08F + flap * 0.10F;
@@ -145,6 +182,8 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
                 rightWing.zRot = -0.10F + spread + pulse;
                 leftWingTip.zRot = -spread * 0.55F - pulse * 0.7F;
                 rightWingTip.zRot = spread * 0.55F + pulse * 0.7F;
+                leftHindWing.zRot = 0.18F - spread * 0.30F - pulse * 0.20F;
+                rightHindWing.zRot = -0.18F + spread * 0.30F + pulse * 0.20F;
                 leftWingLower.zRot = -spread * 0.30F;
                 rightWingLower.zRot = spread * 0.30F;
                 leftWing.xRot = -0.10F + strike * 0.62F;
@@ -156,6 +195,8 @@ public final class KikanSpecialModel extends HierarchicalModel<AbstractClientPla
                 float fold = (float) Math.sin(p * Math.PI);
                 leftWing.zRot = 0.10F - fold * 0.72F;
                 rightWing.zRot = -0.10F + fold * 0.72F;
+                leftHindWing.zRot = 0.18F - fold * 0.42F;
+                rightHindWing.zRot = -0.18F + fold * 0.42F;
                 leftWingLower.zRot = -fold * 0.34F;
                 rightWingLower.zRot = fold * 0.34F;
                 leftWingTip.zRot = 0.18F - fold * 0.42F;
