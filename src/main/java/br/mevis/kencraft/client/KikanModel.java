@@ -19,7 +19,7 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
     private final ModelPart tentacle5, tentacle6, tentacle7, tentacle8;
     private final ModelPart tentacle9, tentacle10, tentacle11, tentacle12;
     private final ModelPart tentacle13, tentacle14, tentacle15, tentacle16;
-    private final ModelPart scorpion1, scorpion2, scorpion3, scorpion4, scorpionStinger;
+    private final ModelPart scorpion1, scorpion2, scorpion3, scorpion4, scorpion5, scorpionStinger;
     private final ModelPart scorpionArmLeftUpper, scorpionArmLeftLower;
     private final ModelPart scorpionArmRightUpper, scorpionArmRightLower;
     private boolean kikakogouActive;
@@ -52,7 +52,8 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
         scorpion2 = scorpion1.getChild("scorpion2");
         scorpion3 = scorpion2.getChild("scorpion3");
         scorpion4 = scorpion3.getChild("scorpion4");
-        scorpionStinger = scorpion4.getChild("scorpionStinger");
+        scorpion5 = scorpion4.getChild("scorpion5");
+        scorpionStinger = scorpion5.getChild("scorpionStinger");
         scorpionArmLeftUpper = root.getChild("scorpionArmLeftUpper");
         scorpionArmLeftLower = scorpionArmLeftUpper.getChild("scorpionArmLeftLower");
         scorpionArmRightUpper = root.getChild("scorpionArmRightUpper");
@@ -249,6 +250,7 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
         scorpion2.xRot = 0.32F + (float)Math.sin(idle - 0.35F) * 0.035F;
         scorpion3.xRot = 0.48F + (float)Math.sin(idle - 0.7F) * 0.045F;
         scorpion4.xRot = 0.62F + (float)Math.sin(idle - 1.0F) * 0.055F;
+        scorpion5.xRot = 0.72F + (float)Math.sin(idle - 1.15F) * 0.05F;
         scorpionStinger.xRot = 0.78F + (float)Math.sin(idle - 1.3F) * 0.06F;
         scorpionStinger.yRot = 0.08F + sway * 0.06F;
 
@@ -326,6 +328,7 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
                 scorpion2.xRot = 0.72F * lift - 0.22F * thrust + 0.12F * recoil;
                 scorpion3.xRot = -0.98F * lift + 0.38F * thrust;
                 scorpion4.xRot = 1.18F * lift - 0.62F * thrust;
+                scorpion5.xRot = 0.92F * lift - 0.48F * thrust;
                 scorpionStinger.xRot = -1.42F * lift + 1.08F * thrust + 0.30F * recoil;
                 scorpion1.yRot = 0.12F * lift;
                 scorpion2.yRot = -0.20F * lift;
@@ -341,6 +344,7 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
                 scorpion2.xRot = 0.38F * pose;
                 scorpion3.xRot = -0.62F * pose;
                 scorpion4.xRot = 0.86F * pose;
+                scorpion5.xRot = 0.94F * pose;
                 scorpionStinger.xRot = -1.18F * pose - tremor;
                 scorpionStinger.yRot = 0.24F * pose + tremor;
             }
@@ -435,7 +439,7 @@ public final class KikanModel extends HierarchicalModel<AbstractClientPlayer> {
         reset(tentacle5); reset(tentacle6); reset(tentacle7); reset(tentacle8);
         reset(tentacle9); reset(tentacle10); reset(tentacle11); reset(tentacle12);
         reset(tentacle13); reset(tentacle14); reset(tentacle15); reset(tentacle16);
-        reset(scorpion1); reset(scorpion2); reset(scorpion3); reset(scorpion4); reset(scorpionStinger);
+        reset(scorpion1); reset(scorpion2); reset(scorpion3); reset(scorpion4); reset(scorpion5); reset(scorpionStinger);
         reset(scorpionArmLeftUpper); reset(scorpionArmLeftLower);
         reset(scorpionArmRightUpper); reset(scorpionArmRightLower);
     }
