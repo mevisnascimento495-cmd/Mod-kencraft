@@ -49,6 +49,12 @@ public final class KikanLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             return;
         }
 
+        // The dedicated special layer renders the redesigned lizard tail.
+        // Skip the legacy KikanModel here to prevent both tail models appearing together.
+        if ("LIZARD_CROCODILE_TAIL".equalsIgnoreCase(type)) {
+            return;
+        }
+
         var kikakogou = player.getData(ModAttachments.KIKAKOGOU_STATE);
         model.setKikakogouActive(kikakogou.active());
         model.setType(type);
