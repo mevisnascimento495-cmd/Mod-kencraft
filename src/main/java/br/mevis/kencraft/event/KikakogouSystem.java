@@ -39,6 +39,10 @@ public final class KikakogouSystem {
     private static final ResourceLocation SCALE_ID = ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "kikakogou_crocodile_scale");
     private static final ResourceLocation ARMOR_LOCK_ID = ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "kikakogou_armor_lock");
     private static final ResourceLocation CROCODILE_SLOW_ID = ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "kikakogou_crocodile_slow");
+    private static final ResourceLocation LIZARD_SCALE_ID = ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "kikakogou_lizard_scale");
+    private static final ResourceLocation LIZARD_DAMAGE_ID = ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "kikakogou_lizard_damage");
+    private static final ResourceLocation LIZARD_SPEED_ID = ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "kikakogou_lizard_speed");
+    private static final ResourceLocation LIZARD_HEALTH_ID = ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "kikakogou_lizard_health");
     private static final String SLAM_ARMED = "kencraft_kikakogou_slam_armed";
     private static final String HALLUCINATION = "kencraft_kikakogou_hallucination";
     private static final String HALLUCINATION_TARGET_ID = "kencraft_kikakogou_hallucination_target";
@@ -116,6 +120,9 @@ public final class KikakogouSystem {
         } else if ("tentacle".equals(form)) {
             if ("z".equals(attackKey)) result = tentacleWhip(player);
             else if ("c".equals(attackKey)) result = tentacleGrab(player);
+        } else if ("lizard".equals(form)) {
+            if ("z".equals(attackKey)) result = lizardTailSweep(player);
+            else if ("c".equals(attackKey)) result = lizardShedding(player);
         } else if ("butterfly".equals(form)) {
             if ("z".equals(attackKey)) result = butterflyNecrosis(player);
             else if ("c".equals(attackKey)) result = butterflyConfusion(player);
@@ -218,6 +225,42 @@ public final class KikakogouSystem {
         target.setDeltaMovement(pull.x, 0.35D, pull.z);
         target.hurtMarked = true;
         target.hurt(player.damageSources().playerAttack(player), 3.0F);
+        return 1;
+    }
+
+    private static int lizardTailSweep(ServerPlayer player) {
+        if (!abilityReady(player, "lizard_z")) return 0;
+        AABB area = player.getBoundingBox().inflate(10.0D, 2.0D, 10.0D);
+        List<LivingEntity> targets = player.level().getEntitiesOfClass(LivingEntity.class, area,
+                target -> target != player && target.isAlive() && player.distanceToSqr(target) <= 100.0D);
+        if (targets.isEmpty()) return 0;
+        startAbilityCooldown(player, "lizard_z", 8);
+        for (LivingEntity target : targets) {
+            target.hurt(player.damageSources().playerAttack(player), 10.0F);
+            Vec3 away = target.position().subtract(player.position());
+            Vec3 horizontal = new Vec3(away.x, 0.0D, away.z);
+            if (horizontal.lengthSqr() > 0.0001D) horizontal = horizontal.normalize().scale(1.15D);
+            target.setDeltaMovement(horizontal.x, 0.35D, horizontal.z);
+            target.hurtMarked = true;
+        }
+        player.serverLevel().sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 1.0D,
+                player.getZ(), 18, 2.0D, 0.8D, 2.0D, 0.15D);
+        return 1;
+    }
+
+    private static int lizardShedding(ServerPlayer player) {
+        if (!abilityReady(player, "lizard_c")) return 0;
+        startAbilityCooldown(player, "lizard_c", 30);
+        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 60, 254, false, true, true));
+        player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 4, false, true, true));
+        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 4, false, true, true));
+        player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0, false, true, true));
+        // A brief shell-shaped particle burst marks the discarded skin; it fades after three seconds.
+        player.serverLevel().sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 1.0D,
+                player.getZ(), 90, 0.45D, 0.9D, 0.45D, 0.02D);
+        player.serverLevel().sendParticles(ParticleTypes.CRIT, player.getX(), player.getY() + 1.0D,
+                player.getZ(), 35, 0.45D, 0.9D, 0.45D, 0.08D);
+        player.heal(1.0F);
         return 1;
     }
 
@@ -378,6 +421,15 @@ public final class KikakogouSystem {
         }
         var scale = player.getAttribute(Attributes.SCALE);
         if (scale != null && "crocodile".equals(form) && !scale.hasModifier(SCALE_ID)) scale.addOrUpdateTransientModifier(new AttributeModifier(SCALE_ID, 0.25D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        if (scale != null && "lizard".equals(form) && !scale.hasModifier(LIZARD_SCALE_ID)) scale.addOrUpdateTransientModifier(new AttributeModifier(LIZARD_SCALE_ID, 0.67D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        var attack = player.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (attack != null && "lizard".equals(form) && !attack.hasModifier(LIZARD_DAMAGE_ID)) attack.addOrUpdateTransientModifier(new AttributeModifier(LIZARD_DAMAGE_ID, 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        var maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
+        if (maxHealth != null && "lizard".equals(form) && !maxHealth.hasModifier(LIZARD_HEALTH_ID)) {
+            maxHealth.addOrUpdateTransientModifier(new AttributeModifier(LIZARD_HEALTH_ID, 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            player.setHealth(player.getMaxHealth());
+        }
+        if (speed != null && "lizard".equals(form) && !speed.hasModifier(LIZARD_SPEED_ID)) speed.addOrUpdateTransientModifier(new AttributeModifier(LIZARD_SPEED_ID, 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null && "crocodile".equals(form) && !speed.hasModifier(CROCODILE_SLOW_ID)) speed.addOrUpdateTransientModifier(new AttributeModifier(CROCODILE_SLOW_ID, -0.25D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
     }
@@ -388,7 +440,13 @@ public final class KikakogouSystem {
         var scale = player.getAttribute(Attributes.SCALE);
         if (scale != null) scale.removeModifier(SCALE_ID);
         var speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (speed != null) speed.removeModifier(CROCODILE_SLOW_ID);
+        if (speed != null) {
+            speed.removeModifier(CROCODILE_SLOW_ID);
+            speed.removeModifier(LIZARD_SPEED_ID);
+        }
+        if (attack != null) attack.removeModifier(LIZARD_DAMAGE_ID);
+        if (maxHealth != null) maxHealth.removeModifier(LIZARD_HEALTH_ID);
+        if (scale != null) scale.removeModifier(LIZARD_SCALE_ID);
         player.getPersistentData().putBoolean(SLAM_ARMED, false);
         player.getPersistentData().putInt(HALLUCINATION, 0);
         player.getPersistentData().putInt(HALLUCINATION_TARGET_ID, -1);
@@ -409,6 +467,7 @@ public final class KikakogouSystem {
 
     public static String normalizeForm(String kikanType) {
         String type = kikanType == null ? "" : kikanType.trim().toLowerCase(Locale.ROOT);
+        if (type.contains("lagarto") || type.contains("lizard")) return "lizard";
         if (type.contains("crocod")) return "crocodile";
         if (type.contains("escorp") || type.contains("scorpion")) return "scorpion";
         if (type.contains("butterfly") || type.contains("borboleta")) return "butterfly";
@@ -417,6 +476,7 @@ public final class KikakogouSystem {
     }
 
     private static String displayForm(String form) {
+        if ("lizard".equals(form)) return "Homem-Lagarto";
         if ("crocodile".equals(form)) return "Homem-Crocodilo";
         if ("scorpion".equals(form)) return "Escorpião";
         if ("tentacle".equals(form)) return "Kikan Tentáculo";
