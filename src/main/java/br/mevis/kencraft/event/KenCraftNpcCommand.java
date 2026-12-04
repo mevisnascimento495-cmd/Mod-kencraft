@@ -138,16 +138,12 @@ public final class KenCraftNpcCommand {
                         net.minecraft.world.effect.MobEffects.REGENERATION, 60, 2, false, true, true));
                 player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         net.minecraft.world.effect.MobEffects.INVISIBILITY, 60, 0, false, true, true));
-                for (LivingEntity target : player.serverLevel().getEntitiesOfClass(
-                        LivingEntity.class, player.getBoundingBox().inflate(5.0D),
-                        entity -> entity != player && entity.isAlive() && !player.isAlliedTo(entity))) {
-                    target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                            net.minecraft.world.effect.MobEffects.WEAKNESS, 60, 2, false, true, true));
-                    target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                            net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 4, false, true, true));
-                    target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                            net.minecraft.world.effect.MobEffects.BLINDNESS, 60, 0, false, true, true));
-                }
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.WEAKNESS, 60, 2, false, true, true));
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 4, false, true, true));
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.BLINDNESS, 60, 0, false, true, true));
                 player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
                 result = 1;
             }
