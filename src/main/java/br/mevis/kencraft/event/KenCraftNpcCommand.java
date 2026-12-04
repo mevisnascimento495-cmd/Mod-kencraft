@@ -132,13 +132,22 @@ public final class KenCraftNpcCommand {
                 result = lizardExplosion(player);
             } else {
                 if (!kikanAbilityReady(player, "lizard_c")) return 0;
-                LivingEntity target = nearestTarget(player, 4.5D);
-                if (target == null) return 0;
                 startKikanCooldown(player, "lizard_c", 12);
-                target.hurt(player.damageSources().playerAttack(player),
-                        14.0F + Math.max(0, data.strength() - 1) * 0.5F);
-                target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
-                        KenCraftEffects.QUEBRA_DE_MEMBROS, 30 * 20, 0, false, true));
+                // Shedding: brief recovery and concealment while nearby opponents are disoriented.
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.REGENERATION, 60, 2, false, true, true));
+                player.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.INVISIBILITY, 60, 0, false, true, true));
+                for (LivingEntity target : player.serverLevel().getEntitiesOfClass(
+                        LivingEntity.class, player.getBoundingBox().inflate(5.0D),
+                        entity -> entity != player && entity.isAlive() && !player.isAlliedTo(entity))) {
+                    target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.WEAKNESS, 60, 2, false, true, true));
+                    target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 4, false, true, true));
+                    target.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                            net.minecraft.world.effect.MobEffects.BLINDNESS, 60, 0, false, true, true));
+                }
                 player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
                 result = 1;
             }
@@ -202,9 +211,25 @@ public final class KenCraftNpcCommand {
     private static int lizardExplosion(ServerPlayer player) {
         if (!kikanAbilityReady(player, "lizard_z")) return 0;
         startKikanCooldown(player, "lizard_z", 12);
-        ServerLevel level=player.serverLevel();level.explode(player,player.getX(),player.getY(),player.getZ(),2.5F,false,net.minecraft.world.level.Level.ExplosionInteraction.NONE);
-        for(LivingEntity target:level.getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(4.0D),entity->entity!=player&&entity.isAlive()&&!player.isAlliedTo(entity))){target.hurt(player.damageSources().playerAttack(player),8.0F);Vec3 away=target.position().subtract(player.position());Vec3 horizontal=new Vec3(away.x,0.0D,away.z);if(horizontal.lengthSqr()>0.0001D)horizontal=horizontal.normalize().scale(0.45D);target.setDeltaMovement(horizontal.x,1.05D,horizontal.z);target.hurtMarked=true;}
-        player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);return 1;
+        ServerLevel level = player.serverLevel();
+        Vec3 origin = player.position();
+        Vec3 look = player.getLookAngle().normalize();
+        for (LivingEntity target : level.getEntitiesOfClass(
+                LivingEntity.class, player.getBoundingBox().inflate(10.0D),
+                entity -> entity != player && entity.isAlive() && !player.isAlliedTo(entity))) {
+            Vec3 offset = target.position().subtract(origin);
+            double distance = offset.length();
+            if (distance > 10.0D || distance < 0.001D) continue;
+            // Broad forward arc: the tail sweep hits targets in front, not through a full-radius blast.
+            if (look.dot(offset.normalize()) < 0.25D) continue;
+            target.hurt(player.damageSources().playerAttack(player), 8.0F);
+            Vec3 horizontal = new Vec3(offset.x, 0.0D, offset.z);
+            if (horizontal.lengthSqr() > 0.0001D) horizontal = horizontal.normalize().scale(0.65D);
+            target.setDeltaMovement(horizontal.x, 0.45D, horizontal.z);
+            target.hurtMarked = true;
+        }
+        player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        return 1;
     }
     private static LivingEntity nearestTarget(ServerPlayer player,double radius){return player.serverLevel().getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(radius),entity->entity!=player&&entity.isAlive()&&!player.isAlliedTo(entity)).stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);}
     private static String prettyKikan(String type){return switch(type){case "CROCODILE_TAIL"->"Cauda de crocodilo";case "TENTACLE"->"Tentáculo";case "SCORPION_TAIL"->"Cauda de escorpião";case "BUTTERFLY_TENTACLE"->"Borboleta";case "LIZARD_CROCODILE_TAIL"->"Lagarto";default->"Nenhuma";};}
