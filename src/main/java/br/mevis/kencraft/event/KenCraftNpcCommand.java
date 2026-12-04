@@ -147,7 +147,7 @@ public final class KenCraftNpcCommand {
             if (!kikanAbilityReady(player, abilityId)) return 0;
             List<LivingEntity> targets = player.serverLevel().getEntitiesOfClass(
                     LivingEntity.class, player.getBoundingBox().inflate(4.0D),
-                    entity -> entity != player && entity.isAlive());
+                    entity -> entity != player && entity.isAlive() && !player.isAlliedTo(entity));
             LivingEntity target = targets.stream()
                     .min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
             if (target == null) return 0;
@@ -203,9 +203,9 @@ public final class KenCraftNpcCommand {
         if (!kikanAbilityReady(player, "lizard_z")) return 0;
         startKikanCooldown(player, "lizard_z", 12);
         ServerLevel level=player.serverLevel();level.explode(player,player.getX(),player.getY(),player.getZ(),2.5F,false,net.minecraft.world.level.Level.ExplosionInteraction.NONE);
-        for(LivingEntity target:level.getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(4.0D),entity->entity!=player&&entity.isAlive())){target.hurt(player.damageSources().playerAttack(player),8.0F);Vec3 away=target.position().subtract(player.position());Vec3 horizontal=new Vec3(away.x,0.0D,away.z);if(horizontal.lengthSqr()>0.0001D)horizontal=horizontal.normalize().scale(0.45D);target.setDeltaMovement(horizontal.x,1.05D,horizontal.z);target.hurtMarked=true;}
+        for(LivingEntity target:level.getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(4.0D),entity->entity!=player&&entity.isAlive()&&!player.isAlliedTo(entity))){target.hurt(player.damageSources().playerAttack(player),8.0F);Vec3 away=target.position().subtract(player.position());Vec3 horizontal=new Vec3(away.x,0.0D,away.z);if(horizontal.lengthSqr()>0.0001D)horizontal=horizontal.normalize().scale(0.45D);target.setDeltaMovement(horizontal.x,1.05D,horizontal.z);target.hurtMarked=true;}
         player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);return 1;
     }
-    private static LivingEntity nearestTarget(ServerPlayer player,double radius){return player.serverLevel().getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(radius),entity->entity!=player&&entity.isAlive()).stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);}
+    private static LivingEntity nearestTarget(ServerPlayer player,double radius){return player.serverLevel().getEntitiesOfClass(LivingEntity.class,player.getBoundingBox().inflate(radius),entity->entity!=player&&entity.isAlive()&&!player.isAlliedTo(entity)).stream().min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);}
     private static String prettyKikan(String type){return switch(type){case "CROCODILE_TAIL"->"Cauda de crocodilo";case "TENTACLE"->"Tentáculo";case "SCORPION_TAIL"->"Cauda de escorpião";case "BUTTERFLY_TENTACLE"->"Borboleta";case "LIZARD_CROCODILE_TAIL"->"Lagarto";default->"Nenhuma";};}
 }
