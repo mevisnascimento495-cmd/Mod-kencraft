@@ -11,7 +11,7 @@ public class AkioGinshoRenderer extends HumanoidMobRenderer<AkioGinshoEntity, Hu
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("kencraft", "textures/entity/akio_ginsho.png");
 
     public AkioGinshoRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+        super(context, new NaturalHumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
         // The supplied Akio texture does not contain the separate outer hat layer.
         // Hide the HumanoidModel hat part so it cannot sample the wrong/black UV area.
         this.model.hat.visible = false;
