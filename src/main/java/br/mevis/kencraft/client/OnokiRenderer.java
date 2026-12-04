@@ -18,7 +18,7 @@ public final class OnokiRenderer extends HumanoidMobRenderer<OnokiEntity, Humano
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "textures/entity/onoki.png");
 
     public OnokiRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+        super(context, new NaturalHumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
         this.model.hat.visible = false;
     }
 
