@@ -301,8 +301,10 @@ public record PlayerData(
     }
 
     public PlayerData withJio(int current, int maximum) {
+        int safeMaximum = Math.max(0, maximum);
+        int safeCurrent = Math.max(0, Math.min(current, safeMaximum));
         return new PlayerData(
-                race, Math.max(0, current), Math.max(0, maximum),
+                race, safeCurrent, safeMaximum,
                 strength, defense, intelligence, speed, genetics, perception,
                 spiritualDevelopment, life, mentalXp, physicalXp,
                 arfMissionKills, arfClass, rinkaClass, jinsuikakuConsumed,
