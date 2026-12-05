@@ -1,4 +1,4 @@
-name: Build KenCraft Alpha
+name: Build KenCraft
 
 on:
   workflow_dispatch:
@@ -106,10 +106,10 @@ jobs:
           test -n "$JAR"
           mkdir -p dist
           cp "$JAR" dist/kencraft-${GITHUB_SHA::7}.jar
-      - name: Upload KenCraft Alpha JAR
+      - name: Upload KenCraft JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Kencraft-Ver19
+          name: Kencraft-Ver20
           path: dist/kencraft-*.jar
           if-no-files-found: error
           retention-days: 14
