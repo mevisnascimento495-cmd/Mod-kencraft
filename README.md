@@ -21,7 +21,11 @@ A disponibilidade de cada habilidade depende da raça, classe, técnica e progre
 
 - **R:** abre o menu principal do KenCraft.
 - **F / G:** usar a habilidade Jio equipada / alternar o espaço de habilidade, quando o personagem tem acesso ao Jio.
-- **Z / C:** atalhos de habilidades Kikan, quando disponíveis.
+- **Z / N:** habilidades Kikan, para Rinkas e Híbridos com acesso ao sistema.
+- **F / G:** usar a habilidade Jio equipada / alternar o espaço de habilidade.
+- **C:** ativar talento, quando disponível para o personagem.
+- **X:** alternar o estado Kikakogou, quando desbloqueado.
+- **V / B:** ativar o Estado Sujo / iniciar o treinamento espiritual, quando os requisitos forem atendidos.
 - **/kencraft npcs:** cria os NPCs básicos de teste descritos pelo comando.
 
 Os requisitos exatos são apresentados pelo próprio menu e pelas mensagens do servidor.
