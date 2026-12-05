@@ -46,8 +46,8 @@ Cuidados de manutenção
   e saldo antes de debitar XP.
 - Preserve IDs de registro, nomes de attachments, chaves de dados, comandos,
   diálogos e nomes de recursos para não quebrar mundos e configurações existentes.
+- JIO_ANIMATION e KIKAN_ANIMATION são sincronizados durante o combate, mas não são persistidos em disco.
+- Onoki usa onokiJinsuikakuRankCStart como baseline opcional. Em saves antigos,
+  o contador local da missão é reiniciado porque o formato antigo só guardava o total vitalício.
 
 Este documento descreve a estrutura do código; não substitui testes dentro do jogo.
-
-- JIO_ANIMATION e KIKAN_ANIMATION são sincronizados durante o combate, mas não são persistidos em disco.
-- Onoki usa onokiJinsuikakuRankCStart como baseline opcional para preservar saves antigos sem contar consumos anteriores à missão.
