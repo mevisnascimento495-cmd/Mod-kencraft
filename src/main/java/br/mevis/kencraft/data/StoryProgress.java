@@ -142,16 +142,6 @@ public record StoryProgress(
         );
     }
 
-    public StoryProgress withOnokiJinsuikakuRankCStart(int value) {
-        return new StoryProgress(
-                stage, onokiPath, onokiRankCKills, onokiJinsuikakuRankC,
-                onokiRishinRinkaKills, onokiArfGeneralKills,
-                onokiChatOpen, onokiAodaiHeartReady, onokiAkioHeartReady,
-                onokiMissionReady, onokiEvolutionTicks,
-                onokiEvolutionComplete, onokiShopOpen, Math.max(0, value)
-        );
-    }
-
     public StoryProgress withOnokiChatOpen(boolean value) {
         return copy(
                 stage, onokiPath, onokiRankCKills, onokiJinsuikakuRankC,
