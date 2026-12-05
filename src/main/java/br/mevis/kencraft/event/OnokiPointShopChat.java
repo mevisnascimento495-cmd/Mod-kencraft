@@ -37,7 +37,8 @@ public final class OnokiPointShopChat {
                 say(player, "Loja de Pontos: o reset de Técnica Jio está disponível para Humanos, Híbridos e Jashin.");
                 return;
             }
-            OnokiResetService.resetJioTechnique(player, RESET_COST, "Loja de Pontos");
+            boolean reset = OnokiResetService.resetJioTechnique(player, RESET_COST, "Loja de Pontos");
+            closeOnokiShopIfCompleted(player, reset);
             return;
         }
 
@@ -46,11 +47,20 @@ public final class OnokiPointShopChat {
                 say(player, "Loja de Pontos: o reset de Kikan está disponível para Rinkas e Híbridos.");
                 return;
             }
-            OnokiResetService.resetKikan(player, RESET_COST, "Loja de Pontos");
+            boolean reset = OnokiResetService.resetKikan(player, RESET_COST, "Loja de Pontos");
+            closeOnokiShopIfCompleted(player, reset);
             return;
         }
 
         say(player, "Loja de Pontos: escolha Humano ou Rinka.");
+    }
+
+    private static void closeOnokiShopIfCompleted(ServerPlayer player, boolean reset) {
+        if (!reset) return;
+        var progress = player.getData(ModAttachments.STORY_PROGRESS);
+        if (progress.onokiShopOpen()) {
+            player.setData(ModAttachments.STORY_PROGRESS, progress.withShopOpen(false));
+        }
     }
 
     private static void say(ServerPlayer player, String text) {
