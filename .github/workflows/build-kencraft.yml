@@ -77,8 +77,13 @@ jobs:
       - name: Validate production JAR
         run: |
           set -euo pipefail
-          JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' -print -quit 2>/dev/null || true)"
-          test -n "$JAR"
+          mapfile -t JARS < <(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -print | sort)
+          if [ "${#JARS[@]}" -ne 1 ]; then
+            printf 'Expected exactly one production JAR, found %s:\n' "${#JARS[@]}"
+            printf '%s\n' "${JARS[@]}"
+            exit 1
+          fi
+          JAR="${JARS[0]}"
           python3 - "$JAR" <<'PY'
           import sys, zipfile
           from pathlib import Path
@@ -102,14 +107,18 @@ jobs:
       - name: Find production JAR
         run: |
           set -euo pipefail
-          JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' -print -quit 2>/dev/null || true)"
-          test -n "$JAR"
+          mapfile -t JARS < <(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -print | sort)
+          if [ "${#JARS[@]}" -ne 1 ]; then
+            printf 'Expected exactly one production JAR, found %s:\n' "${#JARS[@]}"
+            printf '%s\n' "${JARS[@]}"
+            exit 1
+          fi
           mkdir -p dist
-          cp "$JAR" dist/kencraft-${GITHUB_SHA::7}.jar
+          cp "${JARS[0]}" "dist/kencraft-${GITHUB_SHA::7}.jar"
       - name: Upload KenCraft Alpha JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Kencraft-Ver19
+          name: Kencraft-Ver${{ github.run_number }}
           path: dist/kencraft-*.jar
           if-no-files-found: error
           retention-days: 14
