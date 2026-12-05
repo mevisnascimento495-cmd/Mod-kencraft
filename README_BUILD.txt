@@ -35,15 +35,19 @@ Cuidados de manutenção
 - Não altere nomes/campos de Codec nem a ordem dos valores dos StreamCodec sem
   uma migração compatível. Isso pode invalidar dados de mundos existentes.
 - Antes de remover uma classe, pesquise todas as referências e eventos inscritos.
-- KenCraftScreen é uma tela legada ainda referenciada por JioClientOverride.
-  KenCraftScreenV2 é a interface ampliada aberta pelo fluxo principal atual.
-  Mantenha ambas até migrar e validar a dependência legada.
+- KenCraftScreenV2 é a interface principal aberta pela tecla R.
+  A tela antiga KenCraftScreen e o handler JioClientOverride foram removidos;
+  a rolagem de Jio já faz parte da aba Jio da interface principal.
 - O hook V2 anima a mão principal; o hook legado anima a mão secundária.
   Não volte a registrar ambos para a mesma mão, pois as transformações podem
   se acumular durante RenderHandEvent.
-- Os resets da conversa inicial de Onoki e da Loja de Pontos são fluxos distintos:
-  a conversa inicial mantém custo de 10 XP e a loja mantém custo de 100 XP.
+- Os resets da conversa inicial de Onoki custam 10 XP; os serviços da Loja de
+  Pontos custam 100 XP. Ambos usam a mesma validação de raça, habilidade existente
+  e saldo antes de debitar XP.
 - Preserve IDs de registro, nomes de attachments, chaves de dados, comandos,
   diálogos e nomes de recursos para não quebrar mundos e configurações existentes.
 
 Este documento descreve a estrutura do código; não substitui testes dentro do jogo.
+
+- JIO_ANIMATION e KIKAN_ANIMATION são sincronizados durante o combate, mas não são persistidos em disco.
+- Onoki usa onokiJinsuikakuRankCStart como baseline opcional para preservar saves antigos sem contar consumos anteriores à missão.
