@@ -76,12 +76,14 @@ public final class OnokiMissionSystem {
     public static void onRankCConsumed(ServerPlayer player) {
         StoryProgress progress = player.getData(ModAttachments.STORY_PROGRESS);
         if (progress.onokiPath().equals("NONE") || progress.onokiMissionReady() || progress.onokiEvolutionComplete()) return;
+        int currentTotal = player.getData(ModAttachments.PLAYER_DATA).jinsuikakuRankCConsumed();
         if (progress.onokiJinsuikakuRankCStart() < 0) {
-            int currentTotal = player.getData(ModAttachments.PLAYER_DATA).jinsuikakuRankCConsumed();
             progress = progress.migrateLegacyJinsuikakuProgress(Math.max(0, currentTotal - 1));
         }
-        player.setData(ModAttachments.STORY_PROGRESS,
-                progress.withOnokiJinsuikakuRankC(progress.onokiJinsuikakuRankC() + 1));
+        int questConsumed = Math.max(0, currentTotal - progress.onokiJinsuikakuRankCStart());
+        if (questConsumed != progress.onokiJinsuikakuRankC()) {
+            player.setData(ModAttachments.STORY_PROGRESS, progress.withOnokiJinsuikakuRankC(questConsumed));
+        }
     }
 
     @SubscribeEvent
