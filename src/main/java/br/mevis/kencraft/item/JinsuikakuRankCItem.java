@@ -58,10 +58,10 @@ public final class JinsuikakuRankCItem extends Item {
                     player.setData(ModAttachments.PLAYER_DATA, data.withJinsuikakuRankCConsumed(consumed));
                     player.sendSystemMessage(Component.literal("Jinsuikaku Rank C devorada. Seu corpo absorveu os nutrientes."));
                 }
-            }
-            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                OnokiMissionSystem.onRankCConsumed(serverPlayer);
-                KikakogouProgress.tryUnlockFromConsumption(serverPlayer);
+                if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                    OnokiMissionSystem.onRankCConsumed(serverPlayer);
+                    KikakogouProgress.tryUnlockFromConsumption(serverPlayer);
+                }
             }
         }
         return super.finishUsingItem(stack, level, entity);
