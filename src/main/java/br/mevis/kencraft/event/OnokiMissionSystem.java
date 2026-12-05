@@ -36,6 +36,12 @@ public final class OnokiMissionSystem {
 
     public static void talkToOnoki(ServerPlayer player) {
         StoryProgress progress = player.getData(ModAttachments.STORY_PROGRESS);
+        int totalRankCConsumed = player.getData(ModAttachments.PLAYER_DATA).jinsuikakuRankCConsumed();
+        StoryProgress migrated = progress.migrateLegacyJinsuikakuProgress(totalRankCConsumed);
+        if (migrated != progress) {
+            player.setData(ModAttachments.STORY_PROGRESS, migrated);
+            progress = migrated;
+        }
         Race race = player.getData(ModAttachments.PLAYER_DATA).race();
         if (race != Race.HUMAN && race != Race.RINKA && race != Race.HYBRID && race != Race.JASHIN) {
             say(player, "Onoki: Primeiro escolha uma raça. Depois volte aqui, não vou transformar um fantasma por acidente.");
@@ -47,7 +53,7 @@ public final class OnokiMissionSystem {
         }
         if (progress.onokiEvolutionComplete()) {
             player.setData(ModAttachments.STORY_PROGRESS, progress.withShopOpen(true));
-            say(player, "Onoki: Evolução concluída. Agora vendo duas coisas: reset de Kikan por 10 XP físico e reset de Técnica Jio por 10 XP mental.");
+            say(player, "Onoki: Evolução concluída. Agora vendo duas coisas: reset de Kikan por 100 XP físico e reset de Técnica Jio por 100 XP mental.");
             say(player, "Onoki: Digite \"Resetar Kikan\" ou \"Resetar Técnica Jio\". Para cancelar, digite \"sair\".");
             return;
         }
@@ -70,7 +76,12 @@ public final class OnokiMissionSystem {
     public static void onRankCConsumed(ServerPlayer player) {
         StoryProgress progress = player.getData(ModAttachments.STORY_PROGRESS);
         if (progress.onokiPath().equals("NONE") || progress.onokiMissionReady() || progress.onokiEvolutionComplete()) return;
-        player.setData(ModAttachments.STORY_PROGRESS, progress.withOnokiJinsuikakuRankC(progress.onokiJinsuikakuRankC()+1));
+        if (progress.onokiJinsuikakuRankCStart() < 0) {
+            int currentTotal = player.getData(ModAttachments.PLAYER_DATA).jinsuikakuRankCConsumed();
+            progress = progress.withOnokiJinsuikakuRankCStart(Math.max(0, currentTotal - 1));
+        }
+        player.setData(ModAttachments.STORY_PROGRESS,
+                progress.withOnokiJinsuikakuRankC(progress.onokiJinsuikakuRankC() + 1));
     }
 
     @SubscribeEvent
@@ -82,24 +93,30 @@ public final class OnokiMissionSystem {
         String message = event.getRawText().trim().toLowerCase(Locale.ROOT);
 
         if (progress.onokiShopOpen()) {
+            if (message.startsWith("kencraft loja pontos ")) return;
             event.setCanceled(true);
             if (message.equals("sair") || message.equals("voltar") || message.equals("cancelar")) {
                 player.setData(ModAttachments.STORY_PROGRESS, progress.withShopOpen(false));
                 say(player, "Onoki: Certo. Loja fechada.");
                 return;
             }
-            player.setData(ModAttachments.STORY_PROGRESS, progress.withShopOpen(false));
-            if (message.equals("resetar kikan")) { resetKikan(player); return; }
-            if (message.equals("resetar técnica jio") || message.equals("resetar tecnica jio")) { resetJioTechnique(player); return; }
-            say(player, "Onoki: Eu só vendo \"Resetar Kikan\" e \"Resetar Técnica Jio\". Digite \"sair\" para cancelar.");
+            boolean reset = false;
+            if (message.equals("resetar kikan")) {
+                reset = OnokiResetService.resetKikan(player, 100, "Onoki");
+            } else if (message.equals("resetar técnica jio") || message.equals("resetar tecnica jio")) {
+                reset = OnokiResetService.resetJioTechnique(player, 100, "Onoki");
+            } else {
+                say(player, "Onoki: Eu só vendo \"Resetar Kikan\" e \"Resetar Técnica Jio\". Digite \"sair\" para cancelar.");
+            }
+            if (reset) player.setData(ModAttachments.STORY_PROGRESS, progress.withShopOpen(false));
             return;
         }
         if (!progress.onokiChatOpen()) return;
         event.setCanceled(true);
         if (message.equals("quero me tornar um jashin") || message.equals("jashin")) {
             if (!canChoose(player)) return;
-            player.setData(ModAttachments.STORY_PROGRESS, progress.startOnokiPath("JASHIN")
-                    .withOnokiJinsuikakuRankC(player.getData(ModAttachments.PLAYER_DATA).jinsuikakuRankCConsumed()));
+            player.setData(ModAttachments.STORY_PROGRESS, progress.startOnokiPath(
+                    "JASHIN", player.getData(ModAttachments.PLAYER_DATA).jinsuikakuRankCConsumed()));
             say(player, "Onoki: Bem... já que um Jashin foi o que você escolheu, você vai ter que sofrer um pouquinho.");
             say(player, "Onoki: Derrote 100 Rinkas Rank C e coma 20 Jinsuikaku Rank C para tornar seu corpo fácil de adaptar à mutação.");
             say(player, "Onoki: Logo depois, traga o coração de alguém com uma técnica, ou um Rinka com uma Kikan.");
@@ -109,8 +126,8 @@ public final class OnokiMissionSystem {
         }
         if (message.equals("quero me tornar um híbrido") || message.equals("híbrido") || message.equals("hibrido")) {
             if (!canChoose(player)) return;
-            player.setData(ModAttachments.STORY_PROGRESS, progress.startOnokiPath("HYBRID")
-                    .withOnokiJinsuikakuRankC(player.getData(ModAttachments.PLAYER_DATA).jinsuikakuRankCConsumed()));
+            player.setData(ModAttachments.STORY_PROGRESS, progress.startOnokiPath(
+                    "HYBRID", player.getData(ModAttachments.PLAYER_DATA).jinsuikakuRankCConsumed()));
             say(player, "Onoki: HAHAHAHA! Sua ambiciosidade é algo que me assusta... mas vou te ajudar.");
             say(player, "Onoki: Se você quer tanto se tornar o auge da sua espécie, mate Akio Ginshō, o general mais forte da história da ARF.");
             say(player, "Onoki: Em força bruta ele é inferior a Tatsuo Yakumori, mas ainda é poderoso o suficiente. Traga o coração dele.");
@@ -127,27 +144,6 @@ public final class OnokiMissionSystem {
         }
         player.setData(ModAttachments.STORY_PROGRESS, progress.withOnokiChatOpen(true));
         say(player, "Onoki: Não entendi. Fala direito, jogador(a). Jashin, Híbrido ou nada?");
-    }
-
-    private static void resetKikan(ServerPlayer player) {
-        PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
-        if (data.race() != Race.HYBRID && data.race() != Race.RINKA) {
-            say(player, "Onoki: Você não tem uma Kikan que eu possa resetar."); return;
-        }
-        if (data.physicalXp() < 10) { say(player, "Onoki: Você precisa de 10 XP físico."); return; }
-        player.setData(ModAttachments.PLAYER_DATA, data.withXp(data.mentalXp(), data.physicalXp()-10).withKikanType("NONE"));
-        player.setData(ModAttachments.KIKAKOGOU_STATE, KikakogouState.DEFAULT);
-        say(player, "Onoki: Pronto. Sua Kikan foi resetada. Agora pode girar outra.");
-    }
-
-    private static void resetJioTechnique(ServerPlayer player) {
-        PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
-        if (data.race() != Race.HUMAN && data.race() != Race.HYBRID && data.race() != Race.JASHIN) {
-            say(player, "Onoki: Você não tem acesso ao reset de Técnica Jio."); return;
-        }
-        if (data.mentalXp() < 10) { say(player, "Onoki: Você precisa de 10 XP mental."); return; }
-        player.setData(ModAttachments.PLAYER_DATA, data.withXp(data.mentalXp()-10, data.physicalXp()).withJioTechnique("NONE"));
-        say(player, "Onoki: Pronto. Sua Técnica Jio foi resetada. Agora pode girar outra.");
     }
 
     private static boolean canChoose(ServerPlayer player) {
