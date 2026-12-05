@@ -78,7 +78,7 @@ public final class OnokiMissionSystem {
         if (progress.onokiPath().equals("NONE") || progress.onokiMissionReady() || progress.onokiEvolutionComplete()) return;
         if (progress.onokiJinsuikakuRankCStart() < 0) {
             int currentTotal = player.getData(ModAttachments.PLAYER_DATA).jinsuikakuRankCConsumed();
-            progress = progress.withOnokiJinsuikakuRankCStart(Math.max(0, currentTotal - 1));
+            progress = progress.migrateLegacyJinsuikakuProgress(Math.max(0, currentTotal - 1));
         }
         player.setData(ModAttachments.STORY_PROGRESS,
                 progress.withOnokiJinsuikakuRankC(progress.onokiJinsuikakuRankC() + 1));
