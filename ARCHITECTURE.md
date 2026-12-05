@@ -50,6 +50,8 @@ contratos persistentes:
 Os codecs de `PlayerData` e `StoryProgress` aceitam campos opcionais para
 compatibilidade com saves anteriores. O baseline `onokiJinsuikakuRankCStart` é
 opcional e migra missões antigas sem apagar o contador vitalício do jogador.
+Em saves antigos, o contador local da missão é reiniciado, pois a versão anterior
+armazenava apenas o total vitalício e não distinguia os consumos pré-missão.
 Não renomeie chaves nem altere a ordem dos valores sincronizados sem migração.
 
 ## Fluxos de reset de Onoki
