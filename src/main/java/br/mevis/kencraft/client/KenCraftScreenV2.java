@@ -140,7 +140,11 @@ public final class KenCraftScreenV2 extends Screen {
         PlayerData d = data();
         boolean humanShop = d.race() == Race.HUMAN || d.race() == Race.HYBRID || d.race() == Race.JASHIN;
         boolean rinkaShop = d.race() == Race.RINKA || d.race() == Race.HYBRID;
-        if ((shopChoice == 1 && !humanShop) || (shopChoice == 2 && !rinkaShop)) shopChoice = 0;
+        boolean hasJioTechnique = !"NONE".equals(PlayerData.normalizeTechnique(d.jioTechnique()));
+        boolean hasKikan = d.kikanType() != null && !d.kikanType().isBlank()
+                && !"NONE".equalsIgnoreCase(d.kikanType());
+        if ((shopChoice == 1 && (!humanShop || !hasJioTechnique))
+                || (shopChoice == 2 && (!rinkaShop || !hasKikan))) shopChoice = 0;
 
         int buttonWidth = Math.max(120, contentWidth - 16);
         int buttonX = contentLeft + 8;
@@ -149,14 +153,14 @@ public final class KenCraftScreenV2 extends Screen {
                 Button human = Button.builder(Component.literal("HUMANO — 100 XP MENTAL"),
                         b -> { shopChoice = 1; rebuildWidgets(); })
                         .bounds(buttonX, top + 166, buttonWidth, 25).build();
-                human.active = d.mentalXp() >= 100;
+                human.active = hasJioTechnique && d.mentalXp() >= 100;
                 addRenderableWidget(human);
             }
             if (rinkaShop) {
                 Button rinka = Button.builder(Component.literal("RINKA — 100 XP FÍSICA"),
                         b -> { shopChoice = 2; rebuildWidgets(); })
                         .bounds(buttonX, top + (humanShop ? 199 : 166), buttonWidth, 25).build();
-                rinka.active = d.physicalXp() >= 100;
+                rinka.active = hasKikan && d.physicalXp() >= 100;
                 addRenderableWidget(rinka);
             }
         } else {
@@ -167,7 +171,9 @@ public final class KenCraftScreenV2 extends Screen {
             Button purchase = Button.builder(Component.literal(label),
                     b -> { chat(command); onClose(); })
                     .bounds(buttonX, top + 166, buttonWidth, 29).build();
-            purchase.active = shopChoice == 1 ? d.mentalXp() >= 100 : d.physicalXp() >= 100;
+            purchase.active = shopChoice == 1
+                    ? hasJioTechnique && d.mentalXp() >= 100
+                    : hasKikan && d.physicalXp() >= 100;
             addRenderableWidget(purchase);
             addRenderableWidget(Button.builder(Component.literal("VOLTAR"),
                     b -> { shopChoice = 0; rebuildWidgets(); })
