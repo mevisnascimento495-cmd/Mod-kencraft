@@ -10,7 +10,7 @@ O projeto reúne sistemas de progressão, raças, combate e NPCs para um servido
 - **Jio:** energia, técnicas, seleção de habilidade, estados espirituais e animações de combate.
 - **Kikan e Kikakogou:** progressão biológica Rinka, consumo de Jinsuikaku, habilidades e estado de evolução.
 - **Clãs e talentos:** dados persistentes do personagem, rolagens e bônus associados.
-- **ARF e missões:** progressão de classe, tarefas, reputação e eventos relacionados.
+- **ARF e missões:** progressão de classe, tarefas e eventos relacionados.
 - **Linha de Onoki:** escolha de evolução, requisitos, contadores de missão, transformação e serviços de reset.
 - **NPCs e mundo:** entidades próprias, interações, estruturas e recursos visuais do mod.
 - **Interface e apresentação:** menu principal, HUD, manual, modelos e animações com Player Animation Library e GeckoLib.
