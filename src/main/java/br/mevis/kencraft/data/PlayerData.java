@@ -40,6 +40,38 @@ public record PlayerData(
     public static final int MIN_STATUS = 1;
     public static final int MAX_STATUS = 40;
 
+    public PlayerData {
+        race = race == null ? Race.NONE : race;
+        maxJio = Math.max(0, maxJio);
+        jio = Math.max(0, Math.min(jio, maxJio));
+        strength = clampStatus(strength);
+        defense = clampStatus(defense);
+        intelligence = clampStatus(intelligence);
+        speed = clampStatus(speed);
+        genetics = clampStatus(genetics);
+        perception = clampStatus(perception);
+        spiritualDevelopment = clampStatus(spiritualDevelopment);
+        life = clampStatus(life);
+        mentalXp = Math.max(0, mentalXp);
+        physicalXp = Math.max(0, physicalXp);
+        arfMissionKills = Math.max(-1, arfMissionKills);
+        arfClass = Math.max(0, arfClass);
+        rinkaClass = safeText(rinkaClass);
+        jinsuikakuConsumed = Math.max(0, jinsuikakuConsumed);
+        jinsuikakuRankCConsumed = Math.max(0, jinsuikakuRankCConsumed);
+        kikanType = safeText(kikanType);
+        jioTechnique = safeText(jioTechnique);
+        jioAbilitySlot = Math.max(0, Math.min(2, jioAbilitySlot));
+    }
+
+    private static int clampStatus(int value) {
+        return Math.max(MIN_STATUS, Math.min(MAX_STATUS, value));
+    }
+
+    private static String safeText(String value) {
+        return value == null || value.isBlank() ? "NONE" : value.trim();
+    }
+
     private record ProgressionData(
             String rinkaClass,
             int jinsuikakuConsumed,
