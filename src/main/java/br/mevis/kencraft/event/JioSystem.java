@@ -50,6 +50,16 @@ public final class JioSystem {
     private static final String INTANGIBLE_TICKS = "kencraft_sujo_intangible_ticks";
     private JioSystem() {}
 
+    public static void clearTechniqueState(ServerPlayer player) {
+        restoreIntangible(player);
+        player.getPersistentData().putInt(SUJO_ATTACK, 0);
+        player.getPersistentData().putInt(SUJO_AUX, 0);
+        player.getPersistentData().putInt(SUJO_AUX2, 0);
+        if (ParadiseController.isActive(player)) ParadiseController.end(player);
+        player.setData(ModAttachments.SPIRITUAL_STATE, SpiritualState.DEFAULT);
+        player.setData(ModAttachments.JIO_ANIMATION, JioAnimationData.DEFAULT);
+    }
+
     @SubscribeEvent public static void register(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> d=event.getDispatcher();
         d.register(Commands.literal("kencraftjio")

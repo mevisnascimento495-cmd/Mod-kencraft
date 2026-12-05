@@ -50,6 +50,17 @@ public final class SpiritualTrainingSystem {
 
     private SpiritualTrainingSystem() {}
 
+    /** Stops a running spirit trial cleanly before the player's Jio technique is removed. */
+    public static void cancelTrainingForTechniqueReset(ServerPlayer player) {
+        if (player.getPersistentData().getBoolean(TRAINING)) {
+            returnToOrigin(player);
+            clearTraining(player);
+            player.sendSystemMessage(Component.literal("Seu treinamento espiritual foi encerrado porque a Técnica Jio foi resetada."));
+        }
+        player.getPersistentData().putLong(SUJO_EXPIRY, 0L);
+        player.setData(ModAttachments.SPIRITUAL_STATE, SpiritualState.DEFAULT);
+    }
+
     public static int startTraining(ServerPlayer player) {
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
         String technique = PlayerData.normalizeTechnique(data.jioTechnique());

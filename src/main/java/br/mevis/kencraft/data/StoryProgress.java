@@ -19,11 +19,12 @@ public record StoryProgress(
         boolean onokiMissionReady,
         int onokiEvolutionTicks,
         boolean onokiEvolutionComplete,
-        boolean onokiShopOpen
+        boolean onokiShopOpen,
+        int onokiJinsuikakuRankCStart
 ) {
     public static final StoryProgress DEFAULT = new StoryProgress(
             0, "NONE", 0, 0, 0, 0,
-            false, false, false, false, 0, false, false
+            false, false, false, false, 0, false, false, -1
     );
 
     public static final Codec<StoryProgress> CODEC = RecordCodecBuilder.create(instance ->
@@ -52,9 +53,22 @@ public record StoryProgress(
                     Codec.BOOL.optionalFieldOf("onokiEvolutionComplete", false)
                             .forGetter(StoryProgress::onokiEvolutionComplete),
                     Codec.BOOL.optionalFieldOf("onokiShopOpen", false)
-                            .forGetter(StoryProgress::onokiShopOpen)
+                            .forGetter(StoryProgress::onokiShopOpen),
+                    Codec.INT.optionalFieldOf("onokiJinsuikakuRankCStart", -1)
+                            .forGetter(StoryProgress::onokiJinsuikakuRankCStart)
             ).apply(instance, StoryProgress::new)
     );
+
+    public StoryProgress {
+        stage = Math.max(0, stage);
+        onokiPath = onokiPath == null || onokiPath.isBlank() ? "NONE" : onokiPath.trim().toUpperCase(java.util.Locale.ROOT);
+        onokiRankCKills = Math.max(0, onokiRankCKills);
+        onokiJinsuikakuRankC = Math.max(0, onokiJinsuikakuRankC);
+        onokiRishinRinkaKills = Math.max(0, onokiRishinRinkaKills);
+        onokiArfGeneralKills = Math.max(0, onokiArfGeneralKills);
+        onokiEvolutionTicks = Math.max(0, onokiEvolutionTicks);
+        onokiJinsuikakuRankCStart = Math.max(-1, onokiJinsuikakuRankCStart);
+    }
 
     public static final StreamCodec<RegistryFriendlyByteBuf, StoryProgress> STREAM_CODEC =
             StreamCodec.of(
@@ -72,6 +86,7 @@ public record StoryProgress(
                         buffer.writeVarInt(value.onokiEvolutionTicks());
                         buffer.writeBoolean(value.onokiEvolutionComplete());
                         buffer.writeBoolean(value.onokiShopOpen());
+                        buffer.writeVarInt(value.onokiJinsuikakuRankCStart());
                     },
                     buffer -> new StoryProgress(
                             buffer.readVarInt(),
@@ -86,7 +101,8 @@ public record StoryProgress(
                             buffer.readBoolean(),
                             buffer.readVarInt(),
                             buffer.readBoolean(),
-                            buffer.readBoolean()
+                            buffer.readBoolean(),
+                            buffer.readVarInt()
                     )
             );
 
@@ -101,10 +117,28 @@ public record StoryProgress(
         );
     }
 
-    public StoryProgress startOnokiPath(String path) {
-        return copy(
+    public StoryProgress startOnokiPath(String path, int currentRankCConsumed) {
+        return new StoryProgress(
                 stage, path, 0, 0, 0, 0,
-                false, false, false, false, 0, false, false
+                false, false, false, false, 0, false, false,
+                Math.max(0, currentRankCConsumed)
+        );
+    }
+
+    /**
+     * Migrates an existing active Onoki path that predates the mission baseline.
+     * The lifetime PlayerData counter is preserved; only the quest-local counter
+     * is restarted so historical consumptions cannot auto-complete a new objective.
+     */
+    public StoryProgress migrateLegacyJinsuikakuProgress(int currentRankCConsumed) {
+        if ("NONE".equals(onokiPath) || onokiJinsuikakuRankCStart >= 0) return this;
+        return new StoryProgress(
+                stage, onokiPath, onokiRankCKills, 0,
+                onokiRishinRinkaKills, onokiArfGeneralKills,
+                onokiChatOpen, onokiAodaiHeartReady, onokiAkioHeartReady,
+                onokiMissionReady, onokiEvolutionTicks,
+                onokiEvolutionComplete, onokiShopOpen,
+                Math.max(0, currentRankCConsumed)
         );
     }
 
@@ -234,7 +268,8 @@ public record StoryProgress(
                 newMissionReady,
                 newEvolutionTicks,
                 newEvolutionComplete,
-                newShopOpen
+                newShopOpen,
+                onokiJinsuikakuRankCStart
         );
     }
 }

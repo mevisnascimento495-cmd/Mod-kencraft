@@ -23,10 +23,10 @@ de organização não devem alterar regras de jogo nem formatos de dados salvos.
 
 ## Interfaces
 
-- `KenCraftScreenV2` é a interface ampliada, com Status, Jio, Kikan e Loja
-  de Pontos, e é a tela usada pelo fluxo principal atual.
-- `KenCraftScreen` é a implementação anterior. Ela continua no projeto porque
-  `JioClientOverride` ainda depende dela. Não remover sem migrar essa integração.
+- `KenCraftScreenV2` é a interface principal atual, com Status, Jio, Kikan e
+  Loja de Pontos. É aberta pelo fluxo principal do cliente.
+- A tela antiga `KenCraftScreen` e o handler `JioClientOverride` foram removidos:
+  a rolagem de Técnica Jio já é oferecida diretamente na aba Jio da interface V2.
 - As telas desenham seus painéis e fundos por código; não se deve presumir que
   exista uma textura de fundo associada a elas.
 - `KenCraftGuideScreen` é o manual/guia, separado da interface de status.
@@ -47,9 +47,12 @@ contratos persistentes:
 - ordem e tipos dos valores nos stream codecs;
 - IDs de entidades, itens, menus e recursos.
 
-As reorganizações de `PlayerData` e `StoryProgress` mantêm os mesmos campos,
-chaves, valores padrão e a ordem de sincronização. Não renomeie chaves nem altere
-a estrutura persistida sem uma migração compatível.
+Os codecs de `PlayerData` e `StoryProgress` aceitam campos opcionais para
+compatibilidade com saves anteriores. O baseline `onokiJinsuikakuRankCStart` é
+opcional e migra missões antigas sem apagar o contador vitalício do jogador.
+Em saves antigos, o contador local da missão é reiniciado, pois a versão anterior
+armazenava apenas o total vitalício e não distinguia os consumos pré-missão.
+Não renomeie chaves nem altere a ordem dos valores sincronizados sem migração.
 
 ## Fluxos de reset de Onoki
 
@@ -66,6 +69,14 @@ na interface e o preço debitado no servidor precisam coincidir.
 - `PlayerAnimationFirstPersonHooks` mantém a animação legada da mão secundária.
 - Os handlers não devem processar a mesma mão, pois as transformações de pose
   poderiam se acumular no mesmo evento de renderização.
+
+## Dados transitórios e animações
+
+- `JIO_ANIMATION` e `KIKAN_ANIMATION` são estados transitórios de combate:
+  sincronizam com clientes que acompanham a entidade, mas não são persistidos no
+  save do jogador. Reiniciar o mundo não deve reproduzir uma animação antiga.
+- `PLAYER_DATA`, `STORY_PROGRESS` e os estados de progressão permanecem
+  persistentes e sincronizados conforme seus contratos registrados.
 
 ## Processo seguro de alteração
 
