@@ -77,7 +77,7 @@ jobs:
       - name: Validate production JAR
         run: |
           set -euo pipefail
-          JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' -print -quit 2>/dev/null || true)"
+          JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -print -quit 2>/dev/null || true)"
           test -n "$JAR"
           python3 - "$JAR" <<'PY'
           import sys, zipfile
@@ -102,14 +102,14 @@ jobs:
       - name: Find production JAR
         run: |
           set -euo pipefail
-          JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' -print -quit 2>/dev/null || true)"
+          JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -print -quit 2>/dev/null || true)"
           test -n "$JAR"
           mkdir -p dist
           cp "$JAR" dist/kencraft-${GITHUB_SHA::7}.jar
       - name: Upload KenCraft Alpha JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Kencraft-Ver19
+          name: Kencraft-Ver${{ github.run_number }}
           path: dist/kencraft-*.jar
           if-no-files-found: error
           retention-days: 14
