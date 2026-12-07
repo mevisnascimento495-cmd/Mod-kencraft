@@ -5,7 +5,7 @@ buildscript {
         gradlePluginPortal()
     }
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:[6.0,6.2)'
+        classpath 'net.minecraftforge.gradle:ForgeGradle:[6.0.47,6.2)'
     }
 }
 
@@ -21,6 +21,8 @@ base {
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 minecraft {
+    // Forge 1.20.6+ (including 1.21.1) uses official mappings at runtime.
+    reobf = false
     mappings channel: 'official', version: '1.21.1'
 
     runs {
@@ -48,6 +50,10 @@ repositories {
     maven {
         name = 'Forge'
         url = 'https://maven.minecraftforge.net/'
+    }
+    maven {
+        name = 'Minecraft libraries'
+        url = 'https://libraries.minecraft.net/'
     }
     maven {
         name = 'GeckoLib'
@@ -125,4 +131,9 @@ tasks.named('processResources', ProcessResources).configure {
             mod_description: 'KenCraft Forge port bootstrap'
         )
     }
+}
+
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
 }
