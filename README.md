@@ -31,6 +31,12 @@ O adaptador atual cobre rotação e posição dos ossos vanilla de cabeça, corp
 
 GeckoLib continua sendo a dependência para modelos Geo, partes de Kikan e animações de entidades.
 
+## Complemento visual opcional para testes
+
+Há um complemento separado com publicação específica para **Forge 1.21.1**: [CPM + Fresh Animations Compat 1.0.1](https://www.curseforge.com/minecraft/mc-mods/cpm-fresh-animations-compat/files/10019419). Ele é client-side e sincroniza modelos do Customizable Player Models com o pacote Fresh Animations: Player Extension.
+
+Requisitos informados pelo autor: Customizable Player Models 0.6.26 ou superior, Entity Model Features 3.3 ou superior, Entity Texture Features e o pacote de recursos Player Extension. Esse complemento é um efeito visual externo; **não é uma API PAL**, não permite ao KenCraft disparar suas próprias animações por estado de jogo e não deve ser empacotado como dependência obrigatória do mod. A compatibilidade visual com o mixin de animação do KenCraft ainda precisa ser testada.
+
 ## Dependências
 
 - Minecraft Java 1.21.1
