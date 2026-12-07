@@ -178,11 +178,11 @@ public final class ForgePlayerData {
                 if (importLegacyKey(legacyAttachments, access, key)) imported++;
             }
 
-            // Mark only after the provider was available and the import was attempted.
+            // Mark only after at least one KenCraft record was actually decoded.
+            // If no records match, preserve the legacy tag and retry on the next load.
             // The original attachment tag is deliberately left untouched.
-            persistentData.putBoolean(migrationMarker, true);
-            if (imported > 0 && player instanceof ServerPlayer serverPlayer) {
-                sync(serverPlayer);
+            if (imported > 0) {
+                persistentData.putBoolean(migrationMarker, true);
             }
         });
     }
