@@ -9,6 +9,8 @@ on:
       - 'gradle.properties'
       - 'settings.gradle'
       - 'src/forge/**'
+      - 'src/main/java/br/mevis/kencraft/entity/RinkaEntity.java'
+      - 'src/main/java/br/mevis/kencraft/entity/CombatCycleGoal.java'
       - 'src/main/resources/**'
       - 'src/main/skins/**'
       - '.github/workflows/forge-port.yml'
@@ -69,6 +71,8 @@ jobs:
           required = [
               "META-INF/mods.toml",
               "br/mevis/kencraft/forge/KenCraftForge.class",
+              "br/mevis/kencraft/entity/RinkaEntity.class",
+              "br/mevis/kencraft/forge/ForgeEntities.class",
               "assets/kencraft/animations/kikan_crocodile.animation.json",
               "assets/kencraft/geo/kikan_crocodile.geo.json",
               "assets/kencraft/player_animations/locomotion.json",
