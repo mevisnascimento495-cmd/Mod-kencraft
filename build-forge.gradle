@@ -13,6 +13,7 @@ apply plugin: 'net.minecraftforge.gradle'
 
 group = 'br.mevis.kencraft'
 version = '0.5.0-forge'
+
 base {
     archivesName = 'KenCraft-Forge'
 }
@@ -61,14 +62,49 @@ dependencies {
     minecraft 'net.minecraftforge:forge:1.21.1-52.1.0'
 }
 
+/*
+ * Keep the initial Forge bootstrap isolated from the NeoForge Java sources.
+ * Shared assets and data resources are reused, while loader-specific metadata
+ * and the not-yet-ported mixin config are excluded.
+ */
+def kenCraftSkinSourceDir = file('src/main/skins')
+def kenCraftDecodedSkinResources = layout.buildDirectory.dir('generated/ken-craft-skins')
+
+tasks.register('decodeKenCraftSkins') {
+    inputs.dir(kenCraftSkinSourceDir)
+    outputs.dir(kenCraftDecodedSkinResources)
+
+    doLast {
+        def outputDir = kenCraftDecodedSkinResources.get().asFile
+        delete(outputDir)
+
+        fileTree(kenCraftSkinSourceDir).matching {
+            include '**/*.png.b64'
+        }.files.each { source ->
+            def imageName = source.name.substring(0, source.name.length() - 4)
+            def target = new File(
+                outputDir,
+                "assets/kencraft/textures/entity/${imageName}"
+            )
+            target.parentFile.mkdirs()
+            target.bytes = java.util.Base64.getMimeDecoder().decode(source.text)
+        }
+    }
+}
+
 sourceSets {
     main {
         java.srcDirs = ['src/forge/java']
-        resources.srcDirs = ['src/forge/resources']
+        resources.srcDirs = ['src/main/resources', 'src/forge/resources']
+        resources.srcDir(kenCraftDecodedSkinResources)
+        resources.exclude('META-INF/neoforge.mods.toml')
+        resources.exclude('kencraft.mixins.json')
     }
 }
 
 tasks.named('processResources', ProcessResources).configure {
+    dependsOn tasks.named('decodeKenCraftSkins')
+
     inputs.properties([
         mod_id: 'kencraft',
         mod_name: 'KenCraft',
@@ -77,6 +113,7 @@ tasks.named('processResources', ProcessResources).configure {
         mod_authors: 'Mevis',
         mod_description: 'KenCraft Forge port bootstrap'
     ])
+
     filesMatching('META-INF/mods.toml') {
         expand(
             mod_id: 'kencraft',
@@ -88,5 +125,3 @@ tasks.named('processResources', ProcessResources).configure {
         )
     }
 }
-
-jar.finalizedBy('reobfJar')
