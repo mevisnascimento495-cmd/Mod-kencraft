@@ -1,69 +1,86 @@
-plugins {
-    id 'java-library'
-    id 'net.neoforged.moddev' version '2.0.74'
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:[6.0.47,6.2)'
+    }
 }
+
+apply plugin: 'net.minecraftforge.gradle'
 
 group = mod_group_id
 version = mod_version
 
+base {
+    archivesName = 'KenCraft'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            mods {
+                kencraft {
+                    source sourceSets.main
+                }
+            }
+        }
+        server {
+            workingDirectory project.file('run')
+            mods {
+                kencraft {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
 repositories {
     mavenCentral()
     maven {
-        name = "RedlanceMinecraft"
-        url = uri("https://repo.redlance.org/public")
+        name = 'Forge'
+        url = 'https://maven.minecraftforge.net/'
     }
     maven {
-        name = "GeckoLib"
-        url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/"
+        name = 'Minecraft libraries'
+        url = 'https://libraries.minecraft.net/'
+    }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
         content {
-            includeGroup("software.bernie.geckolib")
+            includeGroup 'software.bernie.geckolib'
         }
     }
 }
 
 dependencies {
-    implementation("com.zigythebird.playeranim:PlayerAnimationLibNeo:" + property("pal_version"))
-    implementation("software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}")
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
-
-neoForge {
-    version = neo_version
-
-    parchment {
-        mappingsVersion = "2024.11.17"
-        minecraftVersion = minecraft_version
-    }
-
-    runs {
-        client {
-            client()
-            systemProperty('neoforged.enabledGameTestNamespaces', mod_id)
-        }
-        server {
-            server()
-            systemProperty('neoforged.enabledGameTestNamespaces', mod_id)
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
-        }
-    }
-}
-
-def kenCraftSkinSourceDir = file('src/main/skins')
-def kenCraftDecodedSkinResources = layout.buildDirectory.dir('generated/ken-craft-skins')
+def skinSourceDir = file('src/main/skins')
+def generatedSkinResources = layout.buildDirectory.dir('generated/ken-craft-skins')
 
 tasks.register('decodeKenCraftSkins') {
-    inputs.dir(kenCraftSkinSourceDir)
-    outputs.dir(kenCraftDecodedSkinResources)
+    inputs.dir(skinSourceDir)
+    outputs.dir(generatedSkinResources)
+
     doLast {
-        def outputDir = kenCraftDecodedSkinResources.get().asFile
+        def outputDir = generatedSkinResources.get().asFile
         delete(outputDir)
-        fileTree(kenCraftSkinSourceDir).matching { include '*.png.b64' }.files.each { source ->
+
+        fileTree(skinSourceDir).matching {
+            include '**/*.png.b64'
+        }.files.each { source ->
             def imageName = source.name.substring(0, source.name.length() - 4)
             def target = new File(outputDir, "assets/kencraft/textures/entity/${imageName}")
             target.parentFile.mkdirs()
@@ -72,21 +89,39 @@ tasks.register('decodeKenCraftSkins') {
     }
 }
 
-sourceSets.main.resources {
-    srcDirs += 'src/main/generated'
-    srcDirs += kenCraftDecodedSkinResources
+sourceSets {
+    main {
+        java {
+            // Forge implementation is built independently from the archived NeoForge source.
+            srcDirs = ['src/forge/java']
+        }
+        resources {
+            srcDirs = ['src/main/resources', 'src/forge/resources']
+            srcDir(generatedSkinResources)
+            exclude 'META-INF/neoforge.mods.toml'
+            exclude 'kencraft.mixins.json'
+        }
+    }
 }
 
-// Replace the ${...} placeholders in neoforge.mods.toml with the
-// values from gradle.properties before the resources are packed into the JAR.
 tasks.named('processResources', ProcessResources).configure {
     dependsOn tasks.named('decodeKenCraftSkins')
-    filesMatching('META-INF/neoforge.mods.toml') {
+
+    inputs.properties([
+        mod_id: mod_id,
+        mod_name: mod_name,
+        mod_version: mod_version,
+        mod_license: mod_license,
+        mod_authors: mod_authors,
+        mod_description: mod_description
+    ])
+
+    filesMatching('META-INF/mods.toml') {
         expand(
-            loader_version: loader_version,
             mod_id: mod_id,
-            mod_version: mod_version,
             mod_name: mod_name,
+            mod_version: mod_version,
+            mod_license: mod_license,
             mod_authors: mod_authors,
             mod_description: mod_description
         )
