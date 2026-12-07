@@ -108,6 +108,7 @@ jobs:
               "br/mevis/kencraft/client/UnarmedCombatAnimations.class",
               "br/mevis/kencraft/client/JioPlayerAnimator.class",
               "br/mevis/kencraft/client/PlayerKeyframeAnimations.class",
+              "br/mevis/kencraft/client/PlayerAnimatorIntegration.class",
               "br/mevis/kencraft/client/PlayerAnimationFirstPersonHooks.class",
               "br/mevis/kencraft/client/PlayerAnimationFirstPersonHooksV2.class",
               "br/mevis/kencraft/client/KenCraftClient.class",
@@ -156,11 +157,13 @@ jobs:
               for item_model in spawn_eggs:
                   json.loads(archive.read(item_model).decode("utf-8"))
 
-          # Check that the Forge artifact uses the internal keyframe adapter, not PAL metadata.
+          # Validate PlayerAnimator's Forge dependency and client adapter.
           with zipfile.ZipFile(jar) as archive:
               metadata = archive.read("META-INF/mods.toml").decode("utf-8").lower()
-              if "player_animation_library" in metadata or "playeranimator" in metadata:
-                  raise SystemExit("Unexpected external player-animation dependency in the Forge JAR.")
+              if 'modid="playeranimator"' not in metadata:
+                  raise SystemExit("PlayerAnimator is not declared as a client dependency.")
+              if "br/mevis/kencraft/client/PlayerAnimatorIntegration.class" not in names:
+                  raise SystemExit("PlayerAnimatorIntegration.class is missing from the Forge JAR.")
 
               animation_contracts = {
                   "assets/kencraft/player_animations/locomotion.json": {"player_walk", "player_run"},
