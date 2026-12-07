@@ -95,6 +95,7 @@ jobs:
               "br/mevis/kencraft/item/KatanaComumItem.class",
               "br/mevis/kencraft/menu/ArtifactShopMenu.class",
               "br/mevis/kencraft/client/ArtifactShopScreen.class",
+              "br/mevis/kencraft/KenCraftModEvents.class",
               "br/mevis/kencraft/client/KenCraftEntityRenderers.class",
               "br/mevis/kencraft/client/ArfInvestigatorRenderer.class",
               "br/mevis/kencraft/client/ArfGeneralRenderer.class",
@@ -213,7 +214,7 @@ jobs:
           # Every registered custom entity must have exactly one client renderer.
           source_root = Path("src/forge/migrated/java")
           java_sources = list(source_root.rglob("*.java"))
-          source_text = "\\n".join(path.read_text(encoding="utf-8") for path in java_sources)
+          source_text = "\n".join(path.read_text(encoding="utf-8") for path in java_sources)
           entity_types = [
               "RINKA", "RANK_C_RINKA", "RINKA_HUNGRY", "RINKA_RANK_B_AKIRA",
               "RISHIN", "KENKI_SENKO", "MITSO", "AODAI", "ARF_INVESTIGATOR",
@@ -225,6 +226,10 @@ jobs:
               count = source_text.count(registration)
               if count != 1:
                   raise SystemExit(f"{entity_type} must have exactly one renderer registration; found {count}.")
+              attribute_registration = f"event.put(KenCraftEntities.{entity_type}.get()"
+              attribute_count = source_text.count(attribute_registration)
+              if attribute_count != 1:
+                  raise SystemExit(f"{entity_type} must have exactly one attribute registration; found {attribute_count}.")
 
           print(f"JAR Forge validado: {jar}")
           PY
