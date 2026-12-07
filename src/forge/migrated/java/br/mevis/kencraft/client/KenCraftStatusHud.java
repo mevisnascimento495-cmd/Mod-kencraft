@@ -8,12 +8,14 @@ import br.mevis.kencraft.data.StoryProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.resources.ResourceLocation;
 
-@EventBusSubscriber(modid = KenCraft.MOD_ID, bus = EventBusSubscriber.Bus.GAME, value = Dist.CLIENT)
+@EventBusSubscriber(modid = KenCraft.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class KenCraftStatusHud {
     private static final int PADDING = 7;
     private static final int LINE_HEIGHT = 13;
@@ -23,7 +25,14 @@ public final class KenCraftStatusHud {
     private KenCraftStatusHud() {}
 
     @SubscribeEvent
-    public static void onHud(RenderGuiEvent.Post event) {
+    public static void addLayers(AddGuiOverlayLayersEvent event) {
+        event.getLayeredDraw().add(
+                ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "status_hud"),
+                KenCraftStatusHud::render
+        );
+    }
+
+    private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.options.hideGui) {
             return;
@@ -32,7 +41,6 @@ public final class KenCraftStatusHud {
         PlayerData data = minecraft.player.getData(ModAttachments.PLAYER_DATA);
         StoryProgress story = minecraft.player.getData(ModAttachments.STORY_PROGRESS);
         int statusLimit = story.stage() >= 2 ? PlayerData.MAX_STATUS : 20;
-        GuiGraphics graphics = event.getGuiGraphics();
 
         int x = 8;
         int y = 8;

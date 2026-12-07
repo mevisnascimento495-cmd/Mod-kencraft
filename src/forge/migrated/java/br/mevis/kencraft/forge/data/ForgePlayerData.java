@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -22,17 +23,16 @@ import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.network.ChannelBuilder;
+import net.minecraftforge.network.SimpleChannel;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.function.Supplier;
 
 /** Forge capability storage for all original KenCraft player data records. */
 @Mod.EventBusSubscriber(modid = "kencraft", bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -52,9 +52,10 @@ public final class ForgePlayerData {
     private static final ResourceLocation CAPABILITY_ID =
             ResourceLocation.fromNamespaceAndPath("kencraft", "player_data");
     private static final String PROTOCOL = "1";
-    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath("kencraft", "data"),
-            () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+    private static final SimpleChannel CHANNEL = ChannelBuilder.named(
+            ResourceLocation.fromNamespaceAndPath("kencraft", "data"))
+            .networkProtocolVersion(1)
+            .simpleChannel();
     private static boolean networkRegistered;
 
     private ForgePlayerData() {}
@@ -65,8 +66,12 @@ public final class ForgePlayerData {
 
     public static void registerNetwork() {
         if (networkRegistered) return;
-        CHANNEL.registerMessage(0, SyncPacket.class,
-                SyncPacket::encode, SyncPacket::decode, SyncPacket::handle);
+        CHANNEL.messageBuilder(SyncPacket.class, 0)
+                .direction(PacketFlow.CLIENTBOUND)
+                .encoder(SyncPacket::encode)
+                .decoder(SyncPacket::decode)
+                .consumerMainThread(SyncPacket::handle)
+                .add();
         networkRegistered = true;
     }
 
@@ -108,7 +113,7 @@ public final class ForgePlayerData {
         if (!networkRegistered) return;
         player.getCapability(DATA).ifPresent(data -> {
             CompoundTag snapshot = data.serializeNBT(player.level().registryAccess());
-            CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
+            CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(player),
                     new SyncPacket(player.getId(), snapshot));
         });
     }
@@ -201,12 +206,12 @@ public final class ForgePlayerData {
             return new SyncPacket(entityId, tag == null ? new CompoundTag() : tag);
         }
 
-        private static void handle(SyncPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
-            NetworkEvent.Context context = contextSupplier.get();
-            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(
-                    Dist.CLIENT, () -> () -> br.mevis.kencraft.client.ForgeClientSync.receive(
-                            packet.entityId, packet.data)));
-            context.setPacketHandled(true);
+        private static void handle(SyncPacket packet, CustomPayloadEvent.Context context) {
+            if (context.isClientSide()) {
+                DistExecutor.unsafeRunWhenOn(
+                        Dist.CLIENT, () -> () -> br.mevis.kencraft.client.ForgeClientSync.receive(
+                                packet.entityId, packet.data));
+            }
         }
     }
 }

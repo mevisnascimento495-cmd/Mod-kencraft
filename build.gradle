@@ -125,6 +125,17 @@ tasks.register('prepareForgeMigrationSources') {
                 .replace('ServerTickEvent.Post', 'TickEvent.ServerTickEvent')
                 .replace('ClientTickEvent.Post', 'TickEvent.ClientTickEvent')
                 .replace('LivingDamageEvent.Pre', 'LivingDamageEvent')
+                .replace('net.neoforged.neoforge.event.tick.PlayerTickEvent.Post', 'net.minecraftforge.event.TickEvent.PlayerTickEvent')
+                .replace('net.neoforged.neoforge.event.tick.ServerTickEvent.Post', 'net.minecraftforge.event.TickEvent.ServerTickEvent')
+                .replace('net.neoforged.neoforge.event.tick.ClientTickEvent.Post', 'net.minecraftforge.event.TickEvent.ClientTickEvent')
+                .replace('net.neoforged.neoforge.client.event.ClientTickEvent.Post', 'net.minecraftforge.event.TickEvent.ClientTickEvent')
+                .replace('net.neoforged.neoforge.client.event.ClientTickEvent', 'net.minecraftforge.event.TickEvent')
+                .replace('net.neoforged.neoforge.event.tick.PlayerTickEvent', 'net.minecraftforge.event.TickEvent')
+                .replace('net.neoforged.neoforge.event.tick.ServerTickEvent', 'net.minecraftforge.event.TickEvent')
+                .replace('net.neoforged.neoforge.event.tick.ClientTickEvent', 'net.minecraftforge.event.TickEvent')
+                .replace('net.neoforged.neoforge.event.tick.EntityTickEvent', 'net.minecraftforge.event.entity.living.LivingEvent')
+                .replace('net.neoforged.neoforge.common.DeferredSpawnEggItem', 'net.minecraftforge.common.ForgeSpawnEggItem')
+                .replace('net.neoforged.neoforge.registries.DeferredHolder', 'net.minecraftforge.registries.RegistryObject')
                 .replace('net.neoforged.neoforge.event.tick.PlayerTickEvent', 'net.minecraftforge.event.TickEvent')
                 .replace('net.neoforged.neoforge.event.tick.ServerTickEvent', 'net.minecraftforge.event.TickEvent')
                 .replace('net.neoforged.neoforge.event.tick.ClientTickEvent', 'net.minecraftforge.event.TickEvent')
@@ -135,6 +146,11 @@ tasks.register('prepareForgeMigrationSources') {
                 .replace('net.neoforged.bus.', 'net.minecraftforge.eventbus.')
 
             code = code.replaceAll(/DeferredHolder<[^,]+,\s*/, 'RegistryObject<')
+            code = code.replace('DeferredRegister.Items ITEMS', 'DeferredRegister<Item> ITEMS')
+            code = code.replace('DeferredRegister.createItems(KenCraft.MOD_ID)', 'DeferredRegister.create(ForgeRegistries.ITEMS, KenCraft.MOD_ID)')
+            code = code.replace('DeferredSpawnEggItem', 'ForgeSpawnEggItem')
+            code = code.replaceAll(/new MobEffectInstance\((KenCraftEffects\.[A-Za-z0-9_]+),/, 'new MobEffectInstance($1.getHolder().orElseThrow(),')
+            code = code.replace('ARF_UNIFORM_MATERIAL,', 'ARF_UNIFORM_MATERIAL.getHolder().orElseThrow(),')
             code = code.replaceAll(/(\w+)\.getContainer\(\)\.setNewDamage\(\1\.getNewDamage\(\) \* ([^;]+)\);/, '$1.setAmount($1.getAmount() * $2);')
 
             code = code.replaceAll(/([A-Za-z_$][\w$]*)\.getData\((?:br\.mevis\.kencraft\.data\.)?ModAttachments\.([A-Z0-9_]+)\)/, 'ForgePlayerData.get($1, ModAttachments.$2)')
@@ -149,6 +165,12 @@ tasks.register('prepareForgeMigrationSources') {
             if (code.contains('RegistryObject<') && !code.contains('import net.minecraftforge.registries.RegistryObject;')) {
                 code = code.replaceFirst(/(?m)^import /, 'import net.minecraftforge.registries.RegistryObject;\nimport ')
             }
+            if (code.contains('ForgeRegistries.ITEMS') && !code.contains('import net.minecraftforge.registries.ForgeRegistries;')) {
+                code = code.replaceFirst(/(?m)^import /, 'import net.minecraftforge.registries.ForgeRegistries;\nimport ')
+            }
+            if (code.contains('ModAttachments.') && !code.contains('import br.mevis.kencraft.data.ModAttachments;')) {
+                code = code.replaceFirst(/(?m)^import /, 'import br.mevis.kencraft.data.ModAttachments;\nimport ')
+            }
             if (code.contains('TickEvent.') && !code.contains('import net.minecraftforge.event.TickEvent;')) {
                 code = code.replaceFirst(/(?m)^import /, 'import net.minecraftforge.event.TickEvent;\nimport ')
             }
@@ -156,7 +178,33 @@ tasks.register('prepareForgeMigrationSources') {
                 code = code.replaceFirst(/(?m)^import /, 'import net.minecraftforge.event.entity.living.LivingEvent;\nimport ')
             }
 
+            def rewritePlayerTickEntityAccess = { String input ->
+                def methodPattern = java.util.regex.Pattern.compile(/(?m)(public\s+static\s+void\s+\w+\s*\([^)]*TickEvent\.PlayerTickEvent\s+(\w+)[^)]*\)\s*\{)/)
+                def matcher = methodPattern.matcher(input)
+                def output = new StringBuilder()
+                int copiedUntil = 0
+                while (matcher.find()) {
+                    int openingBrace = matcher.end() - 1
+                    int depth = 1
+                    int cursor = openingBrace + 1
+                    while (cursor < input.length() && depth > 0) {
+                        char ch = input.charAt(cursor)
+                        if (ch == '{' as char) depth++
+                        else if (ch == '}' as char) depth--
+                        cursor++
+                    }
+                    String body = input.substring(openingBrace + 1, cursor - 1)
+                    body = body.replace(matcher.group(2) + '.getEntity()', matcher.group(2) + '.player')
+                    output.append(input.substring(copiedUntil, openingBrace + 1)).append(body).append('}')
+                    copiedUntil = cursor
+                    matcher.region(copiedUntil, input.length())
+                }
+                output.append(input.substring(copiedUntil))
+                return output.toString()
+            }
+
             code = code.replaceAll(/(?m)(public\s+static\s+void\s+\w+\([^)]*TickEvent\.(?:Player|Server|Client)TickEvent\s+(\w+)[^)]*\)\s*\{)/, '$1\n        if ($2.phase != TickEvent.Phase.END) return;')
+            code = rewritePlayerTickEntityAccess(code)
             if (relative.endsWith('/KenCraftItems.java')) {
                 code = code.replaceAll(/(?s)public static final RegistryObject<KatanaComumItem>\s+KATANA_COMUM\s*=\s*.*?;\s*/, '')
             }
