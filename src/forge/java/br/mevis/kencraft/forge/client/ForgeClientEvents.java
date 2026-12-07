@@ -42,5 +42,7 @@ public final class ForgeClientEvents {
                 context -> new ForgeHumanoidRenderer<>(context, RISHIN_TEXTURE));
         event.registerEntityRenderer(ForgeEntities.ARF_INVESTIGATOR.get(),
                 context -> new ForgeHumanoidRenderer<>(context, ARF_TEXTURE));
+        event.registerEntityRenderer(ForgeEntities.INTERIOR_SPIRIT.get(),
+                ForgeInteriorSpiritRenderer::new);
     }
 }

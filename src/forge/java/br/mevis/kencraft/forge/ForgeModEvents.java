@@ -1,6 +1,7 @@
 package br.mevis.kencraft.forge;
 
 import br.mevis.kencraft.forge.entity.ArfInvestigatorEntity;
+import br.mevis.kencraft.forge.entity.InteriorSpiritEntity;
 import br.mevis.kencraft.forge.entity.RankCRinkaEntity;
 import br.mevis.kencraft.forge.entity.RinkaEntity;
 import br.mevis.kencraft.forge.entity.RinkaHungryEntity;
@@ -22,5 +23,6 @@ public final class ForgeModEvents {
         event.put(ForgeEntities.RINKA_RANK_B_AKIRA.get(), RinkaRankBAkiraEntity.createAttributes().build());
         event.put(ForgeEntities.RISHIN.get(), RinkaEntity.createAttributes().build());
         event.put(ForgeEntities.ARF_INVESTIGATOR.get(), ArfInvestigatorEntity.createAttributes().build());
+        event.put(ForgeEntities.INTERIOR_SPIRIT.get(), InteriorSpiritEntity.createAttributes().build());
     }
 }

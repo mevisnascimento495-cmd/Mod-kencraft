@@ -1,6 +1,7 @@
 package br.mevis.kencraft.forge;
 
 import br.mevis.kencraft.forge.entity.ArfInvestigatorEntity;
+import br.mevis.kencraft.forge.entity.InteriorSpiritEntity;
 import br.mevis.kencraft.forge.entity.RankCRinkaEntity;
 import br.mevis.kencraft.forge.entity.RinkaEntity;
 import br.mevis.kencraft.forge.entity.RinkaHungryEntity;
@@ -52,6 +53,12 @@ public final class ForgeEntities {
                     EntityType.Builder.of(ArfInvestigatorEntity::new, MobCategory.CREATURE)
                             .sized(0.6F, 1.8F)
                             .build("kencraft:arf_investigator"));
+
+    public static final RegistryObject<EntityType<InteriorSpiritEntity>> INTERIOR_SPIRIT =
+            ENTITY_TYPES.register("interior_spirit", () ->
+                    EntityType.Builder.of(InteriorSpiritEntity::new, MobCategory.MISC)
+                            .sized(0.6F, 1.8F)
+                            .build("kencraft:interior_spirit"));
 
     private ForgeEntities() {
     }

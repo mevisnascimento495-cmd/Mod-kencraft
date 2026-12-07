@@ -60,10 +60,14 @@ jobs:
               "br/mevis/kencraft/forge/entity/RinkaRankBAkiraEntity.class",
               "br/mevis/kencraft/forge/entity/RishinEntity.class",
               "br/mevis/kencraft/forge/entity/ArfInvestigatorEntity.class",
+              "br/mevis/kencraft/forge/entity/InteriorSpiritEntity.class",
+              "br/mevis/kencraft/forge/client/ForgeInteriorSpiritRenderer.class",
               "assets/kencraft/textures/entity/rinka.png",
               "assets/kencraft/textures/entity/rinka_hungry.png",
               "assets/kencraft/textures/entity/rinka_rank_b_akira.png",
               "assets/kencraft/textures/entity/rishin_generated.png",
+              "assets/kencraft/textures/entity/interior_spirit_paradise.png",
+              "assets/kencraft/textures/entity/interior_spirit_king_of_lies.png",
               "assets/kencraft/textures/entity/arf.png",
               "assets/kencraft/models/item/rinka_spawn_egg.json",
               "assets/kencraft/models/item/rank_c_rinka_spawn_egg.json",
@@ -71,6 +75,7 @@ jobs:
               "assets/kencraft/models/item/rinka_rank_b_akira_spawn_egg.json",
               "assets/kencraft/models/item/rishin_spawn_egg.json",
               "assets/kencraft/models/item/arf_investigator_spawn_egg.json",
+              "assets/kencraft/models/item/interior_spirit_spawn_egg.json",
           ]
 
           with zipfile.ZipFile(jar) as archive:

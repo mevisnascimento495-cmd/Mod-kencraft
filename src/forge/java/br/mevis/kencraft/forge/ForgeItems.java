@@ -37,6 +37,10 @@ public final class ForgeItems {
             ITEMS.register("arf_investigator_spawn_egg", () ->
                     new ForgeSpawnEggItem(ForgeEntities.ARF_INVESTIGATOR, 0xF2F2F2, 0x242424, new Item.Properties()));
 
+    public static final RegistryObject<ForgeSpawnEggItem> INTERIOR_SPIRIT_SPAWN_EGG =
+            ITEMS.register("interior_spirit_spawn_egg", () ->
+                    new ForgeSpawnEggItem(ForgeEntities.INTERIOR_SPIRIT, 0x1B1427, 0x7E4B9F, new Item.Properties()));
+
     public static void addCreativeTabItems(BuildCreativeModeTabContentsEvent event) {
         if (!CreativeModeTabs.SPAWN_EGGS.equals(event.getTabKey())) {
             return;
@@ -48,6 +52,7 @@ public final class ForgeItems {
         event.accept(RINKA_RANK_B_AKIRA_SPAWN_EGG.get());
         event.accept(RISHIN_SPAWN_EGG.get());
         event.accept(ARF_INVESTIGATOR_SPAWN_EGG.get());
+        event.accept(INTERIOR_SPIRIT_SPAWN_EGG.get());
     }
 
     private ForgeItems() {
