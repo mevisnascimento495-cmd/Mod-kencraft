@@ -60,31 +60,105 @@ repositories {
             includeGroup 'software.bernie.geckolib'
         }
     }
+    maven {
+        name = 'Sponge'
+        url = 'https://repo.spongepowered.org/repository/maven-public/'
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+    compileOnly 'org.spongepowered:mixin:0.8.5'
 }
 
 def skinSourceDir = file('src/main/skins')
 def generatedSkinResources = layout.buildDirectory.dir('generated/ken-craft-skins')
+def migratedSourceDir = file('src/forge/migrated/java')
+def generatedForgeSources = layout.buildDirectory.dir('generated/sources/forge/main/java')
 
 tasks.register('decodeKenCraftSkins') {
     inputs.dir(skinSourceDir)
     outputs.dir(generatedSkinResources)
-
     doLast {
         def outputDir = generatedSkinResources.get().asFile
         delete(outputDir)
-
         fileTree(skinSourceDir).matching {
             include '**/*.png.b64'
         }.files.each { source ->
             def imageName = source.name.substring(0, source.name.length() - 4)
-            def target = new File(outputDir, "assets/kencraft/textures/entity/${imageName}")
+            def target = new File(outputDir, "assets/kencraft/textures/entity/" + imageName)
             target.parentFile.mkdirs()
             target.bytes = java.util.Base64.getMimeDecoder().decode(source.text)
+        }
+    }
+}
+
+tasks.register('prepareForgeMigrationSources') {
+    inputs.dir(migratedSourceDir)
+    outputs.dir(generatedForgeSources)
+    doLast {
+        def outputDir = generatedForgeSources.get().asFile
+        delete(outputDir)
+        fileTree(migratedSourceDir).matching {
+            include '**/*.java'
+        }.files.each { source ->
+            def relative = migratedSourceDir.toPath().relativize(source.toPath()).toString()
+            def target = new File(outputDir, relative)
+            target.parentFile.mkdirs()
+            String code = source.getText('UTF-8')
+
+            code = code
+                .replace('import net.neoforged.bus.api.SubscribeEvent;', 'import net.minecraftforge.eventbus.api.SubscribeEvent;')
+                .replace('import net.neoforged.bus.api.EventPriority;', 'import net.minecraftforge.eventbus.api.EventPriority;')
+                .replace('import net.neoforged.bus.api.IEventBus;', 'import net.minecraftforge.eventbus.api.IEventBus;')
+                .replace('import net.neoforged.api.distmarker.Dist;', 'import net.minecraftforge.api.distmarker.Dist;')
+                .replace('import net.neoforged.fml.common.Mod;', 'import net.minecraftforge.fml.common.Mod;')
+                .replace('import net.neoforged.fml.common.EventBusSubscriber;', 'import net.minecraftforge.fml.common.Mod.EventBusSubscriber;')
+                .replace('import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;', 'import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;')
+                .replace('import net.neoforged.neoforge.common.NeoForge;', 'import net.minecraftforge.common.MinecraftForge;')
+                .replace('NeoForge.EVENT_BUS', 'MinecraftForge.EVENT_BUS')
+                .replace('EventBusSubscriber.Bus.GAME', 'EventBusSubscriber.Bus.FORGE')
+                .replace('EntityTickEvent.Post', 'LivingEvent.LivingTickEvent')
+                .replace('PlayerTickEvent.Post', 'TickEvent.PlayerTickEvent')
+                .replace('ServerTickEvent.Post', 'TickEvent.ServerTickEvent')
+                .replace('ClientTickEvent.Post', 'TickEvent.ClientTickEvent')
+                .replace('LivingDamageEvent.Pre', 'LivingDamageEvent')
+                .replace('net.neoforged.neoforge.event.tick.PlayerTickEvent', 'net.minecraftforge.event.TickEvent')
+                .replace('net.neoforged.neoforge.event.tick.ServerTickEvent', 'net.minecraftforge.event.TickEvent')
+                .replace('net.neoforged.neoforge.event.tick.ClientTickEvent', 'net.minecraftforge.event.TickEvent')
+                .replace('net.neoforged.neoforge.event.tick.EntityTickEvent', 'net.minecraftforge.event.entity.living.LivingEvent')
+                .replace('net.neoforged.neoforge.', 'net.minecraftforge.')
+                .replace('net.neoforged.fml.', 'net.minecraftforge.fml.')
+                .replace('net.neoforged.api.', 'net.minecraftforge.api.')
+                .replace('net.neoforged.bus.', 'net.minecraftforge.eventbus.')
+
+            code = code.replaceAll(/DeferredHolder<[^,]+,\s*/, 'RegistryObject<')
+            code = code.replaceAll(/(\w+)\.getContainer\(\)\.setNewDamage\(\1\.getNewDamage\(\) \* ([^;]+)\);/, '$1.setAmount($1.getAmount() * $2);')
+
+            code = code.replaceAll(/([A-Za-z_$][\w$]*)\.getData\((?:br\.mevis\.kencraft\.data\.)?ModAttachments\.([A-Z0-9_]+)\)/, 'ForgePlayerData.get($1, ModAttachments.$2)')
+            code = code.replaceAll(/([A-Za-z_$][\w$]*)\.setData\((?:br\.mevis\.kencraft\.data\.)?ModAttachments\.([A-Z0-9_]+),/, 'ForgePlayerData.set($1, ModAttachments.$2,')
+            if (code.contains('.getData(ModAttachments.') || code.contains('.setData(ModAttachments.')) {
+                throw new GradleException("Unconverted data attachment in " + relative)
+            }
+            if (code.contains('ForgePlayerData.') && !code.contains('package br.mevis.kencraft.forge.data;')
+                    && !code.contains('import br.mevis.kencraft.forge.data.ForgePlayerData;')) {
+                code = code.replaceFirst(/(?m)^import /, 'import br.mevis.kencraft.forge.data.ForgePlayerData;\nimport ')
+            }
+            if (code.contains('RegistryObject<') && !code.contains('import net.minecraftforge.registries.RegistryObject;')) {
+                code = code.replaceFirst(/(?m)^import /, 'import net.minecraftforge.registries.RegistryObject;\nimport ')
+            }
+            if (code.contains('TickEvent.') && !code.contains('import net.minecraftforge.event.TickEvent;')) {
+                code = code.replaceFirst(/(?m)^import /, 'import net.minecraftforge.event.TickEvent;\nimport ')
+            }
+            if (code.contains('LivingEvent.LivingTickEvent') && !code.contains('import net.minecraftforge.event.entity.living.LivingEvent;')) {
+                code = code.replaceFirst(/(?m)^import /, 'import net.minecraftforge.event.entity.living.LivingEvent;\nimport ')
+            }
+
+            code = code.replaceAll(/(?m)(public\s+static\s+void\s+\w+\([^)]*TickEvent\.(?:Player|Server|Client)TickEvent\s+event[^)]*\)\s*\{)/) {
+                it + '\n        if (event.phase != TickEvent.Phase.END) return;'
+            }
+            target.setText(code, 'UTF-8')
         }
     }
 }
@@ -93,13 +167,12 @@ sourceSets {
     main {
         java {
             // Forge implementation is built independently from the archived NeoForge source.
-            srcDirs = ['src/forge/java']
+            srcDirs = [generatedForgeSources]
         }
         resources {
             srcDirs = ['src/main/resources', 'src/forge/resources']
             srcDir(generatedSkinResources)
             exclude 'META-INF/neoforge.mods.toml'
-            exclude 'kencraft.mixins.json'
         }
     }
 }
@@ -128,6 +201,16 @@ tasks.named('processResources', ProcessResources).configure {
     }
 }
 
+tasks.named('compileJava').configure {
+    dependsOn tasks.named('prepareForgeMigrationSources')
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+jar {
+    manifest {
+        attributes(['MixinConfigs': 'kencraft.mixins.json'])
+    }
 }
