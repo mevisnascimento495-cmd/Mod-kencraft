@@ -15,6 +15,7 @@ public final class KenCraftForge {
 
         ForgeEntities.ENTITY_TYPES.register(modBus);
         ForgeItems.ITEMS.register(modBus);
+        modBus.addListener(br.mevis.kencraft.forge.data.ForgePlayerData::register);
         modBus.addListener(ForgeItems::addCreativeTabItems);
     }
 }
