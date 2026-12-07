@@ -104,7 +104,6 @@ sourceSets {
         java.srcDirs = ['src/forge/java', 'src/main/java']
         java.include 'br/mevis/kencraft/forge/**'
         java.include 'br/mevis/kencraft/entity/RinkaEntity.java'
-        java.include 'br/mevis/kencraft/entity/ArfInvestigatorEntity.java'
         java.include 'br/mevis/kencraft/entity/CombatCycleGoal.java'
         resources.srcDirs = ['src/main/resources', 'src/forge/resources']
         resources.srcDir(kenCraftDecodedSkinResources)
