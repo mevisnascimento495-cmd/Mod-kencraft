@@ -141,6 +141,64 @@ public final class ForgePlayerData {
                 .ifPresent(decoded -> target.set(key, decoded));
     }
 
+    /**
+     * Imports the original NeoForge attachment payload when a player is first
+     * loaded by Forge. Existing Forge capability data always takes precedence.
+     *
+     * NeoForge 1.21.1 stores serializable entity attachments under
+     * "neoforge:attachments", keyed by the registered resource location.
+     */
+    public static void migrateLegacyAttachments(Player player, CompoundTag serializedPlayer) {
+        if (player == null || serializedPlayer == null) return;
+
+        final String migrationMarker = "kencraft_legacy_attachments_imported";
+        CompoundTag persistentData = player.getPersistentData();
+        if (persistentData.getBoolean(migrationMarker)) return;
+
+        CompoundTag forgeCaps = serializedPlayer.getCompound("ForgeCaps");
+        if (forgeCaps.contains(CAPABILITY_ID.toString())) {
+            persistentData.putBoolean(migrationMarker, true);
+            return;
+        }
+
+        if (!serializedPlayer.contains("neoforge:attachments")) {
+            persistentData.putBoolean(migrationMarker, true);
+            return;
+        }
+
+        CompoundTag legacyAttachments = serializedPlayer.getCompound("neoforge:attachments");
+        if (legacyAttachments.isEmpty()) {
+            persistentData.putBoolean(migrationMarker, true);
+            return;
+        }
+
+        player.getCapability(DATA).ifPresent(access -> {
+            int imported = 0;
+            for (Key<?> key : ModAttachments.ALL) {
+                if (importLegacyKey(legacyAttachments, access, key)) imported++;
+            }
+
+            // Mark only after the provider was available and the import was attempted.
+            // The original attachment tag is deliberately left untouched.
+            persistentData.putBoolean(migrationMarker, true);
+            if (imported > 0 && player instanceof ServerPlayer serverPlayer) {
+                sync(serverPlayer);
+            }
+        });
+    }
+
+    private static <T> boolean importLegacyKey(CompoundTag source, Access target, Key<T> key) {
+        String namespacedId = "kencraft:" + key.id();
+        Tag encoded = source.get(namespacedId);
+        if (encoded == null) encoded = source.get(key.id());
+        if (encoded == null) return false;
+
+        var parsed = key.codec().parse(NbtOps.INSTANCE, encoded).result();
+        if (parsed.isEmpty()) return false;
+        target.set(key, parsed.get());
+        return true;
+    }
+
     private static final class Provider implements Access, ICapabilitySerializable<CompoundTag> {
         private final Map<String, Object> values = new HashMap<>();
         private final LazyOptional<Access> optional = LazyOptional.of(() -> this);
