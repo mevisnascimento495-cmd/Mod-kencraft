@@ -220,74 +220,6 @@ tasks.register('prepareForgeMigrationSources') {
 
             code = code.replaceAll(/(?m)(public\s+static\s+void\s+\w+\([^)]*TickEvent\.(?:Player|Server|Client)TickEvent\s+(\w+)[^)]*\)\s*\{)/, '$1\n        if ($2.phase != TickEvent.Phase.END) return;')
             code = rewritePlayerTickEntityAccess(code)
-            if (relative.endsWith('/ArtifactShopMenu.java')) {
-                code = '''package br.mevis.kencraft.menu;
-
-import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.ItemStack;
-
-public final class ArtifactShopMenu extends AbstractContainerMenu {
-    public ArtifactShopMenu(int id, Inventory inv) { this(id, inv, KenCraftMenus.ARTIFACT_SHOP.get()); }
-    private ArtifactShopMenu(int id, Inventory inv, MenuType<?> type) { super(type, id); }
-    @Override public boolean stillValid(Player player) { return true; }
-    @Override public ItemStack quickMoveStack(Player player, int index) { return ItemStack.EMPTY; }
-    @Override public boolean clickMenuButton(Player player, int id) {
-        if (player instanceof ServerPlayer sp) {
-            sp.sendSystemMessage(Component.literal("A loja de itens especiais está temporariamente indisponível."));
-        }
-        return false;
-    }
-}
-'''
-            }
-            if (relative.endsWith('/ArtifactShopScreen.java')) {
-                code = '''package br.mevis.kencraft.client;
-
-import br.mevis.kencraft.menu.ArtifactShopMenu;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Inventory;
-
-public final class ArtifactShopScreen extends AbstractContainerScreen<ArtifactShopMenu> {
-    private static final int WIDTH = 430, HEIGHT = 190;
-    public ArtifactShopScreen(ArtifactShopMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title);
-        imageWidth = WIDTH;
-        imageHeight = HEIGHT;
-    }
-    @Override protected void init() {
-        super.init();
-        int left = (width - WIDTH) / 2, top = (height - HEIGHT) / 2;
-        addRenderableWidget(Button.builder(Component.literal("Fechar"),
-                b -> Minecraft.getInstance().player.closeContainer())
-                .bounds(left + 165, top + 145, 100, 20).build());
-    }
-    @Override protected void renderBg(GuiGraphics g, float partial, int mx, int my) {
-        int left = (width - WIDTH) / 2, top = (height - HEIGHT) / 2;
-        g.fill(0, 0, width, height, 0x99000000);
-        g.fill(left, top, left + WIDTH, top + HEIGHT, 0xF01B1B22);
-        g.fill(left + 10, top + 10, left + WIDTH - 10, top + 42, 0xFF3B3023);
-        g.drawCenteredString(font, Component.literal("LOJA DE ARTEFATOS"), width / 2, top + 18, 0xFFFFD66B);
-        g.drawCenteredString(font, Component.literal("Itens especiais indisponíveis nesta versão."),
-                width / 2, top + 82, 0xFFD0D5DD);
-    }
-    @Override protected void renderLabels(GuiGraphics g, int mx, int my) {}
-    @Override public void render(GuiGraphics g, int mx, int my, float partial) {
-        renderBackground(g, mx, my, partial);
-        super.render(g, mx, my, partial);
-    }
-}
-'''
-            }
-
             target.setText(code, 'UTF-8')
         }
     }
@@ -303,9 +235,6 @@ sourceSets {
             srcDirs = ['src/main/resources', 'src/forge/resources']
             srcDir(generatedSkinResources)
             exclude 'META-INF/neoforge.mods.toml'
-            exclude 'assets/kencraft/items/katana_comum.json'
-            exclude 'assets/kencraft/models/item/katana_comum*.json'
-            exclude 'assets/kencraft/textures/item/katana_comum_*.png'
         }
     }
 }
