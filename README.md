@@ -25,7 +25,7 @@ A implementação Forge reaproveita os codecs e as chaves de dados originais sem
 
 Não existe uma versão da Player Animation Library que eu possa confirmar como compatível com **Forge 1.21.1 / 52.1.x**. Por isso, esta branch não declara uma biblioteca externa como substituta.
 
-O KenCraft utiliza o adaptador interno `PlayerKeyframeAnimations`, acionado pelo `PlayerModelMixin`. Ele lê os arquivos JSON de locomoção e animações sem armas que já pertencem ao projeto, aplica keyframes ao modelo vanilla e mantém a lógica específica de técnicas em seus controladores próprios.
+O KenCraft utiliza o adaptador interno `PlayerKeyframeAnimations`, acionado pelo `PlayerModelMixin`. Ele lê os arquivos JSON de locomoção e animações de locomoção e movimentos do personagem que já pertencem ao projeto, aplica keyframes ao modelo vanilla e mantém a lógica específica de técnicas em seus controladores próprios.
 
 O adaptador atual cobre rotação e posição dos ossos vanilla de cabeça, corpo, braços e pernas. Ele não implementa toda a superfície da PAL: recursos avançados como Molang, pivôs personalizados, keyframes de efeitos e mistura coordenada com qualquer outro mod não devem ser presumidos.
 
