@@ -371,7 +371,7 @@ tasks.register('verifyForgeMigrationSources') {
         def migratedSources = fileTree(migratedSourceDir).matching { include '**/*.java' }.files
         def generatedSources = fileTree(generatedForgeSources.get().asFile)
                 .matching { include '**/*.java' }.files
-        def expectedGeneratedCount = migratedSources.count { it.name != 'KatanaComumItem.java' }
+        def expectedGeneratedCount = migratedSources.size()
 
         if (generatedSources.size() != expectedGeneratedCount) {
             throw new GradleException(
