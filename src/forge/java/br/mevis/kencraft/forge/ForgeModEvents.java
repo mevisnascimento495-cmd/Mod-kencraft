@@ -1,12 +1,11 @@
 package br.mevis.kencraft.forge;
 
-import br.mevis.kencraft.KenCraft;
 import br.mevis.kencraft.entity.RinkaEntity;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = KenCraft.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+@Mod.EventBusSubscriber(modid = ForgeEntities.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ForgeModEvents {
     private ForgeModEvents() {}
 
