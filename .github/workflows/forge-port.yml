@@ -94,7 +94,7 @@ jobs:
                   "assets/kencraft/textures/entity/mitso.png",
               ):
                   png = archive.read(name)
-                  if png[:8] != b"\\x89PNG\\r\\n\\x1a\\n" or png[12:16] != b"IHDR":
+                  if png[:8] != bytes([137, 80, 78, 71, 13, 10, 26, 10]) or png[12:16] != b"IHDR":
                       raise SystemExit(f"Generated skin is not a valid PNG: {name}")
                   width, height = struct.unpack(">II", png[16:24])
                   if (width, height) != (64, 64):
