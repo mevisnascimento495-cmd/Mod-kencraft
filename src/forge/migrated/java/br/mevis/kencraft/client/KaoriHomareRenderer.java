@@ -1,0 +1,31 @@
+package br.mevis.kencraft.client;
+
+import br.mevis.kencraft.KenCraft;
+import br.mevis.kencraft.entity.HomareEntity;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
+import net.minecraft.resources.ResourceLocation;
+
+public final class KaoriHomareRenderer
+        extends HumanoidMobRenderer<HomareEntity, HumanoidModel<HomareEntity>> {
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
+            KenCraft.MOD_ID,
+            "textures/entity/kaori_homare.png"
+    );
+
+    public KaoriHomareRenderer(EntityRendererProvider.Context context) {
+        super(
+                context,
+                new NaturalHumanoidModel<>(
+                        context.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)
+                ),
+                0.5F
+        );
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(HomareEntity entity) {
+        return TEXTURE;
+    }
+}
