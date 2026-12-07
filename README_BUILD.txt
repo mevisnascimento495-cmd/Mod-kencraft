@@ -11,9 +11,10 @@ Alvo
 
 Compilação
 1. Instale JDK 21.
-2. Na raiz do projeto, execute:
+2. O build executa verifyForgeMigrationSources antes da compilação: confere as cópias das fontes e imports restantes do NeoForge.
+3. Na raiz do projeto, execute:
    gradle clean build --no-daemon
-3. O JAR fica em build/libs/.
+4. O JAR fica em build/libs/.
 
 O workflow .github/workflows/build-forge.yml executa a mesma compilação e valida o JAR.
 
