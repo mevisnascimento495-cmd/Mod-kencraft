@@ -137,6 +137,13 @@ jobs:
               "assets/kencraft/geo/kikan_crocodile.geo.json",
               "assets/kencraft/player_animations/locomotion.json",
               "assets/kencraft/player_animations/unarmed_attacks.json",
+              "assets/kencraft/items/katana_comum.json",
+              "assets/kencraft/models/item/katana_comum.json",
+              "assets/kencraft/models/item/katana_comum_embainhada.json",
+              "assets/kencraft/textures/item/katana_comum_blade.png",
+              "assets/kencraft/textures/item/katana_comum_gold.png",
+              "assets/kencraft/textures/item/katana_comum_handle.png",
+              "assets/kencraft/textures/item/katana_comum_pommel.png",
               "assets/kencraft/lang/pt_br.json",
           ]
 
@@ -155,6 +162,14 @@ jobs:
 
               spawn_eggs = [name for name in required if name.endswith("_spawn_egg.json")]
               for item_model in spawn_eggs:
+                  json.loads(archive.read(item_model).decode("utf-8"))
+
+              katana_model_paths = [
+                  "assets/kencraft/items/katana_comum.json",
+                  "assets/kencraft/models/item/katana_comum.json",
+                  "assets/kencraft/models/item/katana_comum_embainhada.json",
+              ]
+              for item_model in katana_model_paths:
                   json.loads(archive.read(item_model).decode("utf-8"))
 
           # Validate PlayerAnimator's Forge dependency and client adapter.
