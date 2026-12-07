@@ -73,8 +73,6 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
-    // PAL common API; the Forge runtime bridge remains in KenCraft's source set.
-    implementation "com.zigythebird.playeranim:PlayerAnimationLibCommon:${pal_version}"
     compileOnly 'org.spongepowered:mixin:0.8.5'
 }
 

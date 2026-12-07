@@ -1,117 +1,61 @@
 package br.mevis.kencraft.client;
 
-import br.mevis.kencraft.KenCraft;
-import com.zigythebird.playeranim.api.PlayerAnimationAccess;
-import com.zigythebird.playeranim.api.PlayerAnimationFactory;
-import com.zigythebird.playeranim.animation.PlayerAnimationController;
-import com.zigythebird.playeranimcore.enums.PlayState;
+import br.mevis.kencraft.data.JioAnimationData;
+import br.mevis.kencraft.data.ModAttachments;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-
-/**
- * Low-priority locomotion layer. It supplies looping walk/run cycles while
- * leaving combat and technique layers free to override it.
- */
+/** Full-body walk/run keyframes applied after the vanilla player pose. */
 public final class PlayerLocomotionAnimations {
-    private static final ResourceLocation LAYER_ID =
-            ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "locomotion");
-
-    private static final ResourceLocation WALK =
-            ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "player_walk");
-    private static final ResourceLocation RUN =
-            ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "player_run");
-
-    private static final double MIN_MOVEMENT_SQUARED = 0.0004D;
-    private static final Map<UUID, ResourceLocation> PLAYING = new HashMap<>();
-    private static ClientLevel trackedLevel;
-
     private PlayerLocomotionAnimations() {}
 
-    public static void register() {
-        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
-                LAYER_ID,
-                5,
-                player -> new PlayerAnimationController(
-                        player,
-                        (controller, state, animationSetter) -> PlayState.STOP
-                )
-        );
-    }
-
-    public static void tick() {
-        Minecraft minecraft = Minecraft.getInstance();
-        ClientLevel level = minecraft.level;
-
-        if (level == null) {
-            PLAYING.clear();
-            trackedLevel = null;
+    public static void apply(PlayerModel<?> model, Player player,
+                             float limbSwing, float limbSwingAmount, float ageInTicks) {
+        if (model == null || player == null || !player.isAlive()
+                || !player.onGround() || player.isPassenger() || player.isCrouching()
+                || player.isSwimming() || player.isFallFlying() || player.isUsingItem()) {
             return;
         }
 
-        if (trackedLevel != level) {
-            PLAYING.clear();
-            trackedLevel = level;
+        long gameTime = player.level().getGameTime();
+        JioAnimationData jio = player.getData(ModAttachments.JIO_ANIMATION);
+        if (jio != null && jio.activeAt(gameTime)) return;
+
+        if (player.getData(ModAttachments.KIKAN_ANIMATION).activeAt(gameTime)
+                || player.getData(ModAttachments.KIKAKOGOU_STATE).active()) {
+            return;
         }
 
-        Set<UUID> present = new HashSet<>();
-        for (AbstractClientPlayer player : level.players()) {
-            UUID id = player.getUUID();
-            present.add(id);
-
-            ResourceLocation desired = getDesiredAnimation(player);
-            ResourceLocation current = PLAYING.get(id);
-            if (desired == null) {
-                if (current != null) stop(player);
-                PLAYING.remove(id);
-                continue;
-            }
-
-            if (desired.equals(current)) continue;
-
-            Object layer = PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER_ID);
-            if (!(layer instanceof PlayerAnimationController controller)) continue;
-
-            controller.stopTriggeredAnimation();
-            if (controller.triggerAnimation(desired)) {
-                PLAYING.put(id, desired);
-            } else {
-                PLAYING.remove(id);
-            }
+        Minecraft minecraft = Minecraft.getInstance();
+        if (player == minecraft.player
+                && (JioAnimationState.active() || KikanAnimationState.active())) {
+            return;
         }
+        if (UnarmedCombatAnimations.isPlaying(player)) return;
 
-        PLAYING.keySet().removeIf(id -> !present.contains(id));
+        float movement = Math.max(0.0F, Math.min(1.0F, limbSwingAmount));
+        if (movement < 0.025F) return;
+
+        String clip = player.isSprinting() ? "player_run" : "player_walk";
+        float phase = limbSwing * 0.6662F;
+        if (!PlayerKeyframeAnimations.applyLoop(model, clip, phase, movement)) {
+            applyFallback(model, phase, movement, player.isSprinting());
+        }
     }
 
-    private static ResourceLocation getDesiredAnimation(AbstractClientPlayer player) {
-        if (!player.isAlive()
-                || !player.onGround()
-                || player.isPassenger()
-                || player.isCrouching()
-                || player.isSwimming()
-                || player.isFallFlying()
-                || player.isUsingItem()) {
-            return null;
-        }
+    private static void applyFallback(PlayerModel<?> model, float phase, float movement, boolean sprinting) {
+        float stride = (float)Math.sin(phase);
+        float counterStride = (float)Math.sin(phase + Math.PI);
+        float lean = sprinting ? 0.17F : 0.055F;
 
-        if (player.getDeltaMovement().horizontalDistanceSqr() <= MIN_MOVEMENT_SQUARED) {
-            return null;
-        }
-
-        return player.isSprinting() ? RUN : WALK;
-    }
-
-    private static void stop(AbstractClientPlayer player) {
-        Object layer = PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER_ID);
-        if (layer instanceof PlayerAnimationController controller) {
-            controller.stopTriggeredAnimation();
-        }
+        model.body.xRot += lean * movement;
+        model.body.yRot += stride * 0.035F * movement;
+        model.body.y += (float)Math.abs(Math.sin(phase * 2.0F)) * (sprinting ? 0.35F : 0.12F) * movement;
+        model.head.xRot -= lean * 0.16F * movement;
+        model.rightArm.xRot += counterStride * (sprinting ? 0.18F : 0.07F) * movement;
+        model.leftArm.xRot += stride * (sprinting ? 0.18F : 0.07F) * movement;
+        model.rightArm.zRot += stride * 0.035F * movement;
+        model.leftArm.zRot -= stride * 0.035F * movement;
     }
 }

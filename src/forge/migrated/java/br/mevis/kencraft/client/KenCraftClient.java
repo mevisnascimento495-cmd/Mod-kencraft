@@ -7,7 +7,6 @@ import net.minecraft.client.KeyMapping;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
@@ -37,12 +36,6 @@ public final class KenCraftClient {
         event.register(JIO_G);
         event.register(SPIRITUAL_SUJO);
         event.register(SPIRITUAL_TRAIN);
-    }
-
-    @SubscribeEvent
-    public static void registerPlayerAnimations(FMLClientSetupEvent event) {
-        event.enqueueWork(UnarmedCombatAnimations::register);
-        event.enqueueWork(PlayerLocomotionAnimations::register);
     }
 
     @SubscribeEvent

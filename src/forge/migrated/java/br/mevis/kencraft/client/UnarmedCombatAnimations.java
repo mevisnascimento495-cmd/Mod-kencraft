@@ -1,16 +1,11 @@
 package br.mevis.kencraft.client;
 
-import br.mevis.kencraft.KenCraft;
 import br.mevis.kencraft.data.JioAnimationData;
 import br.mevis.kencraft.data.ModAttachments;
-import com.zigythebird.playeranim.api.PlayerAnimationAccess;
-import com.zigythebird.playeranim.api.PlayerAnimationFactory;
-import com.zigythebird.playeranim.animation.PlayerAnimationController;
-import com.zigythebird.playeranimcore.enums.PlayState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -24,57 +19,30 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Client-side unarmed combo animations with server-authoritative hit timing.
- * Each queued animation schedules one normal Minecraft entity attack at its
- * impact frame, rather than dealing damage at the original mouse click.
- */
+/** Keyframed player combo animations with impact-timed, server-validated hits. */
 public final class UnarmedCombatAnimations {
-    private static final ResourceLocation LAYER_ID =
-            ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "unarmed_combat");
-
-    private static final ResourceLocation PUNCH_RIGHT =
-            ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "unarmed_punch_right");
-    private static final ResourceLocation PUNCH_LEFT =
-            ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "unarmed_punch_left");
-    private static final ResourceLocation KICK_RIGHT =
-            ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "unarmed_kick_right");
-    private static final ResourceLocation KICK_LEFT =
-            ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID, "unarmed_kick_left");
-
     private static final int COMBO_WINDOW_TICKS = 10;
     private static final int MAX_QUEUED_ANIMATIONS = 6;
     private static final int PUNCH_IMPACT_TICKS = 3;
     private static final int KICK_IMPACT_TICKS = 4;
+    private static final int PUNCH_FALLBACK_DURATION = 7;
+    private static final int KICK_FALLBACK_DURATION = 8;
     private static final double MAX_HIT_DISTANCE_SQUARED = 12.25D;
 
     private static final Map<UUID, SwingState> SWING_STATES = new HashMap<>();
-    private static final Map<UUID, Deque<ResourceLocation>> PENDING_ANIMATIONS = new HashMap<>();
+    private static final Map<UUID, Deque<AttackClip>> PENDING_ANIMATIONS = new HashMap<>();
+    private static final Map<UUID, ActiveAnimation> ACTIVE_ANIMATIONS = new HashMap<>();
     private static final Map<UUID, Integer> PENDING_HITS = new HashMap<>();
     private static ClientLevel trackedLevel;
 
     private UnarmedCombatAnimations() {}
 
-    public static void register() {
-        PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
-                LAYER_ID,
-                1500,
-                player -> new PlayerAnimationController(
-                        player,
-                        (controller, state, animationSetter) -> PlayState.STOP
-                )
-        );
-    }
-
-    /** Called for local unarmed attack input after block clicks are filtered. */
     public static void handleLocalAttack(Minecraft minecraft) {
         AbstractClientPlayer player = minecraft.player;
         if (player == null || !canPlayUnarmedAnimation(minecraft, player)) return;
 
         SwingState state = SWING_STATES.computeIfAbsent(
-                player.getUUID(),
-                id -> new SwingState(player.getAttackAnim(1.0F))
-        );
+                player.getUUID(), id -> new SwingState(player.getAttackAnim(1.0F)));
         queueNextComboAnimation(player, state);
     }
 
@@ -83,28 +51,22 @@ public final class UnarmedCombatAnimations {
         ClientLevel level = minecraft.level;
 
         if (level == null) {
-            SWING_STATES.clear();
-            PENDING_ANIMATIONS.clear();
-            PENDING_HITS.clear();
+            clearState();
             trackedLevel = null;
             return;
         }
 
         if (trackedLevel != level) {
-            SWING_STATES.clear();
-            PENDING_ANIMATIONS.clear();
-            PENDING_HITS.clear();
+            clearState();
             trackedLevel = level;
         }
 
         Set<UUID> presentPlayers = new HashSet<>();
-
         for (Player entity : level.players()) {
             if (!(entity instanceof AbstractClientPlayer player)) continue;
 
             UUID id = player.getUUID();
             presentPlayers.add(id);
-
             advanceQueuedAnimation(player);
 
             float progress = player.getAttackAnim(1.0F);
@@ -125,74 +87,105 @@ public final class UnarmedCombatAnimations {
 
         SWING_STATES.keySet().removeIf(id -> !presentPlayers.contains(id));
         PENDING_ANIMATIONS.keySet().removeIf(id -> !presentPlayers.contains(id));
+        ACTIVE_ANIMATIONS.keySet().removeIf(id -> !presentPlayers.contains(id));
         PENDING_HITS.keySet().removeIf(id -> !presentPlayers.contains(id));
+    }
+
+    public static boolean isPlaying(Player player) {
+        if (player == null) return false;
+        ActiveAnimation active = ACTIVE_ANIMATIONS.get(player.getUUID());
+        return active != null && elapsedTicks(player, active) < durationTicks(active.clip());
+    }
+
+    public static void apply(PlayerModel<?> model, Player player, float ageInTicks) {
+        ActiveAnimation active = ACTIVE_ANIMATIONS.get(player.getUUID());
+        if (active == null) return;
+
+        float elapsed = elapsedRenderTicks(player, active, ageInTicks);
+        int duration = durationTicks(active.clip());
+        if (elapsed >= duration) {
+            ACTIVE_ANIMATIONS.remove(player.getUUID());
+            return;
+        }
+
+        if (!canPlayUnarmedAnimation(Minecraft.getInstance(), player)) return;
+
+        float elapsedSeconds = elapsed / 20.0F;
+        if (!PlayerKeyframeAnimations.apply(model, active.clip().resourceName(), elapsedSeconds, 1.0F)) {
+            applyFallback(model, active.clip(), elapsed / duration);
+        }
+    }
+
+    private static float elapsedTicks(Player player, ActiveAnimation active) {
+        return Math.max(0.0F, (float)(player.level().getGameTime() - active.startTick()));
+    }
+
+    private static float elapsedRenderTicks(Player player, ActiveAnimation active, float ageInTicks) {
+        float partialTick = Math.max(0.0F, ageInTicks - player.tickCount);
+        return elapsedTicks(player, active) + partialTick;
+    }
+
+    private static int durationTicks(AttackClip clip) {
+        int fallback = clip.kick() ? KICK_FALLBACK_DURATION : PUNCH_FALLBACK_DURATION;
+        return PlayerKeyframeAnimations.durationTicks(clip.resourceName(), fallback);
     }
 
     private static boolean queueNextComboAnimation(AbstractClientPlayer player, SwingState state) {
         long now = player.level().getGameTime();
-        if (state.lastComboTick == Long.MIN_VALUE
-                || now - state.lastComboTick > COMBO_WINDOW_TICKS) {
+        if (state.lastComboTick == Long.MIN_VALUE || now - state.lastComboTick > COMBO_WINDOW_TICKS) {
             state.comboStep = 0;
         }
 
         boolean rightHanded = player.getMainArm() == HumanoidArm.RIGHT;
-        ResourceLocation animation = switch (state.comboStep) {
-            case 0, 1 -> rightHanded ? PUNCH_RIGHT : PUNCH_LEFT;
-            default -> rightHanded ? KICK_LEFT : KICK_RIGHT;
+        AttackClip animation = switch (state.comboStep) {
+            case 0, 1 -> rightHanded ? AttackClip.PUNCH_RIGHT : AttackClip.PUNCH_LEFT;
+            default -> rightHanded ? AttackClip.KICK_LEFT : AttackClip.KICK_RIGHT;
         };
 
         if (!queueAnimation(player, animation)) return false;
-
         state.comboStep = (state.comboStep + 1) % 3;
         state.lastComboTick = now;
         return true;
     }
 
-    private static boolean queueAnimation(AbstractClientPlayer player, ResourceLocation animation) {
-        Object layer = PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER_ID);
-        if (!(layer instanceof PlayerAnimationController controller)) return false;
-
+    private static boolean queueAnimation(AbstractClientPlayer player, AttackClip animation) {
         UUID id = player.getUUID();
-        Deque<ResourceLocation> queue =
-                PENDING_ANIMATIONS.computeIfAbsent(id, ignored -> new ArrayDeque<>());
-
+        Deque<AttackClip> queue = PENDING_ANIMATIONS.computeIfAbsent(id, ignored -> new ArrayDeque<>());
         if (queue.size() >= MAX_QUEUED_ANIMATIONS) return false;
 
-        if (!queue.isEmpty() || (controller.isActive() && !controller.hasAnimationFinished())) {
+        ActiveAnimation active = ACTIVE_ANIMATIONS.get(id);
+        if (!queue.isEmpty() || (active != null && elapsedTicks(player, active) < durationTicks(active.clip()))) {
             queue.addLast(animation);
             return true;
         }
 
-        controller.stopTriggeredAnimation();
-        if (!controller.triggerAnimation(animation)) return false;
-        scheduleImpact(player, animation);
+        startAnimation(player, animation);
         return true;
     }
 
     private static void advanceQueuedAnimation(AbstractClientPlayer player) {
-        Deque<ResourceLocation> queue = PENDING_ANIMATIONS.get(player.getUUID());
-        if (queue == null || queue.isEmpty()) return;
+        UUID id = player.getUUID();
+        ActiveAnimation active = ACTIVE_ANIMATIONS.get(id);
+        if (active != null && elapsedTicks(player, active) < durationTicks(active.clip())) return;
+        if (active != null) ACTIVE_ANIMATIONS.remove(id);
 
-        Object layer = PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER_ID);
-        if (!(layer instanceof PlayerAnimationController controller)) return;
-
-        if (!controller.isActive() || controller.hasAnimationFinished()) {
-            ResourceLocation next = queue.removeFirst();
-            controller.stopTriggeredAnimation();
-            if (controller.triggerAnimation(next)) {
-                scheduleImpact(player, next);
-            } else {
-                queue.clear();
-            }
+        Deque<AttackClip> queue = PENDING_ANIMATIONS.get(id);
+        if (queue == null || queue.isEmpty()) {
+            PENDING_ANIMATIONS.remove(id);
+            return;
         }
 
-        if (queue.isEmpty()) PENDING_ANIMATIONS.remove(player.getUUID());
+        startAnimation(player, queue.removeFirst());
+        if (queue.isEmpty()) PENDING_ANIMATIONS.remove(id);
     }
 
-    private static void scheduleImpact(AbstractClientPlayer player, ResourceLocation animation) {
-        int delay = animation.equals(KICK_LEFT) || animation.equals(KICK_RIGHT)
-                ? KICK_IMPACT_TICKS : PUNCH_IMPACT_TICKS;
-        PENDING_HITS.put(player.getUUID(), delay);
+    private static void startAnimation(AbstractClientPlayer player, AttackClip animation) {
+        ACTIVE_ANIMATIONS.put(player.getUUID(),
+                new ActiveAnimation(animation, player.level().getGameTime()));
+        if (player == Minecraft.getInstance().player) {
+            PENDING_HITS.put(player.getUUID(),
+                    animation.kick() ? KICK_IMPACT_TICKS : PUNCH_IMPACT_TICKS);
+        }
     }
 
     private static void processPendingHit(Minecraft minecraft, AbstractClientPlayer player) {
@@ -213,7 +206,6 @@ public final class UnarmedCombatAnimations {
         if (player.getEyePosition().distanceToSqr(target.getBoundingBox().getCenter())
                 > MAX_HIT_DISTANCE_SQUARED) return;
 
-        // Uses Minecraft's normal attack packet and server-side combat checks.
         minecraft.gameMode.attack(player, target);
     }
 
@@ -226,13 +218,89 @@ public final class UnarmedCombatAnimations {
         }
 
         JioAnimationData jio = player.getData(ModAttachments.JIO_ANIMATION);
-        if (jio != null && jio.activeAt(player.level().getGameTime())) {
-            return false;
-        }
+        if (jio != null && jio.activeAt(player.level().getGameTime())) return false;
 
         return player != minecraft.player
                 || (!JioAnimationState.active() && !KikanAnimationState.active());
     }
+
+    private static void applyFallback(PlayerModel<?> model, AttackClip clip, float progress) {
+        float p = clamp(progress);
+        float strike = smoothStep(0.16F, 0.56F, p) * (1.0F - smoothStep(0.68F, 1.0F, p));
+        float chamber = 1.0F - smoothStep(0.0F, 0.30F, p);
+        float recover = smoothStep(0.62F, 1.0F, p);
+
+        switch (clip) {
+            case PUNCH_RIGHT -> {
+                model.rightArm.xRot += 0.52F * chamber - 1.62F * strike + 0.22F * recover;
+                model.rightArm.yRot -= 0.16F * strike;
+                model.leftArm.xRot -= 0.22F * strike;
+                model.body.yRot -= 0.16F * strike;
+                model.body.xRot -= 0.08F * strike;
+                model.rightLeg.xRot -= 0.08F * strike;
+            }
+            case PUNCH_LEFT -> {
+                model.leftArm.xRot += 0.52F * chamber - 1.62F * strike + 0.22F * recover;
+                model.leftArm.yRot += 0.16F * strike;
+                model.rightArm.xRot -= 0.22F * strike;
+                model.body.yRot += 0.16F * strike;
+                model.body.xRot -= 0.08F * strike;
+                model.leftLeg.xRot -= 0.08F * strike;
+            }
+            case KICK_RIGHT -> {
+                model.rightLeg.xRot += 0.18F * chamber - 1.42F * strike + 0.22F * recover;
+                model.leftLeg.xRot += 0.15F * strike;
+                model.body.xRot += 0.18F * strike;
+                model.body.yRot -= 0.12F * strike;
+                model.rightArm.xRot -= 0.34F * strike;
+                model.leftArm.xRot += 0.34F * strike;
+            }
+            case KICK_LEFT -> {
+                model.leftLeg.xRot += 0.18F * chamber - 1.42F * strike + 0.22F * recover;
+                model.rightLeg.xRot += 0.15F * strike;
+                model.body.xRot += 0.18F * strike;
+                model.body.yRot += 0.12F * strike;
+                model.leftArm.xRot -= 0.34F * strike;
+                model.rightArm.xRot += 0.34F * strike;
+            }
+        }
+    }
+
+    private static float smoothStep(float start, float end, float value) {
+        float t = clamp((value - start) / (end - start));
+        return t * t * (3.0F - 2.0F * t);
+    }
+
+    private static float clamp(float value) {
+        return Math.max(0.0F, Math.min(1.0F, value));
+    }
+
+    private static void clearState() {
+        SWING_STATES.clear();
+        PENDING_ANIMATIONS.clear();
+        ACTIVE_ANIMATIONS.clear();
+        PENDING_HITS.clear();
+    }
+
+    private enum AttackClip {
+        PUNCH_RIGHT("unarmed_punch_right", false),
+        PUNCH_LEFT("unarmed_punch_left", false),
+        KICK_RIGHT("unarmed_kick_right", true),
+        KICK_LEFT("unarmed_kick_left", true);
+
+        private final String resourceName;
+        private final boolean kick;
+
+        AttackClip(String resourceName, boolean kick) {
+            this.resourceName = resourceName;
+            this.kick = kick;
+        }
+
+        String resourceName() { return resourceName; }
+        boolean kick() { return kick; }
+    }
+
+    private record ActiveAnimation(AttackClip clip, long startTick) {}
 
     private static final class SwingState {
         private float lastProgress;

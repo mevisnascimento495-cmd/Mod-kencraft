@@ -1,6 +1,8 @@
 package br.mevis.kencraft.mixin;
 
 import br.mevis.kencraft.client.JioPlayerAnimator;
+import br.mevis.kencraft.client.PlayerLocomotionAnimations;
+import br.mevis.kencraft.client.UnarmedCombatAnimations;
 import br.mevis.kencraft.data.JioAnimationData;
 import br.mevis.kencraft.data.ModAttachments;
 import net.minecraft.client.model.PlayerModel;
@@ -11,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Applies KenCraft's server-replicated Jio choreography after vanilla player posing. */
+/** Applies KenCraft player keyframes and Jio choreography after the vanilla pose. */
 @Mixin(PlayerModel.class)
 public abstract class PlayerModelMixin<T extends LivingEntity> {
 
@@ -22,7 +24,11 @@ public abstract class PlayerModelMixin<T extends LivingEntity> {
         if (!(entity instanceof Player player) || !player.isAlive()) return;
 
         PlayerModel<?> model = (PlayerModel<?>) (Object) this;
+        PlayerLocomotionAnimations.apply(model, player, limbSwing, limbSwingAmount, ageInTicks);
+
         JioAnimationData animation = player.getData(ModAttachments.JIO_ANIMATION);
         JioPlayerAnimator.apply(model, player, animation, player.level().getGameTime());
+
+        UnarmedCombatAnimations.apply(model, player, ageInTicks);
     }
 }
