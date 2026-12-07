@@ -1,39 +1,73 @@
-# KenCraft
+# KenCraft — Forge
 
-Versão oficial do KenCraft para **Minecraft Java 1.21.1 + Minecraft Forge 52.1.0**.
+Versão Forge do KenCraft para **Minecraft Java 1.21.1**, **Forge 52.1.20** e **Java 21**.
 
-Esta branch é a reconstrução oficial do projeto para Forge, desenvolvida pelo criador do KenCraft. Não é uma versão comunitária nem um port não oficial.
+## Estado atual
 
-## Estado da reconstrução Forge
+A branch compila o código migrado do projeto e gera um JAR com metadados Forge. O workflow do GitHub Actions também verifica a presença das principais classes, dos recursos de animação e dos registros centrais.
 
-A branch já recompõe os seguintes NPCs e registros básicos:
+**Importante:** compilação e validação do JAR não substituem testes dentro do Minecraft. A versão ainda precisa de validação funcional em um perfil Forge limpo, no cliente e em servidor dedicado.
 
-- Rinka comum;
-- Rinka Rank C;
-- Rinka Hungry;
-- Rinka Rank B — Akira;
-- Rishin;
-- Investigador da ARF;
-- Espírito Interior.
+## Sistemas incluídos no código migrado
 
-O bloco atual inclui registro de entidades, atributos, renderizadores, texturas e ovos de invocação. O Espírito Interior seleciona a textura correspondente à dimensão de treinamento.
+- Dados de personagem, raças, progressão, história, clãs e talentos.
+- Jio, estados espirituais, Kikakogou e Kikan.
+- Missões, recompensas e sistemas ARF e Onoki.
+- NPCs, registros, atributos, renderizadores e ciclos de comportamento.
+- HUD, menus, telas, comandos e teclas.
+- Geração de estruturas, posicionamento e loot.
+- Modelos e animações de entidades com GeckoLib.
+- Animações do jogador por keyframes internos do KenCraft.
 
-A compilação e a validação estrutural do JAR passaram para o bloco Rinka + Rishin. O bloco do Espírito Interior está em validação separada. A compilação automática não substitui o teste de carregamento dentro do Zalith Launcher.
+A implementação Forge reaproveita os codecs e as chaves de dados originais sempre que possível. A compatibilidade de mundos existentes ainda precisa ser testada com cópias de segurança.
 
-## Sistemas ainda pendentes
+## Animações do jogador — substituição interna da PAL
 
-Esta branch ainda **não é uma versão jogável completa**. Ainda precisam ser migrados e testados: dados e progressão do jogador, raças e clãs, sistema de Jio, Kikans e suas animações, HUD, menus, itens e receitas, missões e recompensas, comandos, estruturas e demais NPCs.
+Não existe uma versão da Player Animation Library que eu possa confirmar como compatível com **Forge 1.21.1 / 52.1.x**. Por isso, esta branch não declara uma biblioteca externa como substituta.
 
-## Bibliotecas e animações
+O KenCraft utiliza o adaptador interno `PlayerKeyframeAnimations`, acionado pelo `PlayerModelMixin`. Ele lê os arquivos JSON de locomoção e animações sem armas que já pertencem ao projeto, aplica keyframes ao modelo vanilla e mantém a lógica específica de técnicas em seus controladores próprios.
 
-GeckoLib está configurada para a futura migração dos modelos e animações de entidades. PAL não foi removida do plano de trabalho; as animações do jogador ainda não foram integradas nesta branch. Player Animator também não foi ativado, pois a compatibilidade real com Forge 52.1.0 precisa ser confirmada antes de trocar a biblioteca.
+O adaptador atual cobre rotação e posição dos ossos vanilla de cabeça, corpo, braços e pernas. Ele não implementa toda a superfície da PAL: recursos avançados como Molang, pivôs personalizados, keyframes de efeitos e mistura coordenada com qualquer outro mod não devem ser presumidos.
 
-## Compilação
+GeckoLib continua sendo a dependência para modelos Geo, partes de Kikan e animações de entidades.
 
-Requer JDK 21 e Gradle 8.8.
+## Dependências
+
+- Minecraft Java 1.21.1
+- Minecraft Forge 52.1.20
+- Java 21
+- GeckoLib 4.9.5
+
+A PAL não é uma dependência do JAR Forge.
+
+## Compilar
+
+Requisitos: JDK 21 e Gradle 8.8.
 
 ```bash
-gradle clean build
+gradle clean build --no-daemon
 ```
 
-O JAR fica em `build/libs/`.
+O JAR é gerado em `build/libs/`.
+
+## Estrutura do port
+
+- `src/forge/migrated/java`: cópia de migração das fontes originais, usada pelo build Forge.
+- `build/generated/sources/forge/main/java`: fontes convertidas geradas durante a compilação.
+- `src/main/resources`: recursos compartilhados.
+- `src/forge/resources`: metadados Forge.
+- `src/forge/java`: protótipos de migração anteriores; não é o source set ativo do JAR atual.
+
+O Gradle agora verifica se todas as fontes originais possuem uma cópia de migração e se as fontes geradas não mantêm imports do NeoForge.
+
+## Validação ainda necessária no jogo
+
+1. Iniciar o cliente com Forge 52.1.20 e GeckoLib 4.9.5.
+2. Criar um mundo novo e verificar os registros, telas, teclas, HUD e comandos.
+3. Testar salvamento, saída, reentrada e cópia dos dados ao morrer.
+4. Testar NPCs, atributos, IA, recompensas e animações.
+5. Testar Jio, Kikan, Kikakogou, talentos, missões e progressão.
+6. Iniciar um servidor dedicado e conectar dois clientes.
+7. Repetir os testes com um backup de um mundo existente.
+
+Consulte `README_BUILD.txt` e `FORGE_MIGRATION_TRACKER.md` para o processo e o estado detalhado.
