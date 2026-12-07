@@ -1,0 +1,83 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+group = 'br.mevis.kencraft'
+version = '0.5.0-forge'
+base {
+    archivesName = 'KenCraft-Forge'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+minecraft {
+    mappings channel: 'official', version: '1.21.1'
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            mods {
+                kencraft {
+                    source sourceSets.main
+                }
+            }
+        }
+        server {
+            workingDirectory project.file('run')
+            mods {
+                kencraft {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Forge'
+        url = 'https://maven.minecraftforge.net/'
+    }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroup 'software.bernie.geckolib'
+        }
+    }
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.21.1-52.1.0'
+}
+
+sourceSets {
+    main {
+        java.srcDirs = ['src/forge/java']
+        resources.srcDirs = ['src/forge/resources']
+    }
+}
+
+tasks.named('processResources', ProcessResources).configure {
+    inputs.properties([
+        mod_id: 'kencraft',
+        mod_name: 'KenCraft',
+        mod_version: project.version,
+        mod_license: 'All Rights Reserved',
+        mod_authors: 'Mevis',
+        mod_description: 'KenCraft Forge port bootstrap'
+    ])
+    filesMatching('META-INF/mods.toml') {
+        expand(
+            mod_id: 'kencraft',
+            mod_name: 'KenCraft',
+            mod_version: project.version,
+            mod_license: 'All Rights Reserved',
+            mod_authors: 'Mevis',
+            mod_description: 'KenCraft Forge port bootstrap'
+        )
+    }
+}
+
+jar.finalizedBy('reobfJar')
