@@ -23,12 +23,17 @@ on:
       - '.github/workflows/forge-port.yml'
   workflow_dispatch:
 
+concurrency:
+  group: forge-port-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   build-forge-bootstrap:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7
