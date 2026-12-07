@@ -6,12 +6,20 @@ on:
       - port/forge-1.21.1
     paths:
       - 'build-forge.gradle'
+      - 'gradle.properties'
+      - 'settings.gradle'
       - 'src/forge/**'
+      - 'src/main/resources/**'
+      - 'src/main/skins/**'
       - '.github/workflows/forge-port.yml'
   pull_request:
     paths:
       - 'build-forge.gradle'
+      - 'gradle.properties'
+      - 'settings.gradle'
       - 'src/forge/**'
+      - 'src/main/resources/**'
+      - 'src/main/skins/**'
       - '.github/workflows/forge-port.yml'
   workflow_dispatch:
 
@@ -23,25 +31,82 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.8'
 
       - name: Build Forge bootstrap
-        run: gradle -b build-forge.gradle clean build
+        run: gradle -b build-forge.gradle clean build --no-daemon --stacktrace
+
+      - name: Validate Forge bootstrap JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          import zipfile
+
+          jars = list(Path("build/libs").glob("*.jar"))
+          if len(jars) != 1:
+              raise SystemExit(f"Expected exactly one Forge JAR, found {len(jars)}")
+
+          jar = jars[0]
+          required = [
+              "META-INF/mods.toml",
+              "br/mevis/kencraft/forge/KenCraftForge.class",
+              "assets/kencraft/animations/kikan_crocodile.animation.json",
+              "assets/kencraft/geo/kikan_crocodile.geo.json",
+              "assets/kencraft/player_animations/locomotion.json",
+              "assets/kencraft/textures/entity/kenki_senko.png",
+              "assets/kencraft/textures/entity/mitso.png",
+              "assets/kencraft/textures/entity/kikan_crocodile.png",
+          ]
+
+          with zipfile.ZipFile(jar) as archive:
+              names = set(archive.namelist())
+              missing = [name for name in required if name not in names]
+              if missing:
+                  raise SystemExit("Forge JAR is missing resources: " + ", ".join(missing))
+
+              if "META-INF/neoforge.mods.toml" in names:
+                  raise SystemExit("Forge JAR incorrectly contains NeoForge metadata")
+              if "kencraft.mixins.json" in names:
+                  raise SystemExit("Unported Mixin config must not be packaged in the bootstrap JAR")
+
+              metadata = archive.read("META-INF/mods.toml").decode("utf-8")
+              if 'modId="kencraft"' not in metadata:
+                  raise SystemExit("Forge metadata has the wrong mod ID")
+              if "${" in metadata:
+                  raise SystemExit("Forge metadata contains unresolved placeholders")
+
+              for name in (
+                  "assets/kencraft/textures/entity/kenki_senko.png",
+                  "assets/kencraft/textures/entity/mitso.png",
+              ):
+                  png = archive.read(name)
+                  if png[:8] != b"\\x89PNG\\r\\n\\x1a\\n" or png[12:16] != b"IHDR":
+                      raise SystemExit(f"Generated skin is not a valid PNG: {name}")
+                  width, height = struct.unpack(">II", png[16:24])
+                  if (width, height) != (64, 64):
+                      raise SystemExit(f"Generated skin must be 64x64: {name} is {width}x{height}")
+
+          print(f"Validated Forge bootstrap JAR: {jar}")
+          PY
 
       - name: Upload Forge bootstrap JAR
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: KenCraft-Forge-bootstrap
           path: build/libs/*.jar
           if-no-files-found: error
+          retention-days: 14
