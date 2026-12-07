@@ -20,6 +20,7 @@ public final class ForgeModEvents {
         event.put(ForgeEntities.RANK_C_RINKA.get(), RankCRinkaEntity.createAttributes().build());
         event.put(ForgeEntities.RINKA_HUNGRY.get(), RinkaHungryEntity.createAttributes().build());
         event.put(ForgeEntities.RINKA_RANK_B_AKIRA.get(), RinkaRankBAkiraEntity.createAttributes().build());
+        event.put(ForgeEntities.RISHIN.get(), RinkaEntity.createAttributes().build());
         event.put(ForgeEntities.ARF_INVESTIGATOR.get(), ArfInvestigatorEntity.createAttributes().build());
     }
 }

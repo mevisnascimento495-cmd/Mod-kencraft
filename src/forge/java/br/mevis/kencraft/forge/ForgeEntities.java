@@ -5,13 +5,14 @@ import br.mevis.kencraft.forge.entity.RankCRinkaEntity;
 import br.mevis.kencraft.forge.entity.RinkaEntity;
 import br.mevis.kencraft.forge.entity.RinkaHungryEntity;
 import br.mevis.kencraft.forge.entity.RinkaRankBAkiraEntity;
+import br.mevis.kencraft.forge.entity.RishinEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
-/** Forge-native registry for the first complete NPC family. */
+/** Forge-native registry for the migrated KenCraft NPCs. */
 public final class ForgeEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(Registries.ENTITY_TYPE, KenCraftForge.MOD_ID);
@@ -39,6 +40,12 @@ public final class ForgeEntities {
                     EntityType.Builder.of(RinkaRankBAkiraEntity::new, MobCategory.MONSTER)
                             .sized(0.7F, 1.9F)
                             .build("kencraft:rinka_rank_b_akira"));
+
+    public static final RegistryObject<EntityType<RishinEntity>> RISHIN =
+            ENTITY_TYPES.register("rishin", () ->
+                    EntityType.Builder.of(RishinEntity::new, MobCategory.MONSTER)
+                            .sized(0.6F, 1.8F)
+                            .build("kencraft:rishin"));
 
     public static final RegistryObject<EntityType<ArfInvestigatorEntity>> ARF_INVESTIGATOR =
             ENTITY_TYPES.register("arf_investigator", () ->

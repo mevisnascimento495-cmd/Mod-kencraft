@@ -20,6 +20,8 @@ public final class ForgeClientEvents {
             ResourceLocation.fromNamespaceAndPath(KenCraftForge.MOD_ID, "textures/entity/rinka_hungry.png");
     private static final ResourceLocation RINKA_AKIRA_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(KenCraftForge.MOD_ID, "textures/entity/rinka_rank_b_akira.png");
+    private static final ResourceLocation RISHIN_TEXTURE =
+            ResourceLocation.fromNamespaceAndPath(KenCraftForge.MOD_ID, "textures/entity/rishin_generated.png");
     private static final ResourceLocation ARF_TEXTURE =
             ResourceLocation.fromNamespaceAndPath(KenCraftForge.MOD_ID, "textures/entity/arf.png");
 
@@ -36,6 +38,8 @@ public final class ForgeClientEvents {
                 context -> new ForgeHumanoidRenderer<>(context, RINKA_HUNGRY_TEXTURE));
         event.registerEntityRenderer(ForgeEntities.RINKA_RANK_B_AKIRA.get(),
                 context -> new ForgeHumanoidRenderer<>(context, RINKA_AKIRA_TEXTURE));
+        event.registerEntityRenderer(ForgeEntities.RISHIN.get(),
+                context -> new ForgeHumanoidRenderer<>(context, RISHIN_TEXTURE));
         event.registerEntityRenderer(ForgeEntities.ARF_INVESTIGATOR.get(),
                 context -> new ForgeHumanoidRenderer<>(context, ARF_TEXTURE));
     }

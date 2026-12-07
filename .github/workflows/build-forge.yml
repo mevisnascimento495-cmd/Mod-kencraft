@@ -35,7 +35,7 @@ jobs:
       - name: Build Forge
         run: gradle clean build --no-daemon --stacktrace
 
-      - name: Validate Forge JAR and Rinka registrations
+      - name: Validate Forge JAR and NPC registrations
         shell: bash
         run: |
           set -euo pipefail
@@ -58,15 +58,18 @@ jobs:
               "br/mevis/kencraft/forge/entity/RankCRinkaEntity.class",
               "br/mevis/kencraft/forge/entity/RinkaHungryEntity.class",
               "br/mevis/kencraft/forge/entity/RinkaRankBAkiraEntity.class",
+              "br/mevis/kencraft/forge/entity/RishinEntity.class",
               "br/mevis/kencraft/forge/entity/ArfInvestigatorEntity.class",
               "assets/kencraft/textures/entity/rinka.png",
               "assets/kencraft/textures/entity/rinka_hungry.png",
               "assets/kencraft/textures/entity/rinka_rank_b_akira.png",
+              "assets/kencraft/textures/entity/rishin_generated.png",
               "assets/kencraft/textures/entity/arf.png",
               "assets/kencraft/models/item/rinka_spawn_egg.json",
               "assets/kencraft/models/item/rank_c_rinka_spawn_egg.json",
               "assets/kencraft/models/item/rinka_hungry_spawn_egg.json",
               "assets/kencraft/models/item/rinka_rank_b_akira_spawn_egg.json",
+              "assets/kencraft/models/item/rishin_spawn_egg.json",
               "assets/kencraft/models/item/arf_investigator_spawn_egg.json",
           ]
 
@@ -83,7 +86,8 @@ jobs:
               if 'modId="kencraft"' not in metadata or "${" in metadata:
                   raise SystemExit("Metadados Forge inválidos ou com placeholders.")
 
-              for item_model in required[-5:]:
+              spawn_eggs = [name for name in required if name.endswith("_spawn_egg.json")]
+              for item_model in spawn_eggs:
                   json.loads(archive.read(item_model).decode("utf-8"))
 
           print(f"JAR Forge validado: {jar}")
