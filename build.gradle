@@ -347,3 +347,60 @@ jar {
         attributes(['MixinConfigs': 'kencraft.mixins.json'])
     }
 }
+
+// Validate that every original Java source has a migrated counterpart and that
+// the generated Forge source tree contains no remaining NeoForge imports.
+tasks.register('verifyForgeMigrationSources') {
+    dependsOn tasks.named('prepareForgeMigrationSources')
+
+    doLast {
+        def originalRoot = file('src/main/java')
+        def originalSources = fileTree(originalRoot).matching { include '**/*.java' }.files
+        def missingCopies = originalSources.findAll { source ->
+            def relative = originalRoot.toPath().relativize(source.toPath()).toString()
+            !new File(migratedSourceDir, relative).isFile()
+        }
+
+        if (!missingCopies.isEmpty()) {
+            throw new GradleException(
+                'Forge migration is missing source copies: ' +
+                missingCopies.collect { originalRoot.toPath().relativize(it.toPath()) }.join(', ')
+            )
+        }
+
+        def migratedSources = fileTree(migratedSourceDir).matching { include '**/*.java' }.files
+        def generatedSources = fileTree(generatedForgeSources.get().asFile)
+                .matching { include '**/*.java' }.files
+        def expectedGeneratedCount = migratedSources.count { it.name != 'KatanaComumItem.java' }
+
+        if (generatedSources.size() != expectedGeneratedCount) {
+            throw new GradleException(
+                "Forge source generation mismatch: expected ${expectedGeneratedCount}, " +
+                "found ${generatedSources.size()}."
+            )
+        }
+
+        def leftovers = generatedSources.findAll { source ->
+            source.readLines('UTF-8').any { line ->
+                def code = line.replaceAll(/\\/\\/.*$/, '').trim()
+                code.startsWith('import net.neoforged.') || code.contains('NeoForge.EVENT_BUS')
+            }
+        }
+
+        if (!leftovers.isEmpty()) {
+            throw new GradleException(
+                'Unconverted NeoForge references remain in: ' +
+                leftovers.collect { generatedForgeSources.get().asFile.toPath().relativize(it.toPath()) }.join(', ')
+            )
+        }
+
+        logger.lifecycle(
+            "Forge migration source audit passed: ${originalSources.size()} original sources have copies; " +
+            "${generatedSources.size()} Forge sources will be compiled."
+        )
+    }
+}
+
+tasks.named('compileJava').configure {
+    dependsOn tasks.named('verifyForgeMigrationSources')
+}
