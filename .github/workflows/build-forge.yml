@@ -92,7 +92,16 @@ jobs:
               "br/mevis/kencraft/item/ArtifactItem.class",
               "br/mevis/kencraft/menu/KenCraftMenus.class",
               "br/mevis/kencraft/menu/AkioDialogueMenu.class",
+              "br/mevis/kencraft/item/KatanaComumItem.class",
               "br/mevis/kencraft/menu/ArtifactShopMenu.class",
+              "br/mevis/kencraft/client/ArtifactShopScreen.class",
+              "br/mevis/kencraft/client/KenCraftEntityRenderers.class",
+              "br/mevis/kencraft/client/ArfInvestigatorRenderer.class",
+              "br/mevis/kencraft/client/ArfGeneralRenderer.class",
+              "br/mevis/kencraft/client/OnokiRenderer.class",
+              "br/mevis/kencraft/client/AkioGinshoRenderer.class",
+              "br/mevis/kencraft/client/ShinHomareRenderer.class",
+              "br/mevis/kencraft/client/KaoriHomareRenderer.class",
               "br/mevis/kencraft/event/JioSystem.class",
               "br/mevis/kencraft/event/KikakogouSystem.class",
               "br/mevis/kencraft/event/ClanSystem.class",
@@ -200,6 +209,22 @@ jobs:
                   raise SystemExit("LegacyAttachmentMigrationMixin is not registered in the packaged mixin config.")
               if "PlayerModelMixin" not in mixins:
                   raise SystemExit("PlayerModelMixin is not registered in the packaged mixin config.")
+
+          # Every registered custom entity must have exactly one client renderer.
+          source_root = Path("src/forge/migrated/java")
+          java_sources = list(source_root.rglob("*.java"))
+          source_text = "\\n".join(path.read_text(encoding="utf-8") for path in java_sources)
+          entity_types = [
+              "RINKA", "RANK_C_RINKA", "RINKA_HUNGRY", "RINKA_RANK_B_AKIRA",
+              "RISHIN", "KENKI_SENKO", "MITSO", "AODAI", "ARF_INVESTIGATOR",
+              "ARF_GENERAL", "AKIO_GINSHO", "ONOKI", "SHIN_HOMARE",
+              "KAORI_HOMARE", "INTERIOR_SPIRIT", "ARTIFACT_SHOP",
+          ]
+          for entity_type in entity_types:
+              registration = f"registerEntityRenderer(KenCraftEntities.{entity_type}.get()"
+              count = source_text.count(registration)
+              if count != 1:
+                  raise SystemExit(f"{entity_type} must have exactly one renderer registration; found {count}.")
 
           print(f"JAR Forge validado: {jar}")
           PY
