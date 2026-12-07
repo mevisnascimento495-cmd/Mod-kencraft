@@ -1,6 +1,15 @@
-plugins {
-    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:[6.0,6.2)'
+    }
 }
+
+apply plugin: 'net.minecraftforge.gradle'
 
 group = 'br.mevis.kencraft'
 version = '0.5.0-forge'
