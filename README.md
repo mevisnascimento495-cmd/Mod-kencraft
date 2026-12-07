@@ -19,7 +19,7 @@ A branch compila o código migrado do projeto e gera um JAR com metadados Forge.
 - Modelos e animações de entidades com GeckoLib.
 - Animações do jogador por keyframes internos do KenCraft.
 
-A implementação Forge reaproveita os codecs e as chaves de dados originais sempre que possível. A compatibilidade de mundos existentes ainda precisa ser testada com cópias de segurança.
+A implementação Forge reaproveita os codecs e as chaves de dados originais sempre que possível. Foi adicionada uma ponte de importação para os anexos NeoForge salvos em `neoforge:attachments`, mas a compatibilidade de mundos existentes ainda precisa ser testada com cópias de segurança.
 
 ## Animações do jogador — substituição interna da PAL
 
