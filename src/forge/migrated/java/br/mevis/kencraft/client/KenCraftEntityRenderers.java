@@ -36,8 +36,6 @@ public final class KenCraftEntityRenderers {
   e.registerEntityRenderer(KenCraftEntities.KENKI_SENKO.get(),KenkiSenkoRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.MITSO.get(),MitsoRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.AODAI.get(),AodaiRenderer::new);
-  e.registerEntityRenderer(KenCraftEntities.ARF_INVESTIGATOR.get(),ArfRenderer::new);
-  e.registerEntityRenderer(KenCraftEntities.ARF_GENERAL.get(),GeneralRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.INTERIOR_SPIRIT.get(),InteriorSpiritRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.ARTIFACT_SHOP.get(),ArtifactShopRenderer::new);
  }
