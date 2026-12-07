@@ -7,14 +7,16 @@ Target: Forge 1.21.1 / 52.1.x, Java 21. Work stays on `port/forge-1.21.1`; do no
 - [x] Forge bootstrap entrypoint and Forge metadata exist.
 - [x] Build includes shared resources and produces a bootstrap JAR.
 - [x] CI validates the bootstrap JAR.
-- [x] User confirmed the bootstrap JAR starts in Zalith after updating Zalith and reinstalling Forge.
-- [ ] The gameplay implementation is not yet ported. The Forge source set currently contains only the bootstrap entrypoint; the 123 Java sources under `src/main/java` still use NeoForge APIs.
+- [x] User confirmed the initial bootstrap JAR starts in Zalith after updating Zalith and reinstalling Forge.
+- [x] First Forge-native NPC slice added: Rinka entity registration, attributes, client renderer and the shared Rinka combat-cycle source.
+- [x] CI build passed with that first NPC slice included (run 47824349426).
+- [ ] The gameplay implementation is only partially ported. The Forge source set currently includes the entrypoint and the Rinka NPC slice; the remaining 122 Java sources under `src/main/java` still use NeoForge APIs or have not been included.
 - [ ] No claim of full gameplay compatibility until client/server tests pass.
 
 ## Porting inventory
 
 - [ ] Mod entrypoint, registries, mod-bus/game-bus event wiring.
-- [ ] Entity types, attributes, NPC goals/AI, spawn rules, rewards and NPC commands.
+- [ ] Remaining entity types, attributes, NPC goals/AI, spawn rules, rewards and NPC commands. Rinka is the first registered NPC; its ARF-targeting behavior is temporarily omitted until the ARF NPC is ported.
 - [ ] Items, armor, spawn eggs, menus and screens.
 - [ ] Player data/attachments, persistence, sync and migration of player state.
 - [ ] Powers/combat: Jio, Kikakogou, Kikan, spiritual state, talents, dash and unarmed combat.
