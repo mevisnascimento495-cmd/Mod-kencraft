@@ -382,7 +382,7 @@ tasks.register('verifyForgeMigrationSources') {
 
         def leftovers = generatedSources.findAll { source ->
             source.readLines('UTF-8').any { line ->
-                def code = line.replaceAll(/\\/\\/.*$/, '').trim()
+                def code = line.trim()
                 code.startsWith('import net.neoforged.') || code.contains('NeoForge.EVENT_BUS')
             }
         }
