@@ -4,7 +4,7 @@ Versão Forge do KenCraft para **Minecraft Java 1.21.1**, **Forge 52.1.20** e **
 
 ## Estado atual
 
-A branch compila o código migrado do projeto e gera um JAR com metadados Forge. O workflow do GitHub Actions também verifica a presença das principais classes, dos recursos de animação e dos registros centrais.
+A branch parte de uma base Forge cuja compilação anterior foi aprovada no GitHub Actions. Esta branch de conclusão acrescenta verificações de cobertura das fontes e uma ponte de importação dos dados antigos; o build mais recente desta branch ainda não foi validado, porque a última execução do Actions terminou antes de criar qualquer job.
 
 **Importante:** compilação e validação do JAR não substituem testes dentro do Minecraft. A versão ainda precisa de validação funcional em um perfil Forge limpo, no cliente e em servidor dedicado.
 
