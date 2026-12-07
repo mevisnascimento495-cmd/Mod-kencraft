@@ -35,10 +35,9 @@ public class RinkaEntity extends Monster {
         this.goalSelector.addGoal(7, new RandomStrollGoal(this, 0.9D));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 
-        // Rinkas naturally hunt both players and ARF investigators.
+        // Forge first-slice target policy: Rinkas hunt players. ARF targeting is restored when the ARF NPC slice is ported.
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, ArfInvestigatorEntity.class, true));
     }
 
     @Override
