@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - forge/official-1.21.1
+      - forge/kencraft-completion-1.21.1
   pull_request:
     branches:
       - main
@@ -105,6 +106,11 @@ jobs:
               "br/mevis/kencraft/client/PlayerLocomotionAnimations.class",
               "br/mevis/kencraft/client/UnarmedCombatAnimations.class",
               "br/mevis/kencraft/client/JioPlayerAnimator.class",
+              "br/mevis/kencraft/client/PlayerKeyframeAnimations.class",
+              "br/mevis/kencraft/client/PlayerAnimationFirstPersonHooks.class",
+              "br/mevis/kencraft/client/PlayerAnimationFirstPersonHooksV2.class",
+              "br/mevis/kencraft/client/KenCraftClient.class",
+              "br/mevis/kencraft/client/KenCraftClientEvents.class",
               "br/mevis/kencraft/mixin/PlayerModelMixin.class",
               "br/mevis/kencraft/world/ArfBaseStructureGenerator.class",
               "br/mevis/kencraft/world/JudicialStructureGenerator.class",
@@ -148,6 +154,31 @@ jobs:
               spawn_eggs = [name for name in required if name.endswith("_spawn_egg.json")]
               for item_model in spawn_eggs:
                   json.loads(archive.read(item_model).decode("utf-8"))
+
+          # Check that the Forge artifact uses the internal keyframe adapter, not PAL metadata.
+          with zipfile.ZipFile(jar) as archive:
+              metadata = archive.read("META-INF/mods.toml").decode("utf-8").lower()
+              if "player_animation_library" in metadata or "playeranimator" in metadata:
+                  raise SystemExit("Unexpected external player-animation dependency in the Forge JAR.")
+
+              animation_contracts = {
+                  "assets/kencraft/player_animations/locomotion.json": {"player_walk", "player_run"},
+                  "assets/kencraft/player_animations/unarmed_attacks.json": {
+                      "unarmed_punch_right", "unarmed_punch_left",
+                      "unarmed_kick_left", "unarmed_kick_right",
+                  },
+              }
+              for path, expected_clips in animation_contracts.items():
+                  document = json.loads(archive.read(path).decode("utf-8"))
+                  animations = document.get("animations", {})
+                  missing_clips = expected_clips - set(animations)
+                  if missing_clips:
+                      raise SystemExit(f"{path} is missing clips: {sorted(missing_clips)}")
+
+              mixin_config = json.loads(archive.read("kencraft.mixins.json").decode("utf-8"))
+              mixins = set(mixin_config.get("client", [])) | set(mixin_config.get("mixins", []))
+              if "PlayerModelMixin" not in mixins:
+                  raise SystemExit("PlayerModelMixin is not registered in the packaged mixin config.")
 
           print(f"JAR Forge validado: {jar}")
           PY
