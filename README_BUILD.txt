@@ -34,6 +34,9 @@ Animações
 
 Persistência
 - Os codecs e identificadores de dados devem permanecer estáveis.
+- A ponte Forge lê `neoforge:attachments` dos saves NeoForge e importa os registros KenCraft pelos mesmos codecs.
+- Dados já presentes na capability Forge têm prioridade; a migração não os sobrescreve.
+- O teste com um backup real de mundo NeoForge continua obrigatório.
 - Não alterar chaves salvas ou a ordem dos dados sincronizados sem migração compatível.
 - Testar cópias de mundo em separado; não usar o único save como teste de migração.
 - Testar login, logout, morte, respawn e multiplayer antes de publicar.
