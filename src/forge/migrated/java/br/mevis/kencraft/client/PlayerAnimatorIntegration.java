@@ -7,6 +7,7 @@ import dev.kosmx.playerAnim.api.layered.ModifierLayer;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationFactory;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
+import dev.kosmx.playerAnim.core.data.KeyframeAnimation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
@@ -60,8 +61,8 @@ public final class PlayerAnimatorIntegration {
 
         try {
             var animation = PlayerAnimationRegistry.getAnimation(animationId);
-            if (animation == null) return false;
-            layer.setAnimation(new KeyframeAnimationPlayer(animation));
+            if (!(animation instanceof KeyframeAnimation keyframeAnimation)) return false;
+            layer.setAnimation(new KeyframeAnimationPlayer(keyframeAnimation));
             return true;
         } catch (RuntimeException ignored) {
             // Missing or malformed optional animation resources should not crash the client.
