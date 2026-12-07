@@ -1,17 +1,18 @@
 package br.mevis.kencraft.forge;
 
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 /**
- * Minimal Forge entry point for the isolated 1.21.1 port.
- * Gameplay systems are intentionally not wired in until their NeoForge APIs
- * have been migrated to Forge equivalents.
+ * Forge entry point. The first migrated NPC slice is registered here;
+ * remaining NeoForge systems are ported in subsequent stages.
  */
 @Mod(KenCraftForge.MOD_ID)
 public final class KenCraftForge {
     public static final String MOD_ID = "kencraft";
 
     public KenCraftForge() {
-        // Forge bootstrap only. No NeoForge classes are referenced here.
+        var modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        ForgeEntities.ENTITY_TYPES.register(modBus);
     }
 }
