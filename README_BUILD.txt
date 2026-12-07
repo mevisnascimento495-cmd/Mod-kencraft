@@ -1,41 +1,51 @@
-KenCraft — reconstrução oficial para Forge
-============================================
+KenCraft — Guia de compilação Forge
+===================================
 
-Plataforma-alvo
+Alvo
 - Minecraft Java: 1.21.1
-- Minecraft Forge: 52.1.0
+- Minecraft Forge: 52.1.20
 - Java: 21
 - Gradle: 8.8
 - Mod ID: kencraft
+- GeckoLib: 4.9.5
 
-Estratégia
-- A implementação Forge fica em src/forge/java.
-- Os recursos originais em src/main/resources são reutilizados.
-- O código NeoForge original em src/main/java permanece como referência de comportamento e não faz parte da compilação Forge atual.
-- Cada sistema deve ser reimplementado com APIs Forge, mantendo IDs de registro, chaves de dados, comandos e conteúdo sempre que possível.
+Compilação
+1. Instale JDK 21.
+2. Na raiz do projeto, execute:
+   gradle clean build --no-daemon
+3. O JAR fica em build/libs/.
 
-Etapa implementada nesta branch
-- Registro Forge das quatro variantes Rinka.
-- Registro Forge do Investigador ARF.
-- Registro de ovos de invocação e inclusão na aba de ovos.
-- Atributos e renderizadores para a família migrada.
-- IA de combate e alvo entre Rinkas e Investigadores.
+O workflow .github/workflows/build-forge.yml executa a mesma compilação e valida o JAR.
 
-Próximas áreas
-- Demais NPCs, seus atributos, IA, recompensas e renderizadores.
-- Itens, armaduras, receitas, menus e telas.
-- Dados persistentes do jogador, sincronização e migração de dados.
-- Sistemas Jio, Kikakogou, Kikan, talentos, espiritualidade e dash.
-- HUD, teclas, animações de corpo inteiro e hooks de primeira pessoa.
-- Modelos GeckoLib, camadas de Kikan e animações de todos os NPCs.
-- Estruturas, posicionamento, loot e regras de geração.
-- Comandos, missões, diálogos e integrações de eventos.
+Fontes
+- src/forge/migrated/java contém as fontes migradas usadas no build.
+- O Gradle gera fontes convertidas em build/generated/sources/forge/main/java.
+- src/main/java é a referência da implementação NeoForge original.
+- src/forge/java contém um protótipo anterior e não integra o source set ativo.
+- src/main/resources contém os recursos compartilhados.
+- src/forge/resources contém META-INF/mods.toml.
 
 Animações
-- GeckoLib está configurada como dependência Forge.
-- A biblioteca PAL 1.1.6+mc.1.21.1 continua sendo o alvo do sistema de animações do jogador, mas a documentação oficial consultada não apresenta um artefato Forge 1.21.1. A integração Forge precisa ser implementada/adaptada e validada antes de reativar essas animações.
+- GeckoLib continua responsável pelas entidades Geo, partes de Kikan e modelos animados.
+- As animações do jogador usam PlayerKeyframeAnimations, uma implementação interna Forge que lê os JSON de keyframes do KenCraft.
+- O JAR Forge não depende da PAL.
+- O adaptador próprio atende as animações atuais de locomoção e animação do jogador baseadas em posição/rotação. Recursos específicos da PAL — como Molang, pivôs customizados, keyframes de efeitos e blending interoperável — não estão prometidos.
 
-Cuidados
-- Preservar IDs e nomes de registro existentes para evitar incompatibilidade com mundos.
-- Não remover campos de Codec, attachments ou chaves NBT sem migração de dados.
-- Não declarar a reconstrução completa até os testes de cliente, servidor dedicado e execução no launcher serem concluídos.
+Persistência
+- Os codecs e identificadores de dados devem permanecer estáveis.
+- Não alterar chaves salvas ou a ordem dos dados sincronizados sem migração compatível.
+- Testar cópias de mundo em separado; não usar o único save como teste de migração.
+- Testar login, logout, morte, respawn e multiplayer antes de publicar.
+
+Checklist de teste manual
+- Inicialização em perfil Forge limpo.
+- Carregamento do menu principal, HUD e telas.
+- Registros de itens e entidades.
+- NPCs: spawn, atributos, IA, animações e recompensas.
+- Jio, Kikakogou, Kikan, espiritualidade e talentos.
+- Missões ARF/Onoki, comandos e progressão.
+- Estruturas, posicionamento e loot.
+- Salvar/recarregar mundo e dados do jogador.
+- Servidor dedicado com dois clientes.
+
+A validação CI prova a compilação e a estrutura do JAR; não prova esses testes funcionais.
