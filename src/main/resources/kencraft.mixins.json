@@ -2,7 +2,9 @@
   "required": true,
   "package": "br.mevis.kencraft.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": [],
+  "mixins": [
+    "LegacyAttachmentMigrationMixin"
+  ],
   "client": [
     "PlayerModelMixin"
   ],
