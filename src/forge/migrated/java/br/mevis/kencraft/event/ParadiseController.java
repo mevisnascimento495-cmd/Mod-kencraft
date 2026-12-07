@@ -1,5 +1,7 @@
 package br.mevis.kencraft.event;
 
+import br.mevis.kencraft.data.ModAttachments;
+
 import br.mevis.kencraft.KenCraft;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -57,7 +59,7 @@ public final class ParadiseController {
         if(sujo && !session.sujo)return;
         if(slot==1){
             if(sujo){
-                for(Target target:session.targets){Entity entity=level.getEntity(target.uuid);if(entity instanceof LivingEntity living&&living.isAlive())living.addEffect(new MobEffectInstance(KenCraftEffects.SUFOCO,160,0,false,true,true));}
+                for(Target target:session.targets){Entity entity=level.getEntity(target.uuid);if(entity instanceof LivingEntity living&&living.isAlive())living.addEffect(new MobEffectInstance(KenCraftEffects.SUFOCO.getHolder().orElseThrow(),160,0,false,true,true));}
                 return;
             }
             Target target=nearestTarget(player,session,level);if(target==null)return;Entity entity=level.getEntity(target.uuid);if(entity instanceof LivingEntity living&&living.isAlive())living.addEffect(new MobEffectInstance(KenCraftEffects.SUFOCO,SUFOCO_DURATION,0,false,true,true));return;

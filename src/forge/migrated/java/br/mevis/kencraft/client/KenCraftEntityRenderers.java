@@ -10,10 +10,10 @@ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.client.event.EntityRenderersEvent;
 
 @EventBusSubscriber(modid=KenCraft.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
 public final class KenCraftEntityRenderers {
@@ -46,7 +46,7 @@ public final class KenCraftEntityRenderers {
   e.registerLayerDefinition(AodaiSnakeModel.LAYER,AodaiSnakeModel::createBodyLayer);
  }
  @SubscribeEvent public static void addPlayerLayers(EntityRenderersEvent.AddLayers e){
-  for(PlayerSkin.Model skin:e.getSkins())if(e.getSkin(skin) instanceof PlayerRenderer pr){pr.addLayer(new KikanLayer(pr,e.getEntityModels()));pr.addLayer(new JioAuraLayer(pr,e.getEntityModels()));}
+  for(PlayerSkin.Model skin:e.getSkins())if(e.getPlayerSkin(skin) instanceof PlayerRenderer pr){pr.addLayer(new KikanLayer(pr,e.getEntityModels()));pr.addLayer(new JioAuraLayer(pr,e.getEntityModels()));}
  }
  private static HumanoidModel<RinkaEntity> playerModel(EntityRendererProvider.Context c){return new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER));}
  private static HumanoidModel<InteriorSpiritEntity> spiritModel(EntityRendererProvider.Context c){return new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER));}

@@ -7,25 +7,25 @@ import br.mevis.kencraft.data.SpiritualState;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 
 /** Small server-side helpers for the first Sujo presentation/effects. */
-@EventBusSubscriber(modid = KenCraft.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
+@EventBusSubscriber(modid = KenCraft.MOD_ID, bus = EventBusSubscriber.Bus.FORGE)
 public final class SpiritualStateTicker {
     private SpiritualStateTicker() {}
 
     @SubscribeEvent
-    public static void tick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+    public static void tick(TickEvent.PlayerTickEvent event) {
+        if (!(event.player instanceof ServerPlayer player)) return;
         SpiritualState state = player.getData(ModAttachments.SPIRITUAL_STATE);
         if (!state.isSujo()) return;
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
         String technique = PlayerData.normalizeTechnique(data.jioTechnique());
 
         if ("Seishin dan".equals(technique) && data.jioAbilitySlot() == 1 && player.tickCount % 10 == 0) {
-            player.addEffect(new MobEffectInstance(KenCraftEffects.IMORTALIDADE, 12, 0, false, true, true));
+            player.addEffect(new MobEffectInstance(KenCraftEffects.IMORTALIDADE.getHolder().orElseThrow(), 12, 0, false, true, true));
         }
 
         if ("The Paradise".equals(technique) && player.tickCount % 2 == 0) {
