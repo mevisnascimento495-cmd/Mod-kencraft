@@ -69,6 +69,7 @@ jobs:
               "br/mevis/kencraft/forge/data/ForgePlayerData.class",
               "br/mevis/kencraft/forge/data/ForgePlayerData$SyncPacket.class",
               "br/mevis/kencraft/forge/data/ForgePlayerData$Provider.class",
+              "br/mevis/kencraft/mixin/LegacyAttachmentMigrationMixin.class",
               "br/mevis/kencraft/entity/KenCraftEntities.class",
               "br/mevis/kencraft/entity/RinkaEntity.class",
               "br/mevis/kencraft/entity/RankCRinkaEntity.class",
@@ -177,6 +178,8 @@ jobs:
 
               mixin_config = json.loads(archive.read("kencraft.mixins.json").decode("utf-8"))
               mixins = set(mixin_config.get("client", [])) | set(mixin_config.get("mixins", []))
+              if "LegacyAttachmentMigrationMixin" not in mixins:
+                  raise SystemExit("LegacyAttachmentMigrationMixin is not registered in the packaged mixin config.")
               if "PlayerModelMixin" not in mixins:
                   raise SystemExit("PlayerModelMixin is not registered in the packaged mixin config.")
 
