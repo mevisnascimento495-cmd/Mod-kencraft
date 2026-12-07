@@ -11,6 +11,8 @@ Target: Minecraft 1.21.1, Forge 52.1.20, Java 21.
 - [x] Compile-time rejection of leftover NeoForge imports in generated sources.
 - [x] Player data capability adapter and codec-based persistence.
 - [x] Player-data synchronization channel and clone/death copy logic.
+- [x] Legacy player-attachment import bridge from NeoForge's `neoforge:attachments` payload, using the original codecs and preserving existing Forge capability data.
+- [ ] Validate the legacy import against a backed-up NeoForge world in an actual Forge 1.21.1 client.
 - [x] Main game systems included in the Forge compilation: player progress, Jio, Kikan/Kikakogou, spiritual state, clans, talents, ARF/Onoki missions, NPC systems, menus, screens, HUD and world structures.
 - [x] GeckoLib-based entity animation resources included.
 - [x] Internal player keyframe adapter included in the JAR.
