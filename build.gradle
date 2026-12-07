@@ -64,11 +64,17 @@ repositories {
         name = 'Sponge'
         url = 'https://repo.spongepowered.org/repository/maven-public/'
     }
+    maven {
+        name = 'RedlanceMinecraft'
+        url = 'https://repo.redlance.org/public/'
+    }
 }
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+    // PAL common API; the Forge runtime bridge remains in KenCraft's source set.
+    implementation "com.zigythebird.playeranim:PlayerAnimationLibCommon:${pal_version}"
     compileOnly 'org.spongepowered:mixin:0.8.5'
 }
 
@@ -141,6 +147,8 @@ tasks.register('prepareForgeMigrationSources') {
                 .replace('net.neoforged.neoforge.event.tick.ClientTickEvent', 'net.minecraftforge.event.TickEvent')
                 .replace('net.neoforged.neoforge.event.tick.EntityTickEvent', 'net.minecraftforge.event.entity.living.LivingEvent')
                 .replace('net.neoforged.neoforge.', 'net.minecraftforge.')
+                // Forge's tick event is net.minecraftforge.event.TickEvent.
+                .replace('net.minecraftforge.event.tick.TickEvent.', 'net.minecraftforge.event.TickEvent.')
                 .replace('net.neoforged.fml.', 'net.minecraftforge.fml.')
                 .replace('net.neoforged.api.', 'net.minecraftforge.api.')
                 .replace('net.neoforged.bus.', 'net.minecraftforge.eventbus.')
@@ -153,8 +161,9 @@ tasks.register('prepareForgeMigrationSources') {
             code = code.replace('ARF_UNIFORM_MATERIAL,', 'ARF_UNIFORM_MATERIAL.getHolder().orElseThrow(),')
             code = code.replaceAll(/(\w+)\.getContainer\(\)\.setNewDamage\(\1\.getNewDamage\(\) \* ([^;]+)\);/, '$1.setAmount($1.getAmount() * $2);')
 
-            code = code.replaceAll(/([A-Za-z_$][\w$]*)\.getData\((?:br\.mevis\.kencraft\.data\.)?ModAttachments\.([A-Z0-9_]+)\)/, 'ForgePlayerData.get($1, ModAttachments.$2)')
-            code = code.replaceAll(/([A-Za-z_$][\w$]*)\.setData\((?:br\.mevis\.kencraft\.data\.)?ModAttachments\.([A-Z0-9_]+),/, 'ForgePlayerData.set($1, ModAttachments.$2,')
+            // Capture the full receiver, including chains such as Minecraft.getInstance().player.
+            code = code.replaceAll(/((?:[A-Za-z_$][\w$]*\(\)|[A-Za-z_$][\w$]*)(?:\.(?:[A-Za-z_$][\w$]*\(\)|[A-Za-z_$][\w$]*))*)\.getData\((?:br\.mevis\.kencraft\.data\.)?ModAttachments\.([A-Z0-9_]+)\)/, 'ForgePlayerData.get($1, ModAttachments.$2)')
+            code = code.replaceAll(/((?:[A-Za-z_$][\w$]*\(\)|[A-Za-z_$][\w$]*)(?:\.(?:[A-Za-z_$][\w$]*\(\)|[A-Za-z_$][\w$]*))*)\.setData\((?:br\.mevis\.kencraft\.data\.)?ModAttachments\.([A-Z0-9_]+),/, 'ForgePlayerData.set($1, ModAttachments.$2,')
             if (code.contains('.getData(ModAttachments.') || code.contains('.setData(ModAttachments.')) {
                 throw new GradleException("Unconverted data attachment in " + relative)
             }

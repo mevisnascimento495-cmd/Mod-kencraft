@@ -113,8 +113,8 @@ public final class ForgePlayerData {
         if (!networkRegistered) return;
         player.getCapability(DATA).ifPresent(data -> {
             CompoundTag snapshot = data.serializeNBT(player.level().registryAccess());
-            CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(player),
-                    new SyncPacket(player.getId(), snapshot));
+            CHANNEL.send(new SyncPacket(player.getId(), snapshot),
+                    PacketDistributor.TRACKING_ENTITY_AND_SELF.with(player));
         });
     }
 
