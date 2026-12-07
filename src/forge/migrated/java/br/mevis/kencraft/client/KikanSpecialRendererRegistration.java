@@ -25,7 +25,7 @@ public final class KikanSpecialRendererRegistration {
     @SubscribeEvent
     public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
         for (PlayerSkin.Model skin : event.getSkins()) {
-            if (event.getSkin(skin) instanceof PlayerRenderer playerRenderer) {
+            if (event.getPlayerSkin(skin) instanceof PlayerRenderer playerRenderer) {
                 playerRenderer.addLayer(new KikanSpecialLayer(playerRenderer, event.getEntityModels()));
             }
         }

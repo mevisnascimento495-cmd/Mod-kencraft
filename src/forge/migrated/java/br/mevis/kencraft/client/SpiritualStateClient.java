@@ -14,7 +14,7 @@ public final class SpiritualStateClient {
     @SubscribeEvent
     public static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) {
-            PlayerRenderer renderer = event.getSkin(skin);
+            PlayerRenderer renderer = event.getPlayerSkin(skin);
             if (renderer != null) {
                 renderer.addLayer(new JioAuraLayer(renderer, event.getEntityModels()));
             }
