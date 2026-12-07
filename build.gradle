@@ -108,7 +108,6 @@ tasks.register('prepareForgeMigrationSources') {
             include '**/*.java'
         }.files.each { source ->
             def relative = migratedSourceDir.toPath().relativize(source.toPath()).toString()
-            if (source.name == 'KatanaComumItem.java') return
             def target = new File(outputDir, relative)
             target.parentFile.mkdirs()
             String code = source.getText('UTF-8')
@@ -212,14 +211,6 @@ tasks.register('prepareForgeMigrationSources') {
 
             code = code.replaceAll(/(?m)(public\s+static\s+void\s+\w+\([^)]*TickEvent\.(?:Player|Server|Client)TickEvent\s+(\w+)[^)]*\)\s*\{)/, '$1\n        if ($2.phase != TickEvent.Phase.END) return;')
             code = rewritePlayerTickEntityAccess(code)
-            if (relative.endsWith('/KenCraftItems.java')) {
-                code = code.replaceAll(/(?s)public static final RegistryObject<KatanaComumItem>\s+KATANA_COMUM\s*=\s*.*?;\s*/, '')
-            }
-            if (relative.endsWith('/StructureLoot.java')) {
-                code = code.replace('                stack(KenCraftItems.ARF_UNIFORM_CHESTPLATE.get(),i==0?1:0),\n                stack(KenCraftItems.KATANA_COMUM.get(),i==0 && RandomSource.create().nextFloat() < 0.30F ? 1 : 0));',
-                        '                stack(KenCraftItems.ARF_UNIFORM_CHESTPLATE.get(),i==0?1:0));')
-                code = code.replace('import net.minecraft.util.RandomSource;\n', '')
-            }
             if (relative.endsWith('/ArtifactShopMenu.java')) {
                 code = '''package br.mevis.kencraft.menu;
 
