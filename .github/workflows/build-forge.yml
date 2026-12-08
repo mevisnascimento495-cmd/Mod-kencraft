@@ -157,11 +157,31 @@ jobs:
               "assets/kencraft/lang/pt_br.json",
           ]
 
+          # Require every PNG asset in the original resource tree and each
+          # standalone skin generated from src/main/skins/*.png.b64.
+          texture_root = Path("src/main/resources/assets/kencraft/textures")
+          required_textures = [
+              "assets/kencraft/" + str(path.relative_to(Path("src/main/resources/assets/kencraft")))
+              for path in sorted(texture_root.rglob("*.png"))
+          ]
+          for skin_source in sorted(Path("src/main/skins").rglob("*.png.b64")):
+              skin_name = skin_source.name[:-4]
+              required_textures.append(f"assets/kencraft/textures/entity/{skin_name}")
+          required.extend(required_textures)
+
           with zipfile.ZipFile(jar) as archive:
               names = set(archive.namelist())
               missing = [name for name in required if name not in names]
               if missing:
                   raise SystemExit("Arquivos ausentes do JAR: " + ", ".join(missing))
+
+              png_signature = b"\\x89PNG\\r\\n\\x1a\\n"
+              invalid_textures = [
+                  path for path in required_textures
+                  if not archive.read(path).startswith(png_signature)
+              ]
+              if invalid_textures:
+                  raise SystemExit("Texturas PNG inválidas no JAR: " + ", ".join(invalid_textures))
 
               if "META-INF/neoforge.mods.toml" in names:
                   raise SystemExit("O JAR Forge não pode carregar metadados NeoForge.")
