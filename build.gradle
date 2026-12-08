@@ -101,15 +101,31 @@ def generatedForgeSources = layout.buildDirectory.dir('generated/sources/forge/m
 
 tasks.register('decodeKenCraftSkins') {
     inputs.dir(skinSourceDir)
+    inputs.dir(file('src/main/resources/assets'))
     outputs.dir(generatedSkinResources)
     doLast {
         def outputDir = generatedSkinResources.get().asFile
         delete(outputDir)
+
+        // Decode standalone entity skins stored outside the normal resource tree.
         fileTree(skinSourceDir).matching {
             include '**/*.png.b64'
         }.files.each { source ->
             def imageName = source.name.substring(0, source.name.length() - 4)
             def target = new File(outputDir, "assets/kencraft/textures/entity/" + imageName)
+            target.parentFile.mkdirs()
+            target.bytes = java.util.Base64.getMimeDecoder().decode(source.text)
+        }
+
+        // Restore PNG assets that were committed as Base64 text to keep binary
+        // files out of source control. Preserve their exact resource paths.
+        def resourceRoot = file('src/main/resources')
+        fileTree(file('src/main/resources/assets')).matching {
+            include '**/*.png.b64'
+        }.files.each { source ->
+            def relative = resourceRoot.toPath().relativize(source.toPath()).toString()
+            def targetPath = relative.substring(0, relative.length() - 4)
+            def target = new File(outputDir, targetPath)
             target.parentFile.mkdirs()
             target.bytes = java.util.Base64.getMimeDecoder().decode(source.text)
         }
