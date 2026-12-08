@@ -175,13 +175,46 @@ jobs:
               if missing:
                   raise SystemExit("Arquivos ausentes do JAR: " + ", ".join(missing))
 
-              png_signature = b"\x89PNG\r\n\x1a\n"
+              import struct
+              import zlib
+
+              def valid_png(data):
+                  if not data.startswith(bytes([137, 80, 78, 71, 13, 10, 26, 10])):
+                      return False
+                  offset = 8
+                  idat = bytearray()
+                  saw_iend = False
+                  while offset + 12 <= len(data):
+                      length = struct.unpack(">I", data[offset:offset + 4])[0]
+                      chunk_type = data[offset + 4:offset + 8]
+                      end = offset + 12 + length
+                      if end > len(data):
+                          return False
+                      chunk_data = data[offset + 8:offset + 8 + length]
+                      expected_crc = struct.unpack(">I", data[offset + 8 + length:end])[0]
+                      if (zlib.crc32(chunk_type + chunk_data) & 0xffffffff) != expected_crc:
+                          return False
+                      if chunk_type == b"IDAT":
+                          idat.extend(chunk_data)
+                      if chunk_type == b"IEND":
+                          saw_iend = True
+                          offset = end
+                          break
+                      offset = end
+                  if not saw_iend or offset != len(data) or not idat:
+                      return False
+                  try:
+                      zlib.decompress(bytes(idat))
+                  except zlib.error:
+                      return False
+                  return True
+
               invalid_textures = [
                   path for path in required_textures
-                  if not archive.read(path).startswith(png_signature)
+                  if not valid_png(archive.read(path))
               ]
               if invalid_textures:
-                  raise SystemExit("Texturas PNG inválidas no JAR: " + ", ".join(invalid_textures))
+                  raise SystemExit("Texturas PNG corrompidas no JAR: " + ", ".join(invalid_textures))
 
               if "META-INF/neoforge.mods.toml" in names:
                   raise SystemExit("O JAR Forge não pode carregar metadados NeoForge.")
