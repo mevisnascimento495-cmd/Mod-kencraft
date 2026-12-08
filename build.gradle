@@ -101,33 +101,30 @@ def generatedForgeSources = layout.buildDirectory.dir('generated/sources/forge/m
 
 tasks.register('decodeKenCraftSkins') {
     inputs.dir(skinSourceDir)
-    inputs.dir(file('src/main/resources/assets'))
     outputs.dir(generatedSkinResources)
     doLast {
         def outputDir = generatedSkinResources.get().asFile
         delete(outputDir)
 
-        // Decode standalone entity skins stored outside the normal resource tree.
+        // Only the standalone Kenki Senko and Mitso skins live in this source
+        // directory. The normal assets directory already contains the real
+        // PNG files; legacy *.png.b64 files there are backups/fragments and
+        // must not be decoded as independent images.
         fileTree(skinSourceDir).matching {
             include '**/*.png.b64'
         }.files.each { source ->
+            byte[] decoded = java.util.Base64.getMimeDecoder().decode(source.getText('UTF-8'))
+            def pngSignature = decoded.length >= 8
+                    ? decoded.take(8).collect { String.format('%02X', it & 0xFF) }.join()
+                    : ''
+            if (pngSignature != '89504E470D0A1A0A') {
+                throw new GradleException("Invalid PNG data in encoded skin: " + source)
+            }
+
             def imageName = source.name.substring(0, source.name.length() - 4)
             def target = new File(outputDir, "assets/kencraft/textures/entity/" + imageName)
             target.parentFile.mkdirs()
-            target.bytes = java.util.Base64.getMimeDecoder().decode(source.text)
-        }
-
-        // Restore PNG assets that were committed as Base64 text to keep binary
-        // files out of source control. Preserve their exact resource paths.
-        def resourceRoot = file('src/main/resources')
-        fileTree(file('src/main/resources/assets')).matching {
-            include '**/*.png.b64'
-        }.files.each { source ->
-            def relative = resourceRoot.toPath().relativize(source.toPath()).toString()
-            def targetPath = relative.substring(0, relative.length() - 4)
-            def target = new File(outputDir, targetPath)
-            target.parentFile.mkdirs()
-            target.bytes = java.util.Base64.getMimeDecoder().decode(source.text)
+            target.bytes = decoded
         }
     }
 }
@@ -260,6 +257,8 @@ sourceSets {
             srcDirs = ['src/main/resources', 'src/forge/resources']
             srcDir(generatedSkinResources)
             exclude 'META-INF/neoforge.mods.toml'
+            exclude '**/*.png.b64'
+            exclude '**/rinka_chunks/**'
         }
     }
 }
