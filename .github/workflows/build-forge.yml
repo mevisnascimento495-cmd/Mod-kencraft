@@ -175,7 +175,7 @@ jobs:
               if missing:
                   raise SystemExit("Arquivos ausentes do JAR: " + ", ".join(missing))
 
-              png_signature = b"\\x89PNG\\r\\n\\x1a\\n"
+              png_signature = b"\x89PNG\r\n\x1a\n"
               invalid_textures = [
                   path for path in required_textures
                   if not archive.read(path).startswith(png_signature)
