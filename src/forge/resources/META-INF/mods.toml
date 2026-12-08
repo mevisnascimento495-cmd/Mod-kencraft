@@ -30,9 +30,3 @@ versionRange="[1.21.1,1.22)"
 ordering="NONE"
 side="BOTH"
 
-[[dependencies.${mod_id}]]
-modId="playeranimator"
-mandatory=true
-versionRange="[2.0.4,)"
-ordering="AFTER"
-side="CLIENT"

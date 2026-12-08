@@ -78,10 +78,19 @@ repositories {
     }
 }
 
+configurations {
+    playerAnimatorLibrary {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
+    compileOnly.extendsFrom(playerAnimatorLibrary)
+}
+
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
     implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
-    implementation fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${player_anim_version}")
+    playerAnimatorLibrary fg.deobf("dev.kosmx.player-anim:player-animation-lib-forge:${player_anim_version}")
     compileOnly 'org.spongepowered:mixin:0.8.5'
 }
 
@@ -229,7 +238,7 @@ sourceSets {
     main {
         java {
             // Forge implementation is built independently from the archived NeoForge source.
-            srcDirs = [generatedForgeSources]
+            srcDirs = [generatedForgeSources, 'src/forge/playeranimator/java']
         }
         resources {
             srcDirs = ['src/main/resources', 'src/forge/resources']
@@ -272,8 +281,24 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar {
+    // Embed Player Animator's common runtime; the loader-specific bootstrap is
+    // replaced by Forge sources below.
+    from({
+        configurations.playerAnimatorLibrary.collect { dependency ->
+            dependency.isDirectory() ? dependency : zipTree(dependency)
+        }
+    }) {
+        exclude 'META-INF/MANIFEST.MF'
+        exclude 'META-INF/neoforge.mods.toml'
+        exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA'
+        exclude 'dev/kosmx/playerAnim/forge/ForgeClientEvent.class'
+        exclude 'dev/kosmx/playerAnim/impl/neoforge/HelperImpl.class'
+        exclude 'dev/kosmx/playerAnim/minecraftApi/PlayerAnimationAccess*.class'
+        exclude 'dev/kosmx/playerAnim/minecraftApi/PlayerAnimationRegistry.class'
+    }
+
     manifest {
-        attributes(['MixinConfigs': 'kencraft.mixins.json'])
+        attributes(['MixinConfigs': 'kencraft.mixins.json,playerAnimator-common.mixins.json'])
     }
 }
 
@@ -332,4 +357,81 @@ tasks.register('verifyForgeMigrationSources') {
 
 tasks.named('compileJava').configure {
     dependsOn tasks.named('verifyForgeMigrationSources')
+}
+
+
+// Validate the embedded Player Animator payload and reject NeoForge class references.
+tasks.register('verifyPlayerAnimatorForgePort') {
+    dependsOn tasks.named('jar')
+
+    doLast {
+        def jarFile = tasks.named('jar').get().archiveFile.get().asFile
+        def archive = new java.util.zip.ZipFile(jarFile)
+        try {
+            def requiredEntries = [
+                'dev/kosmx/playerAnim/api/layered/ModifierLayer.class',
+                'dev/kosmx/playerAnim/minecraftApi/PlayerAnimationAccess.class',
+                'dev/kosmx/playerAnim/minecraftApi/PlayerAnimationRegistry.class',
+                'dev/kosmx/playerAnim/forge/ForgeClientEvent.class',
+                'dev/kosmx/playerAnim/impl/neoforge/HelperImpl.class',
+                'playerAnimator-common.mixins.json',
+                'META-INF/accesstransformer.cfg',
+                'META-INF/licenses/PLAYER-ANIMATOR-MIT.txt'
+            ]
+            def missingEntries = requiredEntries.findAll { archive.getEntry(it) == null }
+            if (!missingEntries.isEmpty()) {
+                throw new GradleException('Embedded Player Animator files are missing: ' + missingEntries.join(', '))
+            }
+
+            if (archive.getEntry('META-INF/neoforge.mods.toml') != null) {
+                throw new GradleException('NeoForge metadata must not be shipped in the Forge KenCraft JAR.')
+            }
+
+            def manifestEntry = archive.getEntry('META-INF/MANIFEST.MF')
+            if (manifestEntry == null) {
+                throw new GradleException('KenCraft JAR manifest is missing.')
+            }
+            def manifestStream = archive.getInputStream(manifestEntry)
+            def manifest
+            try {
+                manifest = new java.util.jar.Manifest(manifestStream)
+            } finally {
+                manifestStream.close()
+            }
+            def mixinConfigs = (manifest.mainAttributes.getValue('MixinConfigs') ?: '')
+                    .split(',').collect { it.trim() }
+            if (!mixinConfigs.contains('playerAnimator-common.mixins.json')) {
+                throw new GradleException('Player Animator mixin config is not registered in the JAR manifest.')
+            }
+
+            def neoForgeReferences = []
+            archive.entries().each { entry ->
+                if (!entry.isDirectory() && entry.name.endsWith('.class')) {
+                    def input = archive.getInputStream(entry)
+                    def bytes
+                    try {
+                        bytes = input.bytes
+                    } finally {
+                        input.close()
+                    }
+                    def constants = new String(bytes, 'ISO-8859-1')
+                    if (constants.contains('net/neoforged/') || constants.contains('net.neoforged.')) {
+                        neoForgeReferences.add(entry.name)
+                    }
+                }
+            }
+            if (!neoForgeReferences.isEmpty()) {
+                throw new GradleException('NeoForge class references remain in KenCraft JAR: ' +
+                        neoForgeReferences.join(', '))
+            }
+
+            logger.lifecycle('Player Animator Forge port verified: API, Forge bridge, mixins, AT and MIT notice.')
+        } finally {
+            archive.close()
+        }
+    }
+}
+
+tasks.named('build').configure {
+    dependsOn tasks.named('verifyPlayerAnimatorForgePort')
 }

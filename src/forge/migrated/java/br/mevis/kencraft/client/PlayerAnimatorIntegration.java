@@ -21,7 +21,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
  *
  * Player Animator layers are created for every client player. Other KenCraft
  * systems can then play or stop a resource from
- * assets/kencraft/player_animation/<name>.json without touching PlayerModel.
+ * assets/kencraft/player_animations/<name>.json without touching PlayerModel.
  *
  * GeckoLib remains responsible for animated entities, NPCs, Geo models and
  * Kikan/technique models.
