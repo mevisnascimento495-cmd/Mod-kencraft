@@ -182,13 +182,54 @@ jobs:
               for item_model in katana_model_paths:
                   json.loads(archive.read(item_model).decode("utf-8"))
 
-          # Validate PlayerAnimator's Forge dependency and client adapter.
+          # Validate the embedded Player Animator Forge port and client adapter.
           with zipfile.ZipFile(jar) as archive:
               metadata = archive.read("META-INF/mods.toml").decode("utf-8").lower()
-              if 'modid="playeranimator"' not in metadata:
-                  raise SystemExit("PlayerAnimator is not declared as a client dependency.")
-              if "br/mevis/kencraft/client/PlayerAnimatorIntegration.class" not in names:
-                  raise SystemExit("PlayerAnimatorIntegration.class is missing from the Forge JAR.")
+              if 'modid="playeranimator"' in metadata:
+                  raise SystemExit("PlayerAnimator must be embedded; do not require the NeoForge mod as a dependency.")
+
+              required_player_animator_files = [
+                  "dev/kosmx/playerAnim/api/layered/ModifierLayer.class",
+                  "dev/kosmx/playerAnim/minecraftApi/PlayerAnimationAccess.class",
+                  "dev/kosmx/playerAnim/minecraftApi/PlayerAnimationRegistry.class",
+                  "dev/kosmx/playerAnim/forge/ForgeClientEvent.class",
+                  "dev/kosmx/playerAnim/impl/neoforge/HelperImpl.class",
+                  "playerAnimator-common.mixins.json",
+                  "META-INF/accesstransformer.cfg",
+                  "META-INF/licenses/PLAYER-ANIMATOR-MIT.txt",
+                  "br/mevis/kencraft/client/PlayerAnimatorIntegration.class",
+              ]
+              missing_player_animator_files = [
+                  path for path in required_player_animator_files if path not in names
+              ]
+              if missing_player_animator_files:
+                  raise SystemExit(
+                      "Embedded Player Animator Forge files are missing: "
+                      + ", ".join(missing_player_animator_files)
+                  )
+
+              if "META-INF/neoforge.mods.toml" in names:
+                  raise SystemExit("The Forge JAR must not contain NeoForge metadata.")
+
+              manifest = archive.read("META-INF/MANIFEST.MF").decode("utf-8")
+              if "playerAnimator-common.mixins.json" not in manifest:
+                  raise SystemExit("Player Animator mixin configuration is not registered in the JAR manifest.")
+
+              player_animator_mixins = json.loads(
+                  archive.read("playerAnimator-common.mixins.json").decode("utf-8")
+              )
+              if "PlayerModelMixin" not in player_animator_mixins.get("client", []):
+                  raise SystemExit("Player Animator client mixins are missing from the embedded config.")
+
+              neo_forge_classes = []
+              for path in names:
+                  if path.endswith(".class"):
+                      if b"net/neoforged/" in archive.read(path):
+                          neo_forge_classes.append(path)
+              if neo_forge_classes:
+                  raise SystemExit(
+                      "NeoForge bytecode references remain: " + ", ".join(sorted(neo_forge_classes))
+                  )
 
               animation_contracts = {
                   "assets/kencraft/player_animations/locomotion.json": {"player_walk", "player_run"},
