@@ -28,6 +28,8 @@ public final class KenCraftEntityRenderers {
  private static final ResourceLocation INTERIOR_SPIRIT_KING_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/interior_spirit_king_of_lies.png");
  private KenCraftEntityRenderers(){}
  @SubscribeEvent public static void registerRenderers(EntityRenderersEvent.RegisterRenderers e){
+  e.registerEntityRenderer(KenCraftEntities.ONOKI.get(),OnokiRenderer::new);
+  e.registerEntityRenderer(KenCraftEntities.AKIO_GINSHO.get(),AkioGinshoRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RINKA.get(),RinkaRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RANK_C_RINKA.get(),RankCRinkaRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RINKA_HUNGRY.get(),RinkaHungryRenderer::new);

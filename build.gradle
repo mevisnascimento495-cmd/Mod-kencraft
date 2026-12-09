@@ -441,6 +441,23 @@ tasks.register('verifyPlayerAnimatorForgePort') {
     }
 }
 
+
+// Validate the NPC skin files that must be packaged in the runtime JAR.
+tasks.register('verifyNpcSkinAssets') {
+    dependsOn tasks.named('processResources')
+    doLast {
+        def textureRoot = layout.buildDirectory.dir('resources/main/assets/kencraft/textures/entity').get().asFile
+        ['onoki.png', 'akio_ginsho.png', 'rinka_hungry.png'].each { textureName ->
+            def textureFile = new File(textureRoot, textureName)
+            if (!textureFile.isFile()) throw new GradleException("Required NPC skin was not packaged: " + textureFile)
+            def image = javax.imageio.ImageIO.read(textureFile)
+            if (image == null || image.width != 64 || image.height != 64) throw new GradleException("NPC skin must be a readable 64x64 PNG: " + textureFile)
+        }
+        logger.lifecycle('NPC skin assets verified: Onoki, Akio Ginsho, and Rinka Hungry (64x64).')
+    }
+}
+tasks.named('jar').configure { dependsOn tasks.named('verifyNpcSkinAssets') }
+
 tasks.named('build').configure {
     dependsOn tasks.named('verifyPlayerAnimatorForgePort')
 }
