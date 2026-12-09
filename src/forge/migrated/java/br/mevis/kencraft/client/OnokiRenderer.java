@@ -1,5 +1,6 @@
 package br.mevis.kencraft.client;
 
+import br.mevis.kencraft.KenCraft;
 import br.mevis.kencraft.entity.OnokiEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
