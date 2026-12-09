@@ -216,6 +216,38 @@ jobs:
               if invalid_textures:
                   raise SystemExit("Texturas PNG corrompidas no JAR: " + ", ".join(invalid_textures))
 
+              # Keep each custom model tied to an atlas with matching UV dimensions.
+              expected_texture_dimensions = {
+                  "assets/kencraft/textures/entity/kikan_rework.png": (128, 128),
+                  "assets/kencraft/textures/entity/kikan_crocodile.png": (128, 128),
+                  "assets/kencraft/textures/entity/kikan_special.png": (64, 64),
+                  "assets/kencraft/textures/entity/kikan_lizard.png": (64, 64),
+                  "assets/kencraft/textures/entity/aodai_snake.png": (32, 32),
+                  "assets/kencraft/textures/entity/kenki_senko.png": (64, 64),
+                  "assets/kencraft/textures/entity/mitso.png": (64, 64),
+              }
+              for texture_path, expected_size in expected_texture_dimensions.items():
+                  image_data = archive.read(texture_path)
+                  actual_size = struct.unpack(">II", image_data[16:24])
+                  if actual_size != expected_size:
+                      raise SystemExit(
+                          f"Atlas dimension mismatch: {texture_path} -> {actual_size}, expected {expected_size}"
+                      )
+
+              client_source_root = Path("src/forge/migrated/java/br/mevis/kencraft/client")
+              kikan_model_source = (client_source_root / "KikanModel.java").read_text(encoding="utf-8")
+              special_model_source = (client_source_root / "KikanSpecialModel.java").read_text(encoding="utf-8")
+              renderer_source = (client_source_root / "KenCraftEntityRenderers.java").read_text(encoding="utf-8")
+              player_layer_source = (client_source_root / "KikanLayer.java").read_text(encoding="utf-8")
+              if "LayerDefinition.create(mesh, 128, 128)" not in kikan_model_source:
+                  raise SystemExit("KikanModel atlas dimensions changed; update the atlas validation.")
+              if "LayerDefinition.create(mesh, 64, 64)" not in special_model_source:
+                  raise SystemExit("KikanSpecialModel atlas dimensions changed; update the atlas validation.")
+              if "textures/entity/kikan.png" in renderer_source:
+                  raise SystemExit("A KikanModel overlay still points to the obsolete 32x32 kikan.png atlas.")
+              if "KIKAN_MODEL_TEXTURE" not in renderer_source or "KenCraftEntityRenderers.KIKAN_MODEL_TEXTURE" not in player_layer_source:
+                  raise SystemExit("Player and NPC Kikan layers must share the same 128x128 Kikan atlas.")
+
               if "META-INF/neoforge.mods.toml" in names:
                   raise SystemExit("O JAR Forge não pode carregar metadados NeoForge.")
 

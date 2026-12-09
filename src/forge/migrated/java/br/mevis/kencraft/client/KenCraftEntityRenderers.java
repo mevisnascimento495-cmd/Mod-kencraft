@@ -18,6 +18,7 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
 @EventBusSubscriber(modid=KenCraft.MOD_ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
 public final class KenCraftEntityRenderers {
  public static final ModelLayerLocation KIKAN_LAYER=new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"kikan"),"main");
+ public static final ResourceLocation KIKAN_MODEL_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/kikan_rework.png");
  private static final ResourceLocation RINKA_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka.png");
  private static final ResourceLocation RANK_C_RINKA_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rank_c_rinka.png");
  private static final ResourceLocation RISHIN_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rishin_generated.png");
@@ -58,7 +59,7 @@ public final class KenCraftEntityRenderers {
   public ResourceLocation getTextureLocation(RinkaHungryEntity e){return ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka_hungry.png");}
  }
  private static final class RinkaHungryKikanLayer extends net.minecraft.client.renderer.entity.layers.RenderLayer<RinkaHungryEntity,HumanoidModel<RinkaHungryEntity>>{
-  private static final ResourceLocation TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/kikan.png");
+  private static final ResourceLocation TEXTURE=KIKAN_MODEL_TEXTURE;
   private final KikanModel model;
   RinkaHungryKikanLayer(net.minecraft.client.renderer.entity.RenderLayerParent<RinkaHungryEntity,HumanoidModel<RinkaHungryEntity>> parent,net.minecraft.client.model.geom.EntityModelSet set){super(parent);model=new KikanModel(set.bakeLayer(KIKAN_LAYER));}
   @Override public void render(com.mojang.blaze3d.vertex.PoseStack poseStack,net.minecraft.client.renderer.MultiBufferSource buffer,int light,RinkaHungryEntity entity,float limbSwing,float limbSwingAmount,float partialTick,float ageInTicks,float netHeadYaw,float headPitch){
@@ -72,7 +73,7 @@ public final class KenCraftEntityRenderers {
   public ResourceLocation getTextureLocation(RinkaRankBAkiraEntity e){return ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka_rank_b_akira.png");}
  }
  private static final class AkiraCrocodileTailLayer extends net.minecraft.client.renderer.entity.layers.RenderLayer<RinkaRankBAkiraEntity,HumanoidModel<RinkaRankBAkiraEntity>>{
-  private static final ResourceLocation TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/kikan.png");
+  private static final ResourceLocation TEXTURE=KIKAN_MODEL_TEXTURE;
   private final KikanModel model;
   AkiraCrocodileTailLayer(net.minecraft.client.renderer.entity.RenderLayerParent<RinkaRankBAkiraEntity,HumanoidModel<RinkaRankBAkiraEntity>> parent,net.minecraft.client.model.geom.EntityModelSet set){super(parent);model=new KikanModel(set.bakeLayer(KIKAN_LAYER));}
   @Override public void render(com.mojang.blaze3d.vertex.PoseStack poseStack,net.minecraft.client.renderer.MultiBufferSource buffer,int light,RinkaRankBAkiraEntity entity,float limbSwing,float limbSwingAmount,float partialTick,float ageInTicks,float netHeadYaw,float headPitch){
