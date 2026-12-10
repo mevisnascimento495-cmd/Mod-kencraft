@@ -17,8 +17,8 @@ import java.util.List;
 public final class ArtifactShopScreen extends AbstractContainerScreen<ArtifactShopMenu> {
     private static final int WIDTH = 420;
     private static final int HEIGHT = 208;
-    private static final int CARD_WIDTH = 78;
-    private static final int CARD_GAP = 82;
+    private static final int CARD_WIDTH = 96;
+    private static final int CARD_GAP = 101;
 
     public ArtifactShopScreen(ArtifactShopMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -33,11 +33,10 @@ public final class ArtifactShopScreen extends AbstractContainerScreen<ArtifactSh
         int left = (width - WIDTH) / 2;
         int top = (height - HEIGHT) / 2;
 
-        for (int offer = 0; offer < 5; offer++) {
+        for (int offer = 0; offer < 4; offer++) {
             int offerId = offer;
-            String price = offer == 0 ? "8 esmeraldas" : "5 esmeraldas";
             addRenderableWidget(Button.builder(
-                    Component.literal(price),
+                    Component.literal("5 esmeraldas"),
                     button -> buy(offerId)
             ).bounds(left + 6 + offer * CARD_GAP, top + 130, CARD_WIDTH, 22).build());
         }
@@ -71,21 +70,20 @@ public final class ArtifactShopScreen extends AbstractContainerScreen<ArtifactSh
 
         graphics.drawCenteredString(font, Component.literal("LOJA DE ARTEFATOS"),
                 width / 2, top + 15, 0xFFFFD66B);
-        graphics.drawCenteredString(font, Component.literal("Mercador • itens especiais"),
+        graphics.drawCenteredString(font, Component.literal("Mercador • itens especiais • 5 esmeraldas cada"),
                 width / 2, top + 29, 0xFFD0D5DD);
 
-        drawOffer(graphics, KenCraftItems.KATANA_COMUM.get(), "Katana Comum", left + 6, top);
-        drawOffer(graphics, KenCraftItems.SPIRIT_NECKLACE.get(), "Colar do Espírito", left + 6 + CARD_GAP, top);
-        drawOffer(graphics, KenCraftItems.VITALITY_RING.get(), "Anel da Vitalidade", left + 6 + CARD_GAP * 2, top);
-        drawOffer(graphics, KenCraftItems.PERCEPTION_AMULET.get(), "Amuleto da Percepção", left + 6 + CARD_GAP * 3, top);
-        drawOffer(graphics, KenCraftItems.PARADISE_FRAGMENT.get(), "Fragmento do Paraíso", left + 6 + CARD_GAP * 4, top);
+        drawOffer(graphics, KenCraftItems.SPIRIT_NECKLACE.get(), "Colar do Espírito", left + 6, top);
+        drawOffer(graphics, KenCraftItems.VITALITY_RING.get(), "Anel da Vitalidade", left + 6 + CARD_GAP, top);
+        drawOffer(graphics, KenCraftItems.PERCEPTION_AMULET.get(), "Amuleto da Percepção", left + 6 + CARD_GAP * 2, top);
+        drawOffer(graphics, KenCraftItems.PARADISE_FRAGMENT.get(), "Fragmento do Paraíso", left + 6 + CARD_GAP * 3, top);
     }
 
     private void drawOffer(GuiGraphics graphics, Item item, String name, int x, int top) {
         graphics.fill(x, top + 48, x + CARD_WIDTH, top + 160, 0xCC11141A);
-        graphics.renderItem(new ItemStack(item), x + 31, top + 54);
+        graphics.renderItem(new ItemStack(item), x + 40, top + 54);
 
-        List<FormattedCharSequence> lines = font.split(Component.literal(name), CARD_WIDTH - 4);
+        List<FormattedCharSequence> lines = font.split(Component.literal(name), CARD_WIDTH - 6);
         int lineCount = Math.min(2, lines.size());
         for (int line = 0; line < lineCount; line++) {
             graphics.drawCenteredString(font, lines.get(line),
