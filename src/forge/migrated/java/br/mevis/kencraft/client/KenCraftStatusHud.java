@@ -21,8 +21,13 @@ public final class KenCraftStatusHud {
     private static final int LINE_HEIGHT = 13;
     private static final int MIN_WIDTH = 188;
     private static final int BAR_HEIGHT = 4;
+    private static boolean visible = true;
 
     private KenCraftStatusHud() {}
+
+    public static void toggleVisibility() {
+        visible = !visible;
+    }
 
     @SubscribeEvent
     public static void addLayers(AddGuiOverlayLayersEvent event) {
@@ -34,7 +39,7 @@ public final class KenCraftStatusHud {
 
     private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.options.hideGui) {
+        if (!visible || minecraft.player == null || minecraft.options.hideGui) {
             return;
         }
 

@@ -53,6 +53,10 @@ public final class KenCraftClientEvents {
         }
         if (minecraft.player == null) return;
 
+        if (minecraft.screen == null && KenCraftClient.TOGGLE_STATUS_HUD.consumeClick()) {
+            KenCraftStatusHud.toggleVisibility();
+        }
+
         boolean active = minecraft.player.getData(ModAttachments.KIKAKOGOU_STATE).active();
         if (active && minecraft.screen != null) minecraft.setScreen(null);
 
