@@ -1,6 +1,7 @@
 package br.mevis.kencraft.mixin;
 
 import br.mevis.kencraft.client.JioPlayerAnimator;
+import br.mevis.kencraft.client.KatanaCombatAnimations;
 import br.mevis.kencraft.client.PlayerLocomotionAnimations;
 import br.mevis.kencraft.client.UnarmedCombatAnimations;
 import br.mevis.kencraft.data.JioAnimationData;
@@ -30,5 +31,6 @@ public abstract class PlayerModelMixin<T extends LivingEntity> {
         JioPlayerAnimator.apply(model, player, animation, player.level().getGameTime());
 
         UnarmedCombatAnimations.apply(model, player, ageInTicks);
+        KatanaCombatAnimations.apply(model, player, ageInTicks);
     }
 }
