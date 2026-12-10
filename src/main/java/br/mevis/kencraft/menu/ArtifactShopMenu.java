@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public final class ArtifactShopMenu extends AbstractContainerMenu {
-    private static final int KATANA_PRICE = 8;
     private static final int ARTIFACT_PRICE = 5;
 
     public ArtifactShopMenu(int id, Inventory inv) {
@@ -34,32 +33,15 @@ public final class ArtifactShopMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int id) {
-        if (!(player instanceof ServerPlayer sp)) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
             return false;
         }
 
-        // Existing Katana Comum offer is kept at its previous price and behavior.
-        if (id == 0) {
-            if (!takeEmeralds(sp, KATANA_PRICE)) {
-                sp.sendSystemMessage(Component.literal(
-                        "§cVocê precisa de " + KATANA_PRICE + " esmeraldas."
-                ));
-                return false;
-            }
-
-            ItemStack item = new ItemStack(KenCraftItems.KATANA_COMUM.get());
-            sp.getInventory().placeItemBackInInventory(item);
-            sp.sendSystemMessage(Component.literal(
-                    "§aCompra concluída: " + item.getHoverName().getString() + "."
-            ));
-            return true;
-        }
-
         ItemStack artifact = switch (id) {
-            case 1 -> new ItemStack(KenCraftItems.SPIRIT_NECKLACE.get());
-            case 2 -> new ItemStack(KenCraftItems.VITALITY_RING.get());
-            case 3 -> new ItemStack(KenCraftItems.PERCEPTION_AMULET.get());
-            case 4 -> new ItemStack(KenCraftItems.PARADISE_FRAGMENT.get());
+            case 0 -> new ItemStack(KenCraftItems.SPIRIT_NECKLACE.get());
+            case 1 -> new ItemStack(KenCraftItems.VITALITY_RING.get());
+            case 2 -> new ItemStack(KenCraftItems.PERCEPTION_AMULET.get());
+            case 3 -> new ItemStack(KenCraftItems.PARADISE_FRAGMENT.get());
             default -> ItemStack.EMPTY;
         };
 
@@ -67,15 +49,15 @@ public final class ArtifactShopMenu extends AbstractContainerMenu {
             return false;
         }
 
-        if (!takeEmeralds(sp, ARTIFACT_PRICE)) {
-            sp.sendSystemMessage(Component.literal(
+        if (!takeEmeralds(serverPlayer, ARTIFACT_PRICE)) {
+            serverPlayer.sendSystemMessage(Component.literal(
                     "§cVocê precisa de " + ARTIFACT_PRICE + " esmeraldas."
             ));
             return false;
         }
 
-        sp.getInventory().placeItemBackInInventory(artifact);
-        sp.sendSystemMessage(Component.literal(
+        serverPlayer.getInventory().placeItemBackInInventory(artifact);
+        serverPlayer.sendSystemMessage(Component.literal(
                 "§aCompra concluída: " + artifact.getHoverName().getString() + "."
         ));
         return true;
