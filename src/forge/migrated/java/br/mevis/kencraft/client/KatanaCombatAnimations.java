@@ -4,12 +4,13 @@ import br.mevis.kencraft.data.JioAnimationData;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.item.KenCraftItems;
 import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Katana-only full-body swing pose. This changes presentation only:
- * vanilla item use, hit detection, damage and attack cooldown remain untouched.
+ * Adds a Katana Comum swing pose after the vanilla player pose.
+ * Combat calculations, attack cooldown and damage are left to Minecraft.
  */
 public final class KatanaCombatAnimations {
     private KatanaCombatAnimations() {
@@ -25,6 +26,7 @@ public final class KatanaCombatAnimations {
         long gameTime = player.level().getGameTime();
         JioAnimationData jio = player.getData(ModAttachments.JIO_ANIMATION);
         if (jio != null && jio.activeAt(gameTime)) return;
+
         if (player.getData(ModAttachments.KIKAN_ANIMATION).activeAt(gameTime)
                 || player.getData(ModAttachments.KIKAKOGOU_STATE).active()) {
             return;
@@ -34,29 +36,26 @@ public final class KatanaCombatAnimations {
         float progress = clamp(player.getAttackAnim(partialTick));
         if (progress <= 0.001F) return;
 
-        // A compact wind-up, diagonal cut and controlled recovery.
-        float windUp = 1.0F - smoothStep(0.05F, 0.34F, progress);
-        float cut = smoothStep(0.12F, 0.48F, progress)
-                * (1.0F - smoothStep(0.68F, 1.0F, progress));
+        float windUp = 1.0F - smoothStep(0.04F, 0.30F, progress);
+        float strike = smoothStep(0.12F, 0.46F, progress)
+                * (1.0F - smoothStep(0.66F, 0.96F, progress));
         float recovery = smoothStep(0.62F, 1.0F, progress);
 
-        boolean right = player.getMainArm() == HumanoidArm.RIGHT;
-        var weaponArm = right ? model.rightArm : model.leftArm;
-        var supportArm = right ? model.leftArm : model.rightArm;
+        boolean rightHanded = player.getMainArm() == HumanoidArm.RIGHT;
+        ModelPart weaponArm = rightHanded ? model.rightArm : model.leftArm;
 
-        weaponArm.xRot += 0.28F * windUp - 0.92F * cut + 0.34F * recovery;
-        weaponArm.yRot += (right ? -1.0F : 1.0F) * (0.12F * windUp + 0.24F * cut);
-        weaponArm.zRot += (right ? -1.0F : 1.0F) * (0.08F * windUp - 0.16F * cut);
+        weaponArm.xRot += 0.24F * windUp - 0.88F * strike + 0.30F * recovery;
+        weaponArm.yRot += (rightHanded ? -1.0F : 1.0F)
+                * (0.10F * windUp + 0.20F * strike);
+        weaponArm.zRot += (rightHanded ? -1.0F : 1.0F)
+                * (0.06F * windUp - 0.13F * strike);
 
-        supportArm.xRot -= 0.18F * cut;
-        supportArm.zRot += (right ? 1.0F : -1.0F) * 0.10F * cut;
-
-        model.body.yRot += (right ? -1.0F : 1.0F) * 0.14F * cut;
-        model.body.xRot -= 0.055F * cut;
+        model.body.yRot += (rightHanded ? -1.0F : 1.0F) * 0.12F * strike;
+        model.body.xRot -= 0.045F * strike;
     }
 
-    private static float smoothStep(float edge0, float edge1, float value) {
-        float t = clamp((value - edge0) / (edge1 - edge0));
+    private static float smoothStep(float start, float end, float value) {
+        float t = clamp((value - start) / (end - start));
         return t * t * (3.0F - 2.0F * t);
     }
 
