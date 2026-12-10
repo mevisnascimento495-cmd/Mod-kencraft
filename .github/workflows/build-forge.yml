@@ -51,6 +51,7 @@ jobs:
 
           jar = jars[0]
           required = [
+              "pack.mcmeta",
               "META-INF/mods.toml",
               "META-INF/MANIFEST.MF",
               "kencraft.mixins.json",
@@ -157,6 +158,24 @@ jobs:
               "assets/kencraft/lang/pt_br.json",
           ]
 
+          # Validate and require every item model, not just a hand-picked subset.
+          item_model_root = Path("src/main/resources/assets/kencraft/models/item")
+          item_model_files = sorted(item_model_root.rglob("*.json"))
+          if not item_model_files:
+              raise SystemExit("Nenhum modelo de item encontrado na árvore de recursos.")
+          for item_model in item_model_files:
+              try:
+                  json.loads(item_model.read_text(encoding="utf-8"))
+              except Exception as error:
+                  raise SystemExit(f"JSON inválido em {item_model}: {error}")
+              relative = item_model.relative_to(Path("src/main/resources"))
+              required.append(relative.as_posix())
+
+          # Verify the source metadata declares the Minecraft 1.21.1 resource-pack format.
+          pack_metadata = json.loads(Path("src/main/resources/pack.mcmeta").read_text(encoding="utf-8"))
+          if pack_metadata.get("pack", {}).get("pack_format") != 34:
+              raise SystemExit("pack.mcmeta precisa declarar pack_format 34 para Minecraft 1.21.1.")
+
           # Require every PNG asset in the original resource tree and each
           # standalone skin generated from src/main/skins/*.png.b64.
           texture_root = Path("src/main/resources/assets/kencraft/textures")
@@ -174,6 +193,10 @@ jobs:
               missing = [name for name in required if name not in names]
               if missing:
                   raise SystemExit("Arquivos ausentes do JAR: " + ", ".join(missing))
+
+              packaged_metadata = json.loads(archive.read("pack.mcmeta").decode("utf-8"))
+              if packaged_metadata.get("pack", {}).get("pack_format") != 34:
+                  raise SystemExit("O JAR não contém pack.mcmeta válido para Minecraft 1.21.1.")
 
               import struct
               import zlib
