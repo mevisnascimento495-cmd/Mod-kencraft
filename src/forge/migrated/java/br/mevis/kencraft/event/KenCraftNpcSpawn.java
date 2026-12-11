@@ -21,14 +21,12 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class KenCraftNpcSpawn {
     private static final double ONOKI_CHANCE = 0.002D;
     private static final double RANK_C_CHANCE = 0.04D;
-    private static final double RINKA_CHANCE = 0.09D;
     private static final double RISHIN_CHANCE = 0.06D;
     private static final double AODAI_CHANCE = 0.06D;
     private static final double ARF_CHANCE = 0.12D;
     private static final double GENERAL_CHANCE = 0.03D;
 
     private static final int MAX_ONOKI = 1;
-    private static final int MAX_NIGHT_RINKA = 4;
     private static final int MAX_RANK_C = 2;
     private static final int MAX_RISHIN = 3;
     private static final int MAX_AODAI = 1;
@@ -85,9 +83,8 @@ public final class KenCraftNpcSpawn {
         if (isNight(level)) {
             if (roll < RANK_C_CHANCE) {
                 AABB nearby = nearbyBounds(player);
-                int r = count(level, nearby, RinkaEntity.class);
                 int c = count(level, nearby, RankCRinkaEntity.class);
-                if (c < MAX_RANK_C && r + c < MAX_NIGHT_RINKA) {
+                if (c < MAX_RANK_C) {
                     spawn(level, cp, KenCraftEntities.RANK_C_RINKA.get());
                     return;
                 }
@@ -101,14 +98,6 @@ public final class KenCraftNpcSpawn {
                 }
             }
 
-            if (roll < RANK_C_CHANCE + RISHIN_CHANCE + RINKA_CHANCE) {
-                AABB nearby = nearbyBounds(player);
-                int r = count(level, nearby, RinkaEntity.class);
-                int c = count(level, nearby, RankCRinkaEntity.class);
-                if (r + c < MAX_NIGHT_RINKA) {
-                    spawn(level, cp, KenCraftEntities.RINKA.get());
-                }
-            }
             return;
         }
 
