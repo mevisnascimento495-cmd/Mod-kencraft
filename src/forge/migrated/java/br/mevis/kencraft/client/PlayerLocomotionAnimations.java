@@ -1,77 +1,98 @@
 package br.mevis.kencraft.client;
 
-import br.mevis.kencraft.data.JioAnimationData;
-import br.mevis.kencraft.data.ModAttachments;
-import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 
-/** Full-body walk/run keyframes applied after the vanilla player pose. */
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Locomotion animations for every rendered player, delegated to Player Animator.
+ * The dedicated layer is only changed when the desired clip changes, so loops
+ * are not restarted every render frame and combat/technique poses retain priority.
+ */
 public final class PlayerLocomotionAnimations {
+    private static final ResourceLocation WALK =
+            ResourceLocation.fromNamespaceAndPath("kencraft", "player_walk");
+    private static final ResourceLocation RUN =
+            ResourceLocation.fromNamespaceAndPath("kencraft", "player_run");
+
+    private static final double MIN_MOVEMENT_SQUARED = 0.0004D;
+    private static final Map<UUID, ResourceLocation> PLAYING = new HashMap<>();
+    private static ClientLevel trackedLevel;
+
     private PlayerLocomotionAnimations() {}
 
-    public static void apply(PlayerModel<?> model, Player player,
+    public static void apply(Player ignoredModelOwner, Player player,
                              float limbSwing, float limbSwingAmount, float ageInTicks) {
-        if (model == null || player == null || !player.isAlive()
-                || !player.onGround() || player.isPassenger() || player.isCrouching()
-                || player.isSwimming() || player.isFallFlying() || player.isUsingItem()) {
+        if (!(player instanceof AbstractClientPlayer clientPlayer)) return;
+
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientLevel level = minecraft.level;
+        if (level == null) {
+            PLAYING.clear();
+            trackedLevel = null;
             return;
+        }
+        if (trackedLevel != level) {
+            PLAYING.clear();
+            trackedLevel = level;
+        }
+
+        UUID id = player.getUUID();
+        ResourceLocation desired = getDesiredAnimation(player, limbSwingAmount);
+        ResourceLocation current = PLAYING.get(id);
+
+        if (desired == null) {
+            if (current != null) {
+                PlayerAnimatorIntegration.stop(clientPlayer);
+                PLAYING.remove(id);
+            }
+            return;
+        }
+        if (desired.equals(current)) return;
+
+        if (PlayerAnimatorIntegration.play(clientPlayer, desired)) {
+            PLAYING.put(id, desired);
+        } else {
+            PLAYING.remove(id);
+        }
+    }
+
+    private static ResourceLocation getDesiredAnimation(Player player, float limbSwingAmount) {
+        if (!player.isAlive() || !player.onGround() || player.isPassenger()
+                || player.isCrouching() || player.isSwimming() || player.isFallFlying()
+                || player.isUsingItem()) {
+            return null;
+        }
+
+        if (player.getDeltaMovement().horizontalDistanceSqr() <= MIN_MOVEMENT_SQUARED
+                || limbSwingAmount <= 0.025F) {
+            return null;
         }
 
         long gameTime = player.level().getGameTime();
-        JioAnimationData jio = player.getData(ModAttachments.JIO_ANIMATION);
-        if (jio != null && jio.activeAt(gameTime)) return;
-
-        if (player.getData(ModAttachments.KIKAN_ANIMATION).activeAt(gameTime)
-                || player.getData(ModAttachments.KIKAKOGOU_STATE).active()) {
-            return;
+        var jio = player.getData(br.mevis.kencraft.data.ModAttachments.JIO_ANIMATION);
+        if (jio != null && jio.activeAt(gameTime)) return null;
+        if (player.getData(br.mevis.kencraft.data.ModAttachments.KIKAN_ANIMATION).activeAt(gameTime)
+                || player.getData(br.mevis.kencraft.data.ModAttachments.KIKAKOGOU_STATE).active()) {
+            return null;
         }
 
         Minecraft minecraft = Minecraft.getInstance();
         if (player == minecraft.player
-                && (JioAnimationState.active() || KikanAnimationState.active())) {
-            return;
+                && (JioAnimationState.active() || KikanAnimationState.active()
+                || UnarmedCombatAnimations.isPlaying(player))) {
+            return null;
         }
-        if (UnarmedCombatAnimations.isPlaying(player)) return;
+        if (UnarmedCombatAnimations.isPlaying(player)) return null;
 
-        boolean sprinting = player.isSprinting();
-        float movement = Math.max(0.0F, Math.min(1.0F,
-                limbSwingAmount * (sprinting ? 1.45F : 1.35F)));
-        if (movement < 0.025F) return;
-
-        // Keep the custom keyframed gait clearly visible even at normal walking
-        // speeds, while retaining a smooth blend as movement starts and stops.
-        float animationWeight = Math.min(1.0F, 0.55F + movement * 0.65F);
-        String clip = sprinting ? "player_run" : "player_walk";
-        float phase = limbSwing * 0.6662F;
-        boolean animateArms = player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
-        if (!PlayerKeyframeAnimations.applyLoop(model, clip, phase, animationWeight, animateArms)) {
-            applyFallback(model, phase, movement, sprinting, animateArms);
-        }
-    }
-
-    private static void applyFallback(PlayerModel<?> model, float phase, float movement,
-                                      boolean sprinting, boolean animateArms) {
-        float stride = (float)Math.sin(phase);
-        float oppositeStride = (float)Math.sin(phase + Math.PI);
-        float legSwing = sprinting ? 1.55F : 0.90F;
-        float lean = sprinting ? 0.24F : 0.07F;
-
-        model.body.xRot += lean * movement;
-        model.body.yRot += stride * (sprinting ? 0.10F : 0.055F) * movement;
-        model.body.y += (float)Math.abs(Math.sin(phase * 2.0F))
-                * (sprinting ? 0.16F : 0.07F) * movement;
-        model.leftLeg.xRot = model.leftLeg.xRot * (1.0F - movement)
-                + stride * legSwing * movement;
-        model.rightLeg.xRot = model.rightLeg.xRot * (1.0F - movement)
-                + oppositeStride * legSwing * movement;
-
-        if (animateArms) {
-            float armSwing = sprinting ? 1.15F : 0.62F;
-            model.rightArm.xRot = model.rightArm.xRot * (1.0F - movement)
-                    + oppositeStride * armSwing * movement;
-            model.leftArm.xRot = model.leftArm.xRot * (1.0F - movement)
-                    + stride * armSwing * movement;
-        }
+        return player.isSprinting() ? RUN : WALK;
     }
 }
