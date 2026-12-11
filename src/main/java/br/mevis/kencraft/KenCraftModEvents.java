@@ -16,7 +16,6 @@ public final class KenCraftModEvents {
 
     @SubscribeEvent
     public static void createAttributes(EntityAttributeCreationEvent event) {
-        event.put(KenCraftEntities.RINKA.get(), RinkaEntity.createAttributes().build());
         event.put(KenCraftEntities.RANK_D_RINKA.get(), RankDRinkaEntity.createAttributes().build());
         event.put(KenCraftEntities.RANK_E_RINKA.get(), RankERinkaEntity.createAttributes().build());
         event.put(KenCraftEntities.RANK_C_RINKA.get(), RankCRinkaEntity.createAttributes().build());
@@ -48,7 +47,6 @@ public final class KenCraftModEvents {
         }
 
         if (CreativeModeTabs.SPAWN_EGGS.equals(event.getTabKey())) {
-            event.accept(KenCraftItems.RINKA_SPAWN_EGG.get());
             event.accept(KenCraftItems.RANK_D_RINKA_SPAWN_EGG.get());
             event.accept(KenCraftItems.RANK_E_RINKA_SPAWN_EGG.get());
             event.accept(KenCraftItems.RANK_C_RINKA_SPAWN_EGG.get());

@@ -51,5 +51,6 @@ public final class KenCraftClient {
         event.registerEntityRenderer(KenCraftEntities.KAORI_HOMARE.get(), KaoriHomareRenderer::new);
         event.registerEntityRenderer(KenCraftEntities.ARF_INVESTIGATOR.get(), ArfInvestigatorRenderer::new);
         event.registerEntityRenderer(KenCraftEntities.ARF_GENERAL.get(), ArfGeneralRenderer::new);
+        event.registerEntityRenderer(KenCraftEntities.AKIO_GINSHO.get(), AkioGinshoRenderer::new);
     }
 }

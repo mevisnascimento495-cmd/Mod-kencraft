@@ -21,6 +21,8 @@ public final class KenCraftEntityRenderers {
  private static final ResourceLocation RINKA_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka.png");
  private static final ResourceLocation RANK_D_RINKA_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka_rank_d.png");
  private static final ResourceLocation RANK_E_RINKA_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka_rank_e.png");
+ private static final ResourceLocation RANK_D_RINKA_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka_rank_d.png");
+ private static final ResourceLocation RANK_E_RINKA_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka_rank_e.png");
  private static final ResourceLocation RISHIN_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rishin_generated.png");
  private static final ResourceLocation KENKI_SENKO_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/kenki_senko.png");
  private static final ResourceLocation MITSO_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/mitso.png");
@@ -30,9 +32,6 @@ public final class KenCraftEntityRenderers {
  private static final ResourceLocation INTERIOR_SPIRIT_KING_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/interior_spirit_king_of_lies.png");
  private KenCraftEntityRenderers(){}
  @SubscribeEvent public static void registerRenderers(EntityRenderersEvent.RegisterRenderers e){
-  e.registerEntityRenderer(KenCraftEntities.ONOKI.get(),OnokiRenderer::new);
-  e.registerEntityRenderer(KenCraftEntities.AKIO_GINSHO.get(),AkioGinshoRenderer::new);
-  e.registerEntityRenderer(KenCraftEntities.RINKA.get(),RinkaRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RANK_D_RINKA.get(),RankDRinkaRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RANK_E_RINKA.get(),RankERinkaRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RANK_C_RINKA.get(),RankCRinkaRenderer::new);
@@ -54,9 +53,7 @@ public final class KenCraftEntityRenderers {
  @SubscribeEvent public static void addPlayerLayers(EntityRenderersEvent.AddLayers e){
   for(PlayerSkin.Model skin:e.getSkins())if(e.getSkin(skin) instanceof PlayerRenderer pr){pr.addLayer(new KikanLayer(pr,e.getEntityModels()));pr.addLayer(new JioAuraLayer(pr,e.getEntityModels()));}
  }
- private static HumanoidModel<RinkaEntity> playerModel(EntityRendererProvider.Context c){return new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER));}
  private static HumanoidModel<InteriorSpiritEntity> spiritModel(EntityRendererProvider.Context c){return new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER));}
- private static final class RinkaRenderer extends HumanoidMobRenderer<RinkaEntity,HumanoidModel<RinkaEntity>>{RinkaRenderer(EntityRendererProvider.Context c){super(c,playerModel(c),.5F);}public ResourceLocation getTextureLocation(RinkaEntity e){return RINKA_TEXTURE;}}
  private static final class RankDRinkaRenderer extends HumanoidMobRenderer<RankDRinkaEntity,HumanoidModel<RankDRinkaEntity>>{RankDRinkaRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(RankDRinkaEntity e){return RANK_D_RINKA_TEXTURE;}}
  private static final class RankERinkaRenderer extends HumanoidMobRenderer<RankERinkaEntity,HumanoidModel<RankERinkaEntity>>{RankERinkaRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(RankERinkaEntity e){return RANK_E_RINKA_TEXTURE;}}
  private static final class RankCRinkaRenderer extends HumanoidMobRenderer<RankCRinkaEntity,HumanoidModel<RankCRinkaEntity>>{RankCRinkaRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(RankCRinkaEntity e){return RINKA_TEXTURE;}}

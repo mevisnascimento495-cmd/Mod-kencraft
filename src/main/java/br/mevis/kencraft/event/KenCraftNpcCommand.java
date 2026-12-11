@@ -8,7 +8,7 @@ import br.mevis.kencraft.data.Race;
 import br.mevis.kencraft.entity.ArfGeneralEntity;
 import br.mevis.kencraft.entity.ArfInvestigatorEntity;
 import br.mevis.kencraft.entity.KenCraftEntities;
-import br.mevis.kencraft.entity.RinkaEntity;
+import br.mevis.kencraft.entity.RankCRinkaEntity;
 import br.mevis.kencraft.entity.RankERinkaEntity;
 import br.mevis.kencraft.entity.RankDRinkaEntity;
 import br.mevis.kencraft.entity.RishinEntity;
@@ -37,7 +37,6 @@ import java.util.Locale;
 public final class KenCraftNpcCommand {
     public static final String ARF_NAME = "Investigador da ARF";
     public static final String ARF_GENERAL_NAME = "Investigador ARF General";
-    public static final String RINKA_NAME = "Rinka";
     public static final String RISHIN_NAME = "Rishin";
     private KenCraftNpcCommand() {}
 

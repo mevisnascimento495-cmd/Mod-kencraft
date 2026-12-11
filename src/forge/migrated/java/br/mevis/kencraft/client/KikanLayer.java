@@ -65,7 +65,7 @@ public final class KikanLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         poseStack.pushPose();
         poseStack.translate(0.0D, 0.72D, 0.24D);
         model.renderToBuffer(poseStack, bufferSource.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(
-                KenCraftEntityRenderers.KIKAN_MODEL_TEXTURE)),
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("kencraft", "textures/entity/kikan_rework.png"))),
                 packedLight, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         poseStack.popPose();
     }

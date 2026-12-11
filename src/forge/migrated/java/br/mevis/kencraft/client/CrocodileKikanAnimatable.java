@@ -1,7 +1,5 @@
 package br.mevis.kencraft.client;
 
-import br.mevis.kencraft.data.ModAttachments;
-
 import net.minecraft.client.player.AbstractClientPlayer;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -29,7 +27,7 @@ public final class CrocodileKikanAnimatable implements GeoAnimatable {
     public void update(AbstractClientPlayer player, double gameTime) {
         this.tick = player.tickCount;
         this.horizontalSpeed = player.getDeltaMovement().horizontalDistance();
-        var attack = player.getData(ModAttachments.KIKAN_ANIMATION);
+        var attack = player.getData(br.mevis.kencraft.data.ModAttachments.KIKAN_ANIMATION);
         this.attacking = attack.activeAt(gameTime);
         this.heavyAttack = attack.isHeavy();
         if (this.attacking && attack.startTick() != this.attackStartTick) {

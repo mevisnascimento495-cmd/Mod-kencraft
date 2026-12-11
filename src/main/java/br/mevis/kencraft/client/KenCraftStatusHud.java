@@ -19,6 +19,10 @@ public final class KenCraftStatusHud {
     private static final int LINE_HEIGHT = 13;
     private static final int MIN_WIDTH = 188;
     private static final int BAR_HEIGHT = 4;
+    private static final int TOGGLE_SIZE = 18;
+    private static boolean hudVisible = true;
+    private static int toggleX = 8;
+    private static int toggleY = 8;
 
     private KenCraftStatusHud() {}
 
@@ -33,6 +37,11 @@ public final class KenCraftStatusHud {
         StoryProgress story = minecraft.player.getData(ModAttachments.STORY_PROGRESS);
         int statusLimit = story.stage() >= 2 ? PlayerData.MAX_STATUS : 20;
         GuiGraphics graphics = event.getGuiGraphics();
+
+        if (!hudVisible) {
+            drawToggleButton(graphics, minecraft, 8, 8, false);
+            return;
+        }
 
         int x = 8;
         int y = 8;
@@ -136,6 +145,34 @@ public final class KenCraftStatusHud {
             graphics.drawString(minecraft.font, Component.literal("XP Física: " + data.physicalXp()),
                     x + PADDING, currentY, 0xFFB8C5D1);
         }
+        drawToggleButton(graphics, minecraft, x + width - TOGGLE_SIZE - 3, y + 3, true);
+    }
+
+    public static boolean handleToggleClick(double mouseX, double mouseY) {
+        if (mouseX < toggleX || mouseX > toggleX + TOGGLE_SIZE
+                || mouseY < toggleY || mouseY > toggleY + TOGGLE_SIZE) {
+            return false;
+        }
+
+        hudVisible = !hudVisible;
+        return true;
+    }
+
+    private static void drawToggleButton(GuiGraphics graphics, Minecraft minecraft,
+                                         int x, int y, boolean visible) {
+        toggleX = x;
+        toggleY = y;
+
+        graphics.fill(x, y, x + TOGGLE_SIZE, y + TOGGLE_SIZE, 0xEE101820);
+        graphics.fill(x, y, x + TOGGLE_SIZE, y + 1, 0xFF7AD7FF);
+        graphics.fill(x, y + TOGGLE_SIZE - 1, x + TOGGLE_SIZE, y + TOGGLE_SIZE, 0xFF7AD7FF);
+        graphics.drawCenteredString(
+                minecraft.font,
+                Component.literal(visible ? "×" : "+"),
+                x + TOGGLE_SIZE / 2,
+                y + 4,
+                0xFFFFFFFF
+        );
     }
 
     private static void drawStatus(GuiGraphics graphics, Minecraft minecraft, int x, int y,

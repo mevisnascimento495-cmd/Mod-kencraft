@@ -28,8 +28,8 @@ public final class KenCraftNpcSpawn {
     private static final double GENERAL_CHANCE = 0.03D;
 
     private static final int MAX_ONOKI = 1;
-    private static final int MAX_NIGHT_RINKA = 4;
     private static final int MAX_RANK_C = 2;
+    private static final int MAX_NIGHT_RINKA = 4;
     private static final int MAX_RISHIN = 3;
     private static final int MAX_AODAI = 1;
     private static final int MAX_ARF = 3;

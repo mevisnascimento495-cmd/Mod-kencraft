@@ -1,4 +1,6 @@
 package br.mevis.kencraft.event;
+import br.mevis.kencraft.entity.RankERinkaEntity;
+import br.mevis.kencraft.entity.RankDRinkaEntity;
 
 import br.mevis.kencraft.KenCraft;
 import br.mevis.kencraft.data.ModAttachments;
@@ -8,8 +10,6 @@ import br.mevis.kencraft.entity.ArfInvestigatorEntity;
 import br.mevis.kencraft.entity.ArfGeneralEntity;
 import br.mevis.kencraft.entity.AodaiEntity;
 import br.mevis.kencraft.entity.RankCRinkaEntity;
-import br.mevis.kencraft.entity.RankERinkaEntity;
-import br.mevis.kencraft.entity.RankDRinkaEntity;
 import br.mevis.kencraft.entity.RinkaEntity;
 import br.mevis.kencraft.entity.OnokiEntity;
 import br.mevis.kencraft.entity.RishinEntity;
