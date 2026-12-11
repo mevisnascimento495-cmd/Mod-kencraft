@@ -37,13 +37,71 @@ public final class PlayerKeyframeAnimations {
     private PlayerKeyframeAnimations() {}
 
     public static boolean applyLoop(PlayerModel<?> model, String clipName, float phaseRadians, float strength) {
+        return applyLoop(model, clipName, phaseRadians, strength, true);
+    }
+
+    /**
+     * Applies locomotion clips as a pose for the moving limbs instead of adding
+     * them on top of the vanilla gait. The old additive approach caused the
+     * vanilla and custom leg/arm swings to partially cancel each other.
+     */
+    public static boolean applyLoop(PlayerModel<?> model, String clipName, float phaseRadians,
+                                    float strength, boolean animateArms) {
         Clip clip = getClip(clipName);
         if (clip == null || clip.durationSeconds() <= 0.0F) return false;
 
         double cycles = phaseRadians / (Math.PI * 2.0D);
         double fraction = cycles - Math.floor(cycles);
-        applyClip(model, clip, (float)(fraction * clip.durationSeconds()), strength);
+        float time = (float)(fraction * clip.durationSeconds());
+        float limbScale = clipName.toLowerCase(Locale.ROOT).contains("run") ? 1.22F : 1.35F;
+        applyLocomotionClip(model, clip, time, strength, animateArms, limbScale);
         return true;
+    }
+
+    private static void applyLocomotionClip(PlayerModel<?> model, Clip clip, float time,
+                                             float strength, boolean animateArms, float limbScale) {
+        float weight = Math.max(0.0F, Math.min(1.0F, strength));
+        if (weight <= 0.0F) return;
+
+        for (Map.Entry<String, BoneTrack> entry : clip.tracks().entrySet()) {
+            String bone = entry.getKey().toLowerCase(Locale.ROOT).replace("_", "");
+            boolean armBone = "rightarm".equals(bone) || "leftarm".equals(bone);
+            boolean legBone = "rightleg".equals(bone) || "leftleg".equals(bone);
+            if (armBone && !animateArms) continue;
+
+            ModelPart part = findPart(model, entry.getKey());
+            if (part == null) continue;
+
+            boolean bodyBone = "body".equals(bone) || "torso".equals(bone);
+            BoneTrack track = entry.getValue();
+
+            if (!track.rotations().isEmpty()) {
+                Keyframe value = sample(track.rotations(), time);
+                if (armBone || legBone) {
+                    // These tracks describe the intended limb pose in degrees.
+                    // Blend toward that pose rather than adding it to the opposing
+                    // vanilla swing, which made the two animations cancel.
+                    part.xRot = lerp(part.xRot, (float)Math.toRadians(value.x() * limbScale), weight);
+                    part.yRot = lerp(part.yRot, (float)Math.toRadians(value.y()), weight);
+                    part.zRot = lerp(part.zRot, (float)Math.toRadians(value.z()), weight);
+                } else {
+                    // Keep head look direction and upper-body motion layered over vanilla.
+                    float x = bodyBone ? -value.x() : value.x();
+                    float y = bodyBone ? -value.y() : value.y();
+                    part.xRot += (float)Math.toRadians(x) * weight;
+                    part.yRot += (float)Math.toRadians(y) * weight;
+                    part.zRot += (float)Math.toRadians(value.z()) * weight;
+                }
+            }
+
+            if (!track.positions().isEmpty()) {
+                Keyframe value = sample(track.positions(), time);
+                float x = bodyBone ? -value.x() / 16.0F : value.x();
+                part.x += x * weight;
+                part.y -= value.y() * weight;
+                part.z += value.z() * weight;
+            }
+        }
     }
 
     public static boolean apply(PlayerModel<?> model, String clipName, float elapsedSeconds, float strength) {

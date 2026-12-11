@@ -34,28 +34,41 @@ public final class PlayerLocomotionAnimations {
         }
         if (UnarmedCombatAnimations.isPlaying(player)) return;
 
-        float movement = Math.max(0.0F, Math.min(1.0F, limbSwingAmount));
+        boolean sprinting = player.isSprinting();
+        float movement = Math.max(0.0F, Math.min(1.0F,
+                limbSwingAmount * (sprinting ? 1.15F : 1.10F)));
         if (movement < 0.025F) return;
 
-        String clip = player.isSprinting() ? "player_run" : "player_walk";
+        String clip = sprinting ? "player_run" : "player_walk";
         float phase = limbSwing * 0.6662F;
-        if (!PlayerKeyframeAnimations.applyLoop(model, clip, phase, movement)) {
-            applyFallback(model, phase, movement, player.isSprinting());
+        boolean animateArms = player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
+        if (!PlayerKeyframeAnimations.applyLoop(model, clip, phase, movement, animateArms)) {
+            applyFallback(model, phase, movement, sprinting, animateArms);
         }
     }
 
-    private static void applyFallback(PlayerModel<?> model, float phase, float movement, boolean sprinting) {
+    private static void applyFallback(PlayerModel<?> model, float phase, float movement,
+                                      boolean sprinting, boolean animateArms) {
         float stride = (float)Math.sin(phase);
-        float counterStride = (float)Math.sin(phase + Math.PI);
-        float lean = sprinting ? 0.17F : 0.055F;
+        float oppositeStride = (float)Math.sin(phase + Math.PI);
+        float legSwing = sprinting ? 1.55F : 0.90F;
+        float lean = sprinting ? 0.24F : 0.07F;
 
         model.body.xRot += lean * movement;
-        model.body.yRot += stride * 0.035F * movement;
-        model.body.y += (float)Math.abs(Math.sin(phase * 2.0F)) * (sprinting ? 0.35F : 0.12F) * movement;
-        model.head.xRot -= lean * 0.16F * movement;
-        model.rightArm.xRot += counterStride * (sprinting ? 0.18F : 0.07F) * movement;
-        model.leftArm.xRot += stride * (sprinting ? 0.18F : 0.07F) * movement;
-        model.rightArm.zRot += stride * 0.035F * movement;
-        model.leftArm.zRot -= stride * 0.035F * movement;
+        model.body.yRot += stride * (sprinting ? 0.10F : 0.055F) * movement;
+        model.body.y += (float)Math.abs(Math.sin(phase * 2.0F))
+                * (sprinting ? 0.16F : 0.07F) * movement;
+        model.leftLeg.xRot = model.leftLeg.xRot * (1.0F - movement)
+                + stride * legSwing * movement;
+        model.rightLeg.xRot = model.rightLeg.xRot * (1.0F - movement)
+                + oppositeStride * legSwing * movement;
+
+        if (animateArms) {
+            float armSwing = sprinting ? 1.15F : 0.62F;
+            model.rightArm.xRot = model.rightArm.xRot * (1.0F - movement)
+                    + oppositeStride * armSwing * movement;
+            model.leftArm.xRot = model.leftArm.xRot * (1.0F - movement)
+                    + stride * armSwing * movement;
+        }
     }
 }

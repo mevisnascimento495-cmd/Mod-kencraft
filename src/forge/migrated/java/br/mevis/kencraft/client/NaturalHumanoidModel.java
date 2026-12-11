@@ -23,23 +23,39 @@ public class NaturalHumanoidModel<T extends LivingEntity> extends HumanoidModel<
 
         float motion = Mth.clamp(limbSwingAmount, 0.0F, 1.0F);
         float cycle = limbSwing * 0.6662F;
-        // More readable full-body gait layered over vanilla limb motion.
         float stride = Mth.sin(cycle) * motion;
-        float sway = Mth.cos(cycle) * 0.075F * motion;
-        float counterSway = stride * 0.055F;
-        body.yRot += sway;
-        body.xRot += 0.045F * motion;
-        rightArm.zRot += counterSway;
-        leftArm.zRot -= counterSway;
-        rightArm.xRot -= stride * 0.16F;
-        leftArm.xRot += stride * 0.16F;
+        boolean sprinting = entity.isSprinting();
 
-        if (entity.isSprinting()) {
-            body.xRot += 0.12F;
-            rightArm.xRot -= 0.22F;
-            leftArm.xRot -= 0.22F;
-            rightLeg.xRot *= 1.18F;
-            leftLeg.xRot *= 1.18F;
+        if (sprinting && motion > 0.01F) {
+            // A dedicated sprint gait: longer strides, stronger arm drive,
+            // forward torso lean and visible vertical bounce. This is not
+            // merely the walking pose played at a higher movement speed.
+            float runCycle = cycle * 1.08F;
+            float runWave = Mth.cos(runCycle);
+            float runMotion = motion;
+
+            rightLeg.xRot = runWave * 1.82F * runMotion;
+            leftLeg.xRot = -runWave * 1.82F * runMotion;
+
+            rightArm.xRot = -runWave * 1.28F * runMotion - 0.16F * runMotion;
+            leftArm.xRot = runWave * 1.28F * runMotion - 0.16F * runMotion;
+            rightArm.zRot += Mth.sin(runCycle) * 0.075F * runMotion;
+            leftArm.zRot -= Mth.sin(runCycle) * 0.075F * runMotion;
+
+            body.xRot += 0.27F * runMotion;
+            body.yRot += Mth.sin(runCycle) * 0.12F * runMotion;
+            body.y += Mth.abs(Mth.sin(runCycle * 2.0F)) * 0.15F * runMotion;
+            head.xRot -= 0.035F * runMotion;
+        } else {
+            // Normal walking remains restrained but visibly animated.
+            float sway = Mth.cos(cycle) * 0.085F * motion;
+            float counterSway = stride * 0.065F;
+            body.yRot += sway;
+            body.xRot += 0.045F * motion;
+            rightArm.zRot += counterSway;
+            leftArm.zRot -= counterSway;
+            rightArm.xRot -= stride * 0.19F;
+            leftArm.xRot += stride * 0.19F;
         }
 
         head.yRot += Mth.sin(ageInTicks * 0.08F) * 0.012F;
