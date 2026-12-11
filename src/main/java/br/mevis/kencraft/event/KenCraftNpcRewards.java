@@ -1,4 +1,6 @@
 package br.mevis.kencraft.event;
+import br.mevis.kencraft.entity.RankERinkaEntity;
+import br.mevis.kencraft.entity.RankDRinkaEntity;
 
 import br.mevis.kencraft.KenCraft;
 import br.mevis.kencraft.data.ModAttachments;
@@ -62,11 +64,14 @@ public final class KenCraftNpcRewards {
             player.setData(ModAttachments.PLAYER_DATA, data);
         }
 
-        if (victim instanceof RankCRinkaEntity) {
-            // Rank C Rinkas always drop their special organ. This makes the item
-            // available to Rinka players regardless of the final damage source.
-            player.spawnAtLocation(KenCraftItems.JINSUIKAKU_RANK_C.get());
-            player.sendSystemMessage(Component.literal("O Rinka Rank C derrotado deixou cair uma Jinsuikaku Rank C."));
+        if (victim instanceof RankCRinkaEntity
+                || victim instanceof RankDRinkaEntity
+                || victim instanceof RankERinkaEntity) {
+            if (victim instanceof RankCRinkaEntity) {
+                // Only Rank C drops the special organ.
+                player.spawnAtLocation(KenCraftItems.JINSUIKAKU_RANK_C.get());
+                player.sendSystemMessage(Component.literal("O Rinka Rank C derrotado deixou cair uma Jinsuikaku Rank C."));
+            }
 
             if (data.race() == Race.HUMAN && data.arfClass() == 0
                     && data.arfMissionKills() >= 0 && data.arfMissionKills() < 5) {
