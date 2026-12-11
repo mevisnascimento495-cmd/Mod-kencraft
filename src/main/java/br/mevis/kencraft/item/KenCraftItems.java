@@ -133,6 +133,16 @@ public final class KenCraftItems {
                     new DeferredSpawnEggItem(KenCraftEntities.RINKA,
                             0x241C1C, 0x8B1E2D, new Item.Properties()));
 
+    public static final DeferredHolder<Item, DeferredSpawnEggItem> RANK_D_RINKA_SPAWN_EGG =
+            ITEMS.register("rank_d_rinka_spawn_egg", () ->
+                    new DeferredSpawnEggItem(KenCraftEntities.RANK_D_RINKA,
+                            0x3A3038, 0x9B596C, new Item.Properties()));
+
+    public static final DeferredHolder<Item, DeferredSpawnEggItem> RANK_E_RINKA_SPAWN_EGG =
+            ITEMS.register("rank_e_rinka_spawn_egg", () ->
+                    new DeferredSpawnEggItem(KenCraftEntities.RANK_E_RINKA,
+                            0xE4E0E4, 0x77717F, new Item.Properties()));
+
     public static final DeferredHolder<Item, DeferredSpawnEggItem> RANK_C_RINKA_SPAWN_EGG =
             ITEMS.register("rank_c_rinka_spawn_egg", () ->
                     new DeferredSpawnEggItem(KenCraftEntities.RANK_C_RINKA,
