@@ -9,6 +9,8 @@ import br.mevis.kencraft.entity.ArfGeneralEntity;
 import br.mevis.kencraft.entity.ArfInvestigatorEntity;
 import br.mevis.kencraft.entity.KenCraftEntities;
 import br.mevis.kencraft.entity.RankCRinkaEntity;
+import br.mevis.kencraft.entity.RankERinkaEntity;
+import br.mevis.kencraft.entity.RankDRinkaEntity;
 import br.mevis.kencraft.entity.RishinEntity;
 import br.mevis.kencraft.item.KenCraftItems;
 import com.mojang.brigadier.CommandDispatcher;
