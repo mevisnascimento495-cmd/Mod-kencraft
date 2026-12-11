@@ -198,10 +198,11 @@ public final class KenCraftFtbTeamsData extends SavedData {
         }
 
         boolean changed = team.allies.add(alliedTeamId);
-        if (changed) {
+        boolean reverseChanged = ally.allies.add(team.id);
+        if (changed || reverseChanged) {
             setDirty();
         }
-        return changed;
+        return changed || reverseChanged;
     }
 
     public boolean removeAlly(Team team, UUID alliedTeamId) {
@@ -210,10 +211,25 @@ public final class KenCraftFtbTeamsData extends SavedData {
         }
 
         boolean changed = team.allies.remove(alliedTeamId);
-        if (changed) {
+        Team ally = teams.get(alliedTeamId);
+        boolean reverseChanged = ally != null && ally.allies.remove(team.id);
+        if (changed || reverseChanged) {
             setDirty();
         }
-        return changed;
+        return changed || reverseChanged;
+    }
+
+    public boolean setColor(Team team, int color) {
+        if (team == null || team.type != TeamType.PARTY) {
+            return false;
+        }
+        int normalized = color & 0xFFFFFF;
+        if (team.color == normalized) {
+            return false;
+        }
+        team.color = normalized;
+        setDirty();
+        return true;
     }
 
     public static boolean isValidName(String name) {
