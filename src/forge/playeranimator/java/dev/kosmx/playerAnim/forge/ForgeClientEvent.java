@@ -23,6 +23,6 @@ public final class ForgeClientEvent {
     @SubscribeEvent
     public static void resourceLoadingListener(@NotNull RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((ResourceManagerReloadListener) PlayerAnimationRegistry::resourceLoaderCallback);
-        event.registerReloadListener(PlayerKeyframeAnimations::reload);
+        event.registerReloadListener((ResourceManagerReloadListener) PlayerKeyframeAnimations::reload);
     }
 }
