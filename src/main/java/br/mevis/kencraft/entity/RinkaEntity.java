@@ -31,7 +31,7 @@ public class RinkaEntity extends Monster {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new CombatCycleGoal(this, getCombatNavigationSpeed()));
+        this.goalSelector.addGoal(2, new CombatCycleGoal(this, getCombatNavigationSpeed(), getNormalStrikeCooldown(), getComboStrikeCooldown()));
         this.goalSelector.addGoal(7, new RandomStrollGoal(this, 0.9D));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 
@@ -43,6 +43,14 @@ public class RinkaEntity extends Monster {
 
     protected double getCombatNavigationSpeed() {
         return 1.15D;
+    }
+
+    protected int getNormalStrikeCooldown() {
+        return 8;
+    }
+
+    protected int getComboStrikeCooldown() {
+        return 5;
     }
 
     @Override
