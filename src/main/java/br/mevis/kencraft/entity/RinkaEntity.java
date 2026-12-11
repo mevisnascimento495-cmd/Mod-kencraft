@@ -31,7 +31,7 @@ public class RinkaEntity extends Monster {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new CombatCycleGoal(this, 1.15D));
+        this.goalSelector.addGoal(2, new CombatCycleGoal(this, getCombatNavigationSpeed()));
         this.goalSelector.addGoal(7, new RandomStrollGoal(this, 0.9D));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 
@@ -39,6 +39,10 @@ public class RinkaEntity extends Monster {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, ArfInvestigatorEntity.class, true));
+    }
+
+    protected double getCombatNavigationSpeed() {
+        return 1.15D;
     }
 
     @Override
