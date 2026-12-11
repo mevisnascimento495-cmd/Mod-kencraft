@@ -20,7 +20,7 @@ import java.util.concurrent.ThreadLocalRandom;
 @EventBusSubscriber(modid = KenCraft.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
 public final class KenCraftNpcSpawn {
     private static final double ONOKI_CHANCE = 0.002D;
-    private static final double RANK_C_CHANCE = 0.04D;
+    private static final double RANK_C_CHANCE = 0.001D;
     private static final double RANK_D_E_CHANCE = 0.09D;
     private static final double RISHIN_CHANCE = 0.06D;
     private static final double AODAI_CHANCE = 0.06D;
