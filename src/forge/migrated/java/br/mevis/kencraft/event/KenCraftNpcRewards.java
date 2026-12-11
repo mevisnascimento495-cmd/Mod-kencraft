@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -30,6 +31,12 @@ public final class KenCraftNpcRewards {
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
         LivingEntity victim = event.getEntity();
+        // Rank D and E Rinkas drop 1-5 standard Jinsuikaku on every death.
+        if (victim instanceof RankDRinkaEntity || victim instanceof RankERinkaEntity) {
+            int amount = 1 + victim.getRandom().nextInt(5);
+            victim.spawnAtLocation(new ItemStack(KenCraftItems.JINSUIKAKU.get(), amount));
+        }
+
         if (!(event.getSource().getEntity() instanceof ServerPlayer player)) return;
 
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
