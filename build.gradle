@@ -338,6 +338,7 @@ tasks.register('verifyForgeMigrationSources') {
             'br/mevis/kencraft/client/KenCraftClient.java',
             'br/mevis/kencraft/client/KenCraftClientEvents.java',
             'br/mevis/kencraft/client/KenCraftEntityRenderers.java',
+            'br/mevis/kencraft/client/KikanLayer.java',
             'br/mevis/kencraft/client/KenCraftMenuScreens.java',
             'br/mevis/kencraft/client/KenCraftStatusHud.java',
             'br/mevis/kencraft/client/KikanSpecialRendererRegistration.java',

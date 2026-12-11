@@ -12,6 +12,7 @@ Active migration branch: `forge/kencraft-completion-1.21.1`.
 - [x] Re-synchronized the canonical `src/main/java` snapshot with the current repository `main` (including the two newer Java sources).
 - [x] Updated the migrated Rinka spawn logic to match the current main branch: Rank C chance `0.001D` (0.1%); Rank D/E combined chance remains `0.09D`.
 - [x] Added exact source-parity validation for all migrated Java files, with a small explicit allowlist for intentional Forge-specific implementations.
+- [x] Preserved the shared Forge Kikan atlas reference between player and NPC rendering after the resource validator caught the mismatch.
 - [x] Player-data capability adapter, codec persistence, synchronization and clone/death copy logic.
 - [x] Legacy NeoForge attachment import bridge is present in source.
 - [x] Main gameplay systems are included in the Forge compilation: player progress, Jio, Kikan/Kikakogou, spiritual state, clans, talents, ARF/Onoki missions, NPCs, menus, screens, HUD and world structures.

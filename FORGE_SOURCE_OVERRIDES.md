@@ -6,6 +6,7 @@ The Forge migration keeps a small set of Java sources different from the archive
 - `br/mevis/kencraft/client/KenCraftClient.java` — Forge client lifecycle and key/render registration.
 - `br/mevis/kencraft/client/KenCraftClientEvents.java` — Forge client tick/input event integration.
 - `br/mevis/kencraft/client/KenCraftEntityRenderers.java` — Forge renderer event API and Forge-specific entity texture registrations.
+- `br/mevis/kencraft/client/KikanLayer.java` — uses the shared `KIKAN_MODEL_TEXTURE` constant so player and NPC Kikan layers use the same 128x128 atlas.
 - `br/mevis/kencraft/client/KenCraftMenuScreens.java` — Forge client setup and menu-screen registration.
 - `br/mevis/kencraft/client/KenCraftStatusHud.java` — Forge layered HUD API.
 - `br/mevis/kencraft/client/KikanSpecialRendererRegistration.java` — Forge player-skin renderer registration API.
