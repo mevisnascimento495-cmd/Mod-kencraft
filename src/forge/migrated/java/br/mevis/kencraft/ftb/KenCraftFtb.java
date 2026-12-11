@@ -2,6 +2,7 @@ package br.mevis.kencraft.ftb;
 
 import br.mevis.kencraft.ftb.chunks.KenCraftFtbChunksCommands;
 import br.mevis.kencraft.ftb.chunks.KenCraftFtbChunksProtection;
+import br.mevis.kencraft.ftb.essentials.KenCraftFtbEssentialsCommands;
 import br.mevis.kencraft.ftb.teams.KenCraftFtbTeamsCommands;
 import br.mevis.kencraft.ftb.teams.KenCraftFtbTeamsExtendedCommands;
 import net.minecraftforge.common.MinecraftForge;
@@ -30,6 +31,7 @@ public final class KenCraftFtb {
         MinecraftForge.EVENT_BUS.register(KenCraftFtbTeamsExtendedCommands.class);
         MinecraftForge.EVENT_BUS.register(KenCraftFtbChunksCommands.class);
         MinecraftForge.EVENT_BUS.register(KenCraftFtbChunksProtection.class);
+        MinecraftForge.EVENT_BUS.register(KenCraftFtbEssentialsCommands.class);
         initialized = true;
     }
 
