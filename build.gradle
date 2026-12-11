@@ -331,6 +331,57 @@ tasks.register('verifyForgeMigrationSources') {
             )
         }
 
+        // These are deliberate Forge implementations, not stale copies of the NeoForge source.
+        // Every other source must remain byte-for-byte synchronized with src/main/java.
+        def forgeSourceOverrides = [
+            'br/mevis/kencraft/KenCraft.java',
+            'br/mevis/kencraft/client/KenCraftClient.java',
+            'br/mevis/kencraft/client/KenCraftClientEvents.java',
+            'br/mevis/kencraft/client/KenCraftEntityRenderers.java',
+            'br/mevis/kencraft/client/KenCraftMenuScreens.java',
+            'br/mevis/kencraft/client/KenCraftStatusHud.java',
+            'br/mevis/kencraft/client/KikanSpecialRendererRegistration.java',
+            'br/mevis/kencraft/client/OnokiRenderer.java',
+            'br/mevis/kencraft/client/PlayerLocomotionAnimations.java',
+            'br/mevis/kencraft/client/SpiritualStateClient.java',
+            'br/mevis/kencraft/client/UnarmedCombatAnimations.java',
+            'br/mevis/kencraft/data/ModAttachments.java',
+            'br/mevis/kencraft/event/KenCraftSetCommand.java',
+            'br/mevis/kencraft/event/KenCraftStatEffects.java',
+            'br/mevis/kencraft/event/KenCraftVanillaHostileSpawnBlocker.java',
+            'br/mevis/kencraft/event/ParadiseController.java',
+            'br/mevis/kencraft/event/SpiritualStateTicker.java',
+            'br/mevis/kencraft/mixin/PlayerModelMixin.java'
+        ] as Set
+
+        def missingOverrideCopies = forgeSourceOverrides.findAll { relative ->
+            !new File(originalRoot, relative).isFile() || !new File(migratedSourceDir, relative).isFile()
+        }
+        if (!missingOverrideCopies.isEmpty()) {
+            throw new GradleException(
+                'Declared Forge source overrides are missing from one of the source trees: ' +
+                missingOverrideCopies.join(', ')
+            )
+        }
+
+        def unexpectedDrift = originalSources.findAll { source ->
+            def relative = originalRoot.toPath().relativize(source.toPath()).toString()
+                    .replace(File.separatorChar, '/' as char)
+            def migratedCopy = new File(migratedSourceDir, relative)
+            !forgeSourceOverrides.contains(relative) &&
+                    !java.util.Arrays.equals(source.bytes, migratedCopy.bytes)
+        }.collect { source ->
+            originalRoot.toPath().relativize(source.toPath()).toString()
+                    .replace(File.separatorChar, '/' as char)
+        }
+
+        if (!unexpectedDrift.isEmpty()) {
+            throw new GradleException(
+                'Forge migration source drift detected. Sync these files or document a justified Forge override: ' +
+                unexpectedDrift.join(', ')
+            )
+        }
+
         def migratedSources = fileTree(migratedSourceDir).matching { include '**/*.java' }.files
         def generatedSources = fileTree(generatedForgeSources.get().asFile)
                 .matching { include '**/*.java' }.files

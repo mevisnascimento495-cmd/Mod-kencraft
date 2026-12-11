@@ -1,48 +1,49 @@
 # KenCraft Forge — migration tracker
 
 Target: Minecraft 1.21.1, Forge 52.1.20, Java 21.
+Active migration branch: `forge/kencraft-completion-1.21.1`.
 
-## Implemented in source (this branch still needs a fresh build)
+## Current status
 
 - [x] ForgeGradle configuration and Forge `mods.toml`.
 - [x] GeckoLib Forge dependency.
-- [x] Automated generation of Forge source files from the migration copy.
-- [x] Source-copy coverage check against the original Java tree.
-- [x] Compile-time rejection of leftover NeoForge imports in generated sources.
-- [x] Player data capability adapter and codec-based persistence.
-- [x] Player-data synchronization channel and clone/death copy logic.
-- [x] Legacy player-attachment import bridge from NeoForge's `neoforge:attachments` payload, using the original codecs and preserving existing Forge capability data.
-- [ ] Fresh Gradle/CI build of this completion branch, including the new legacy import mixin.
-- [ ] Validate the legacy import against a backed-up NeoForge world in an actual Forge 1.21.1 client.
-- [x] Main game systems included in the Forge compilation: player progress, Jio, Kikan/Kikakogou, spiritual state, clans, talents, ARF/Onoki missions, NPC systems, menus, screens, HUD and world structures.
-- [x] GeckoLib-based entity animation resources included.
-- [x] Internal player keyframe adapter included in the JAR.
-- [x] CI validation for core classes and resources.
+- [x] Forge source generation and compilation.
+- [x] Required-source coverage validation.
+- [x] Re-synchronized the canonical `src/main/java` snapshot with the current repository `main` (including the two newer Java sources).
+- [x] Updated the migrated Rinka spawn logic to match the current main branch: Rank C chance `0.001D` (0.1%); Rank D/E combined chance remains `0.09D`.
+- [x] Added exact source-parity validation for all migrated Java files, with a small explicit allowlist for intentional Forge-specific implementations.
+- [x] Player-data capability adapter, codec persistence, synchronization and clone/death copy logic.
+- [x] Legacy NeoForge attachment import bridge is present in source.
+- [x] Main gameplay systems are included in the Forge compilation: player progress, Jio, Kikan/Kikakogou, spiritual state, clans, talents, ARF/Onoki missions, NPCs, menus, screens, HUD and world structures.
+- [x] GeckoLib entity/Kikan animation resources are included.
+- [x] Internal player keyframe animation adapter and Katana Comum pose are included.
 
-## Player-animation decision
+## Manual game testing
 
-A separately distributed PAL replacement with verified Forge 1.21.1 / 52.1.x support was not established. The known PAL 1.21.1 line targets Fabric/NeoForge; candidate player-animation artifacts also need loader-level verification, not just a filename containing "forge".
+The project maintainer reports having completed multiple in-game tests on the Forge build and observed no failures. This is recorded as user-reported validation; no independent test session or complete test matrix was performed by the assistant.
 
-The Forge build therefore uses the KenCraft-owned `PlayerKeyframeAnimations` implementation. Current scope: JSON keyframes for rotation/position on vanilla player parts, used by locomotion and player animation controllers. GeckoLib remains responsible for Geo models and Kikan/entity animations.
+The separate migration of saved player attachments from an existing NeoForge world remains unverified against a backed-up world. General gameplay testing does not by itself prove that legacy NBT import path.
 
-Not implemented by the internal adapter: full PAL compatibility, Molang, custom pivot bones, effect keyframes, or guaranteed conflict-free blending with arbitrary third-party animation mods.
+## Animation review
 
-## CI and runtime validation still pending
+The Forge source uses a KenCraft-owned keyframe adapter for player locomotion and unarmed attacks, a Katana Comum-specific player pose, and GeckoLib for animated entity/Kikan models. The NPC combat cycle currently implements a 10-second opening sprint, three ordinary strikes, three follow-up strikes, and a 5-second recovery. Source review did not reveal a confirmed regression requiring changes to this cycle, so its tested behavior was preserved.
 
-- [ ] Launch in a clean Forge 52.1.20 client profile.
-- [ ] Join a dedicated Forge server with two clients.
-- [ ] Verify player data persists across restart, death and respawn.
-- [ ] Verify all NPCs spawn, render, pathfind, target and reward correctly.
-- [ ] Verify all keybinds, commands, menus, HUD and screens.
-- [ ] Verify Jio, Kikan/Kikakogou, spiritual state, talents and progression in-game.
-- [ ] Verify structures, placement and loot in newly generated chunks.
-- [ ] Load a copy of an existing world and confirm compatibility.
-- [ ] Capture a clean client log and dedicated-server log from these tests.
+The player keyframe adapter supports rotation/position keyframes on the vanilla player model parts. It is not a full implementation of every Player Animator Library feature: Molang, custom pivot bones, effect keyframes and guaranteed interoperability/blending with arbitrary third-party player-animation mods are not promised.
 
-## Known scoped omissions
+## CI
 
-A legacy shop flow and its related content are not included in this completion pass. Do not report that flow as functional until it has been redesigned around supported non-weapon content and tested.
+A successful baseline CI run was recorded before the latest source synchronization: workflow run `48698754067` on the previous completion-branch head. The post-synchronization commit must pass the Forge workflow before this branch is treated as build-verified.
+
+## Remaining verification
+
+- [ ] Confirm the current post-sync Forge CI run succeeds.
+- [ ] Test importing a copy of a real NeoForge world if backward save migration is required.
+- [ ] Keep the explicit Forge source override list and its rationale synchronized with the code.
+
+## Known scoped omission
+
+A legacy shop flow and its related content were not included in this completion pass. This does not mean the currently registered Artifact Shop screen/menu code is absent; the omission refers to the separate legacy flow documented in the migration work.
 
 ## Release gate
 
-A previous successful CI baseline exists on `forge/official-1.21.1` (commit `2729140649e7a856bc04416eb327529f7cc95e10`). The newest completion-branch workflow attempt ended in `startup_failure` before jobs were created, so it did not validate the changes in this branch. A release candidate requires a fresh clean Forge JAR, successful CI, no unresolved source-conversion checks, and completed client/server runtime tests. CI compilation alone is not a release approval.
+The branch is not merged into `main`. A release candidate requires a fresh successful Forge CI build and confirmation of any required legacy-save migration test. The maintainer's in-game testing report is acknowledged, but CI compilation and save-format migration are separate checks.
