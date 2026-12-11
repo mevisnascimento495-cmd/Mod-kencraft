@@ -32,5 +32,9 @@
   "entity.kencraft.kaori_homare": "Kaori Homare",
   "effect.kencraft.sufoco": "Suffocation",
   "item.kencraft.rinka_rank_b_akira_spawn_egg": "Rank B Rinka — Akira Spawn Egg",
-  "entity.kencraft.rinka_rank_b_akira": "Rank B Rinka — Akira"
+  "entity.kencraft.rinka_rank_b_akira": "Rank B Rinka — Akira",
+  "item.kencraft.rank_d_rinka_spawn_egg": "Rank D Rinka Spawn Egg",
+  "item.kencraft.rank_e_rinka_spawn_egg": "Rank E Rinka Spawn Egg",
+  "entity.kencraft.rank_d_rinka": "Rank D Rinka",
+  "entity.kencraft.rank_e_rinka": "Rank E Rinka"
 }
