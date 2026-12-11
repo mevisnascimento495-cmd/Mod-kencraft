@@ -36,13 +36,16 @@ public final class PlayerLocomotionAnimations {
 
         boolean sprinting = player.isSprinting();
         float movement = Math.max(0.0F, Math.min(1.0F,
-                limbSwingAmount * (sprinting ? 1.15F : 1.10F)));
+                limbSwingAmount * (sprinting ? 1.45F : 1.35F)));
         if (movement < 0.025F) return;
 
+        // Keep the custom keyframed gait clearly visible even at normal walking
+        // speeds, while retaining a smooth blend as movement starts and stops.
+        float animationWeight = Math.min(1.0F, 0.55F + movement * 0.65F);
         String clip = sprinting ? "player_run" : "player_walk";
         float phase = limbSwing * 0.6662F;
         boolean animateArms = player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
-        if (!PlayerKeyframeAnimations.applyLoop(model, clip, phase, movement, animateArms)) {
+        if (!PlayerKeyframeAnimations.applyLoop(model, clip, phase, animationWeight, animateArms)) {
             applyFallback(model, phase, movement, sprinting, animateArms);
         }
     }
