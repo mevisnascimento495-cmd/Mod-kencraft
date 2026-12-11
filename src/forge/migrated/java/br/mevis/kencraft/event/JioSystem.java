@@ -190,6 +190,21 @@ public final class JioSystem {
         else {player.sendSystemMessage(Component.literal("Massacre letal"));player.getPersistentData().putInt(SUJO_ATTACK,200);player.getPersistentData().putInt(SUJO_AUX,120);}
     }
 
+    /**
+     * Clears transient Jio/Spiritual state before an operator changes a player's race or Jio technique.
+     * This prevents old timed effects from continuing after the ability is replaced.
+     */
+    public static void resetForAdministrativeChange(ServerPlayer player) {
+        var persistent = player.getPersistentData();
+        persistent.putInt(SUJO_ATTACK, 0);
+        persistent.putInt(SUJO_AUX, 0);
+        persistent.putInt(SUJO_AUX2, 0);
+        ParadiseController.end(player);
+        restoreIntangible(player);
+        player.setData(ModAttachments.SPIRITUAL_STATE, SpiritualState.DEFAULT);
+        player.setData(ModAttachments.JIO_ANIMATION, JioAnimationData.DEFAULT);
+    }
+
     private static void onSujoTick(ServerPlayer player){
         PlayerData data=player.getData(ModAttachments.PLAYER_DATA);if(!data.jioTechnique().equals(PlayerData.normalizeTechnique(data.jioTechnique())))return;
         String technique=PlayerData.normalizeTechnique(data.jioTechnique());int attack=player.getPersistentData().getInt(SUJO_ATTACK);int aux=player.getPersistentData().getInt(SUJO_AUX);
