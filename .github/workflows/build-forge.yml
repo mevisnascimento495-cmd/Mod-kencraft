@@ -73,6 +73,9 @@ jobs:
               "br/mevis/kencraft/mixin/LegacyAttachmentMigrationMixin.class",
               "br/mevis/kencraft/entity/KenCraftEntities.class",
               "br/mevis/kencraft/entity/RinkaEntity.class",
+              "br/mevis/kencraft/entity/LowRankRinkaEntity.class",
+              "br/mevis/kencraft/entity/RankDRinkaEntity.class",
+              "br/mevis/kencraft/entity/RankERinkaEntity.class",
               "br/mevis/kencraft/entity/RankCRinkaEntity.class",
               "br/mevis/kencraft/entity/RinkaHungryEntity.class",
               "br/mevis/kencraft/entity/RinkaRankBAkiraEntity.class",
@@ -137,7 +140,8 @@ jobs:
               "assets/kencraft/textures/entity/interior_spirit_paradise.png",
               "assets/kencraft/textures/entity/interior_spirit_king_of_lies.png",
               "assets/kencraft/textures/entity/arf.png",
-              "assets/kencraft/models/item/rinka_spawn_egg.json",
+              "assets/kencraft/models/item/rank_d_rinka_spawn_egg.json",
+              "assets/kencraft/models/item/rank_e_rinka_spawn_egg.json",
               "assets/kencraft/models/item/rank_c_rinka_spawn_egg.json",
               "assets/kencraft/models/item/rinka_hungry_spawn_egg.json",
               "assets/kencraft/models/item/rinka_rank_b_akira_spawn_egg.json",
@@ -365,7 +369,7 @@ jobs:
           java_sources = list(source_root.rglob("*.java"))
           source_text = "\n".join(path.read_text(encoding="utf-8") for path in java_sources)
           entity_types = [
-              "RINKA", "RANK_C_RINKA", "RINKA_HUNGRY", "RINKA_RANK_B_AKIRA",
+              "RANK_D_RINKA", "RANK_E_RINKA", "RANK_C_RINKA", "RINKA_HUNGRY", "RINKA_RANK_B_AKIRA",
               "RISHIN", "KENKI_SENKO", "MITSO", "AODAI", "ARF_INVESTIGATOR",
               "ARF_GENERAL", "AKIO_GINSHO", "ONOKI", "SHIN_HOMARE",
               "KAORI_HOMARE", "INTERIOR_SPIRIT", "ARTIFACT_SHOP",
