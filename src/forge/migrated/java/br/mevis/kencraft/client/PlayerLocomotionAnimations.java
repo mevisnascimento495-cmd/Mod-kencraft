@@ -1,6 +1,7 @@
 package br.mevis.kencraft.client;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.ResourceLocation;
@@ -29,7 +30,7 @@ public final class PlayerLocomotionAnimations {
 
     private PlayerLocomotionAnimations() {}
 
-    public static void apply(Player ignoredModelOwner, Player player,
+    public static void apply(PlayerModel<?> model, Player player,
                              float limbSwing, float limbSwingAmount, float ageInTicks) {
         if (!(player instanceof AbstractClientPlayer clientPlayer)) return;
 
