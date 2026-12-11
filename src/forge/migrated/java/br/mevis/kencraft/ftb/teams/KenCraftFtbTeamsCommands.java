@@ -1,6 +1,7 @@
 package br.mevis.kencraft.ftb.teams;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
@@ -122,7 +123,7 @@ public final class KenCraftFtbTeamsCommands {
         return teams.size();
     }
 
-    private static int info(net.minecraft.commands.CommandSourceStack source, String requestedName) throws Exception {
+    private static int info(net.minecraft.commands.CommandSourceStack source, String requestedName) throws CommandSyntaxException {
         KenCraftFtbTeamsData data = data(source.getServer());
         KenCraftFtbTeamsData.Team team;
 
@@ -152,7 +153,7 @@ public final class KenCraftFtbTeamsCommands {
         return 1;
     }
 
-    private static int createParty(net.minecraft.commands.CommandSourceStack source, String name) throws Exception {
+    private static int createParty(net.minecraft.commands.CommandSourceStack source, String name) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if (!KenCraftFtbTeamsData.isValidName(name)) {
             source.sendFailure(Component.literal("O nome deve ter entre 1 e 32 caracteres."));
@@ -170,7 +171,7 @@ public final class KenCraftFtbTeamsCommands {
         return 1;
     }
 
-    private static int invite(net.minecraft.commands.CommandSourceStack source, ServerPlayer target) throws Exception {
+    private static int invite(net.minecraft.commands.CommandSourceStack source, ServerPlayer target) throws CommandSyntaxException {
         ServerPlayer inviter = source.getPlayerOrException();
         KenCraftFtbTeamsData data = data(source.getServer());
         KenCraftFtbTeamsData.Team team = data.getTeamForPlayer(inviter.getUUID());
@@ -193,12 +194,12 @@ public final class KenCraftFtbTeamsCommands {
         }
 
         target.sendSystemMessage(Component.literal("Você recebeu um convite para a equipe "
-                + team.getName() + ". Use /ftbteams party join "" + team.getName() + "" para aceitar."));
+                + team.getName() + ". Use /ftbteams party join \"" + team.getName() + "\" para aceitar."));
         source.sendSuccess(() -> Component.literal("Convite enviado para " + target.getGameProfile().getName() + "."), false);
         return 1;
     }
 
-    private static int join(net.minecraft.commands.CommandSourceStack source, String teamName) throws Exception {
+    private static int join(net.minecraft.commands.CommandSourceStack source, String teamName) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         KenCraftFtbTeamsData data = data(source.getServer());
         KenCraftFtbTeamsData.Team team = data.getTeamByName(teamName);
@@ -216,7 +217,7 @@ public final class KenCraftFtbTeamsCommands {
         return 1;
     }
 
-    private static int leave(net.minecraft.commands.CommandSourceStack source) throws Exception {
+    private static int leave(net.minecraft.commands.CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         KenCraftFtbTeamsData data = data(source.getServer());
         KenCraftFtbTeamsData.Team team = data.getTeamForPlayer(player.getUUID());
@@ -240,7 +241,7 @@ public final class KenCraftFtbTeamsCommands {
         return 1;
     }
 
-    private static int disband(net.minecraft.commands.CommandSourceStack source) throws Exception {
+    private static int disband(net.minecraft.commands.CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         KenCraftFtbTeamsData data = data(source.getServer());
         KenCraftFtbTeamsData.Team team = data.getTeamForPlayer(player.getUUID());
@@ -255,7 +256,7 @@ public final class KenCraftFtbTeamsCommands {
         return 1;
     }
 
-    private static int kick(net.minecraft.commands.CommandSourceStack source, ServerPlayer target) throws Exception {
+    private static int kick(net.minecraft.commands.CommandSourceStack source, ServerPlayer target) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         KenCraftFtbTeamsData data = data(source.getServer());
         KenCraftFtbTeamsData.Team team = data.getTeamForPlayer(player.getUUID());
@@ -272,7 +273,7 @@ public final class KenCraftFtbTeamsCommands {
         return 1;
     }
 
-    private static int transfer(net.minecraft.commands.CommandSourceStack source, ServerPlayer target) throws Exception {
+    private static int transfer(net.minecraft.commands.CommandSourceStack source, ServerPlayer target) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         KenCraftFtbTeamsData data = data(source.getServer());
         KenCraftFtbTeamsData.Team team = data.getTeamForPlayer(player.getUUID());
@@ -289,7 +290,7 @@ public final class KenCraftFtbTeamsCommands {
         return 1;
     }
 
-    private static int description(net.minecraft.commands.CommandSourceStack source, String text) throws Exception {
+    private static int description(net.minecraft.commands.CommandSourceStack source, String text) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         KenCraftFtbTeamsData.Team team = data(source.getServer()).getTeamForPlayer(player.getUUID());
 
@@ -306,7 +307,7 @@ public final class KenCraftFtbTeamsCommands {
         return 1;
     }
 
-    private static int setOpen(net.minecraft.commands.CommandSourceStack source, boolean open) throws Exception {
+    private static int setOpen(net.minecraft.commands.CommandSourceStack source, boolean open) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         KenCraftFtbTeamsData teams = data(source.getServer());
         KenCraftFtbTeamsData.Team team = teams.getTeamForPlayer(player.getUUID());
@@ -325,7 +326,7 @@ public final class KenCraftFtbTeamsCommands {
         return 1;
     }
 
-    private static int teamMessage(net.minecraft.commands.CommandSourceStack source, String message) throws Exception {
+    private static int teamMessage(net.minecraft.commands.CommandSourceStack source, String message) throws CommandSyntaxException {
         ServerPlayer sender = source.getPlayerOrException();
         KenCraftFtbTeamsData.Team team = data(source.getServer()).getTeamForPlayer(sender.getUUID());
 
