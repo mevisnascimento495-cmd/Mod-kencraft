@@ -12,6 +12,18 @@ public final class KenCraftEntities {
     public static final DeferredRegister<EntityType<?>> ENTITY_TYPES =
             DeferredRegister.create(Registries.ENTITY_TYPE, KenCraft.MOD_ID);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<RankDRinkaEntity>> RANK_D_RINKA =
+            ENTITY_TYPES.register("rank_d_rinka", () ->
+                    EntityType.Builder.of(RankDRinkaEntity::new, MobCategory.MONSTER)
+                            .sized(0.6F, 1.8F)
+                            .build("kencraft:rank_d_rinka"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<RankERinkaEntity>> RANK_E_RINKA =
+            ENTITY_TYPES.register("rank_e_rinka", () ->
+                    EntityType.Builder.of(RankERinkaEntity::new, MobCategory.MONSTER)
+                            .sized(0.6F, 1.8F)
+                            .build("kencraft:rank_e_rinka"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<RankCRinkaEntity>> RANK_C_RINKA =
             ENTITY_TYPES.register("rank_c_rinka", () ->
                     EntityType.Builder.of(RankCRinkaEntity::new, MobCategory.MONSTER)
