@@ -70,11 +70,15 @@ public final class PlayerKeyframeAnimations {
 
     private static void ensureLoaded() {
         if (loaded) return;
-        loaded = true;
+        reload(Minecraft.getInstance().getResourceManager());
+    }
 
-        ResourceManager manager = Minecraft.getInstance().getResourceManager();
+    /** Rebuilds the clip cache whenever Minecraft reloads resource packs. */
+    public static synchronized void reload(ResourceManager manager) {
+        CLIPS.clear();
         loadFile(manager, LOCOMOTION);
         loadFile(manager, UNARMED);
+        loaded = true;
     }
 
     private static void loadFile(ResourceManager manager, ResourceLocation location) {

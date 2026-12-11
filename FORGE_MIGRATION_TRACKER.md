@@ -18,6 +18,7 @@ Active migration branch: `forge/kencraft-completion-1.21.1`.
 - [x] Main gameplay systems are included in the Forge compilation: player progress, Jio, Kikan/Kikakogou, spiritual state, clans, talents, ARF/Onoki missions, NPCs, menus, screens, HUD and world structures.
 - [x] GeckoLib entity/Kikan animation resources are included.
 - [x] Internal player keyframe animation adapter and Katana Comum pose are included.
+- [x] Player keyframe clip cache is rebuilt on client resource-pack reloads.
 
 ## Manual game testing
 

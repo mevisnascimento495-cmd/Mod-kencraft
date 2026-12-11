@@ -1,6 +1,7 @@
 package dev.kosmx.playerAnim.forge;
 
 import br.mevis.kencraft.KenCraft;
+import br.mevis.kencraft.client.PlayerKeyframeAnimations;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraftforge.api.distmarker.Dist;
@@ -22,5 +23,6 @@ public final class ForgeClientEvent {
     @SubscribeEvent
     public static void resourceLoadingListener(@NotNull RegisterClientReloadListenersEvent event) {
         event.registerReloadListener((ResourceManagerReloadListener) PlayerAnimationRegistry::resourceLoaderCallback);
+        event.registerReloadListener(PlayerKeyframeAnimations::reload);
     }
 }
