@@ -21,7 +21,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class KenCraftNpcSpawn {
     private static final double ONOKI_CHANCE = 0.002D;
     private static final double RANK_C_CHANCE = 0.04D;
-    private static final double RINKA_CHANCE = 0.09D;
+    private static final double RANK_D_E_CHANCE = 0.09D;
     private static final double RISHIN_CHANCE = 0.06D;
     private static final double AODAI_CHANCE = 0.06D;
     private static final double ARF_CHANCE = 0.12D;
@@ -83,31 +83,32 @@ public final class KenCraftNpcSpawn {
         }
 
         if (isNight(level)) {
-            if (roll < RANK_C_CHANCE) {
-                AABB nearby = nearbyBounds(player);
-                int r = count(level, nearby, RinkaEntity.class);
-                int c = count(level, nearby, RankCRinkaEntity.class);
-                if (c < MAX_RANK_C && r + c < MAX_NIGHT_RINKA) {
-                    spawn(level, cp, KenCraftEntities.RANK_C_RINKA.get());
-                    return;
-                }
+            AABB nearby = nearbyBounds(player);
+            int rankC = count(level, nearby, RankCRinkaEntity.class);
+            int rankD = count(level, nearby, RankDRinkaEntity.class);
+            int rankE = count(level, nearby, RankERinkaEntity.class);
+            int totalLowAndEliteRinkas = rankC + rankD + rankE;
+
+            if (roll < RANK_C_CHANCE
+                    && rankC < MAX_RANK_C
+                    && totalLowAndEliteRinkas < MAX_NIGHT_RINKA) {
+                spawn(level, cp, KenCraftEntities.RANK_C_RINKA.get());
+                return;
             }
 
-            if (roll < RANK_C_CHANCE + RISHIN_CHANCE) {
-                AABB nearby = nearbyBounds(player);
-                if (count(level, nearby, RishinEntity.class) < MAX_RISHIN) {
-                    spawn(level, cp, KenCraftEntities.RISHIN.get());
-                    return;
-                }
+            if (roll < RANK_C_CHANCE + RISHIN_CHANCE
+                    && count(level, nearby, RishinEntity.class) < MAX_RISHIN) {
+                spawn(level, cp, KenCraftEntities.RISHIN.get());
+                return;
             }
 
-            if (roll < RANK_C_CHANCE + RISHIN_CHANCE + RINKA_CHANCE) {
-                AABB nearby = nearbyBounds(player);
-                int r = count(level, nearby, RinkaEntity.class);
-                int c = count(level, nearby, RankCRinkaEntity.class);
-                if (r + c < MAX_NIGHT_RINKA) {
-                    spawn(level, cp, KenCraftEntities.RINKA.get());
-                }
+            if (roll < RANK_C_CHANCE + RISHIN_CHANCE + RANK_D_E_CHANCE
+                    && totalLowAndEliteRinkas < MAX_NIGHT_RINKA) {
+                net.minecraft.world.entity.EntityType<?> rankType =
+                        ThreadLocalRandom.current().nextBoolean()
+                                ? KenCraftEntities.RANK_D_RINKA.get()
+                                : KenCraftEntities.RANK_E_RINKA.get();
+                spawn(level, cp, rankType);
             }
             return;
         }
