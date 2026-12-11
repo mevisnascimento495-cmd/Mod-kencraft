@@ -6,6 +6,7 @@ import br.mevis.kencraft.event.ChatSelectionHandler;
 import br.mevis.kencraft.event.KenCraftEffects;
 import br.mevis.kencraft.event.KenCraftGameEvents;
 import br.mevis.kencraft.event.PlayerLoginHandler;
+import br.mevis.kencraft.ftb.KenCraftFtb;
 import br.mevis.kencraft.item.KenCraftItems;
 import br.mevis.kencraft.menu.KenCraftMenus;
 import net.minecraftforge.common.MinecraftForge;
@@ -29,5 +30,7 @@ public final class KenCraft {
         MinecraftForge.EVENT_BUS.register(PlayerLoginHandler.class);
         MinecraftForge.EVENT_BUS.register(ChatSelectionHandler.class);
         MinecraftForge.EVENT_BUS.register(KenCraftGameEvents.class);
+
+        KenCraftFtb.initialize();
     }
 }
