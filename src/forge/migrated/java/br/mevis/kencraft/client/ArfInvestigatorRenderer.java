@@ -12,7 +12,7 @@ public class ArfInvestigatorRenderer extends HumanoidMobRenderer<ArfInvestigator
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("kencraft", "textures/entity/arf.png");
 
     public ArfInvestigatorRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+        super(context, new NaturalHumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
     }
 
     @Override

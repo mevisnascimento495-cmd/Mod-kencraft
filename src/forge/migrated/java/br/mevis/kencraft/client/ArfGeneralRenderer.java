@@ -13,7 +13,7 @@ public class ArfGeneralRenderer extends HumanoidMobRenderer<ArfGeneralEntity, Hu
     private static final ResourceLocation AKIO_TEXTURE = ResourceLocation.fromNamespaceAndPath("kencraft", "textures/entity/akio_ginsho.png");
 
     public ArfGeneralRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
+        super(context, new NaturalHumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
     }
 
     @Override
