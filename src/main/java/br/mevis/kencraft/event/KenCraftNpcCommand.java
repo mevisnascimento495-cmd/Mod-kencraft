@@ -60,15 +60,47 @@ public final class KenCraftNpcCommand {
     }
 
     private static int spawnNpcs(CommandSourceStack source) {
-        if (!(source.getEntity() instanceof ServerPlayer player)) { source.sendFailure(Component.literal("Esse comando precisa ser usado por um jogador.")); return 0; }
-        ServerLevel level = player.serverLevel(); BlockPos base = player.blockPosition();
-        RankCRinkaEntity rankCRinka = KenCraftEntities.RANK_C_RINKA.get().create(level); ArfInvestigatorEntity arf = KenCraftEntities.ARF_INVESTIGATOR.get().create(level); ArfGeneralEntity general = KenCraftEntities.ARF_GENERAL.get().create(level); RishinEntity rishin = KenCraftEntities.RISHIN.get().create(level);
-        if (rankCRinka == null || arf == null || general == null || rishin == null) return 0;
-        rankCRinka.moveTo(base.offset(-4,0,0),0,0); rankCRinka.finalizeSpawn(level,level.getCurrentDifficultyAt(rankCRinka.blockPosition()),MobSpawnType.COMMAND,null); level.addFreshEntity(rankCRinka);
-        arf.moveTo(base.offset(4,0,0),0,0); arf.finalizeSpawn(level,level.getCurrentDifficultyAt(arf.blockPosition()),MobSpawnType.COMMAND,null); level.addFreshEntity(arf);
-        general.moveTo(base.offset(0,0,4),0,0); general.finalizeSpawn(level,level.getCurrentDifficultyAt(general.blockPosition()),MobSpawnType.COMMAND,null); level.addFreshEntity(general);
-        rishin.moveTo(base.offset(0,0,-4),0,0); rishin.finalizeSpawn(level,level.getCurrentDifficultyAt(rishin.blockPosition()),MobSpawnType.COMMAND,null); level.addFreshEntity(rishin);
-        source.sendSuccess(() -> Component.literal("KenCraft: Rinka Rank C, Investigador da ARF, General da ARF e Rishin criados."),true); return 1;
+        if (!(source.getEntity() instanceof ServerPlayer player)) {
+            source.sendFailure(Component.literal("Esse comando precisa ser usado por um jogador."));
+            return 0;
+        }
+
+        ServerLevel level = player.serverLevel();
+        BlockPos base = player.blockPosition();
+        RankDRinkaEntity rankD = KenCraftEntities.RANK_D_RINKA.get().create(level);
+        RankERinkaEntity rankE = KenCraftEntities.RANK_E_RINKA.get().create(level);
+        RankCRinkaEntity rankC = KenCraftEntities.RANK_C_RINKA.get().create(level);
+        ArfInvestigatorEntity arf = KenCraftEntities.ARF_INVESTIGATOR.get().create(level);
+        ArfGeneralEntity general = KenCraftEntities.ARF_GENERAL.get().create(level);
+        RishinEntity rishin = KenCraftEntities.RISHIN.get().create(level);
+
+        if (rankD == null || rankE == null || rankC == null
+                || arf == null || general == null || rishin == null) return 0;
+
+        rankC.moveTo(base.offset(-4, 0, 0), 0, 0);
+        rankD.moveTo(base.offset(-4, 0, -4), 0, 0);
+        rankE.moveTo(base.offset(-4, 0, 4), 0, 0);
+        arf.moveTo(base.offset(4, 0, 0), 0, 0);
+        general.moveTo(base.offset(4, 0, 4), 0, 0);
+        rishin.moveTo(base.offset(4, 0, -4), 0, 0);
+
+        rankC.finalizeSpawn(level, level.getCurrentDifficultyAt(rankC.blockPosition()), MobSpawnType.COMMAND, null);
+        rankD.finalizeSpawn(level, level.getCurrentDifficultyAt(rankD.blockPosition()), MobSpawnType.COMMAND, null);
+        rankE.finalizeSpawn(level, level.getCurrentDifficultyAt(rankE.blockPosition()), MobSpawnType.COMMAND, null);
+        arf.finalizeSpawn(level, level.getCurrentDifficultyAt(arf.blockPosition()), MobSpawnType.COMMAND, null);
+        general.finalizeSpawn(level, level.getCurrentDifficultyAt(general.blockPosition()), MobSpawnType.COMMAND, null);
+        rishin.finalizeSpawn(level, level.getCurrentDifficultyAt(rishin.blockPosition()), MobSpawnType.COMMAND, null);
+
+        level.addFreshEntity(rankC);
+        level.addFreshEntity(rankD);
+        level.addFreshEntity(rankE);
+        level.addFreshEntity(arf);
+        level.addFreshEntity(general);
+        level.addFreshEntity(rishin);
+
+        source.sendSuccess(() -> Component.literal(
+                "KenCraft: Rinka Rank D, Rinka Rank E, Rinka Rank C, Investigador da ARF, General da ARF e Rishin criados."), true);
+        return 1;
     }
 
     private static int giveJinsuikaku(CommandSourceStack source) { if (!(source.getEntity() instanceof ServerPlayer player)) return 0; player.getInventory().placeItemBackInInventory(new ItemStack(KenCraftItems.JINSUIKAKU.get())); source.sendSuccess(() -> Component.literal("KenCraft: Jinsuikaku adicionada ao inventário."),false); return 1; }
