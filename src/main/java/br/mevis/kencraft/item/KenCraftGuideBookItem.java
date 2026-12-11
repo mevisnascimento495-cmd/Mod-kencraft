@@ -49,7 +49,7 @@ public final class KenCraftGuideBookItem extends WrittenBookItem {
             page("§lCONTROLES\n\n§0§lR§r — Menu do KenCraft\n§lZ§r — Habilidade Kikan Z\n§lN§r — Habilidade Kikan C\n§lC§r — Uso de talento\n§lF / G§r — Funções Jio\n§lV§r — Estado espiritual\n§lB§r — Treinamento espiritual"),
             page("§lJIO E HABILIDADES\n\n§0O sistema Jio faz parte da progressão de personagens humanos. Técnicas e habilidades são administradas pelos sistemas do mod e podem abrir novas possibilidades de combate."),
             page("§lKIKAN E TALENTOS\n\n§0O KenCraft possui habilidades e talentos ativados por teclas próprias. Kikan e talentos possuem atalhos separados para evitar conflitos."),
-            page("§lENTIDADES\n\n§0Entre as entidades atuais estão Rinka, Rinka Rank C, Rinka Faminta, Rishin, Aodai, Investigador da ARF, General da ARF, Akio Ginshō, Onoki, Shin Homare, Kaori Homare e outros NPCs do mod."),
+            page("§lENTIDADES\n\n§0Entre as entidades atuais estão Rinka Rank C, Rinka Faminta, Rishin, Aodai, Investigador da ARF, General da ARF, Akio Ginshō, Onoki, Shin Homare, Kaori Homare e outros NPCs do mod."),
             page("§lARF E IA\n\n§0A ARF possui NPCs e sistemas de IA próprios. Investigadores podem detectar Rinkas e compartilhar alvos com outros membros próximos da ARF."),
             page("§lESTRUTURAS\n\n§0O mundo pode conter estruturas especiais, incluindo a base da ARF, hospitais abandonados e estruturas Minamori. Elas podem conter NPCs, recursos e recompensas únicas."),
             page("§lRECOMPENSAS E ITENS\n\n§0O KenCraft possui alimentos e recursos especiais, uniformes da ARF, artefatos, fragmentos e outros itens ligados à progressão. O loot das estruturas pode ser muito valioso."),
