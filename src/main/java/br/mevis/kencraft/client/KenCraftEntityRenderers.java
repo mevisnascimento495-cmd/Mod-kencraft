@@ -28,6 +28,8 @@ public final class KenCraftEntityRenderers {
  private static final ResourceLocation INTERIOR_SPIRIT_KING_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/interior_spirit_king_of_lies.png");
  private KenCraftEntityRenderers(){}
  @SubscribeEvent public static void registerRenderers(EntityRenderersEvent.RegisterRenderers e){
+  e.registerEntityRenderer(KenCraftEntities.RANK_D_RINKA.get(),RankDRinkaRenderer::new);
+  e.registerEntityRenderer(KenCraftEntities.RANK_E_RINKA.get(),RankERinkaRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RANK_C_RINKA.get(),RankCRinkaRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RINKA_HUNGRY.get(),RinkaHungryRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RINKA_RANK_B_AKIRA.get(),RinkaRankBAkiraRenderer::new);
@@ -48,6 +50,8 @@ public final class KenCraftEntityRenderers {
   for(PlayerSkin.Model skin:e.getSkins())if(e.getSkin(skin) instanceof PlayerRenderer pr){pr.addLayer(new KikanLayer(pr,e.getEntityModels()));pr.addLayer(new JioAuraLayer(pr,e.getEntityModels()));}
  }
  private static HumanoidModel<InteriorSpiritEntity> spiritModel(EntityRendererProvider.Context c){return new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER));}
+ private static final class RankDRinkaRenderer extends HumanoidMobRenderer<RankDRinkaEntity,HumanoidModel<RankDRinkaEntity>>{RankDRinkaRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(RankDRinkaEntity e){return RINKA_TEXTURE;}}
+ private static final class RankERinkaRenderer extends HumanoidMobRenderer<RankERinkaEntity,HumanoidModel<RankERinkaEntity>>{RankERinkaRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(RankERinkaEntity e){return RINKA_TEXTURE;}}
  private static final class RankCRinkaRenderer extends HumanoidMobRenderer<RankCRinkaEntity,HumanoidModel<RankCRinkaEntity>>{RankCRinkaRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(RankCRinkaEntity e){return RINKA_TEXTURE;}}
  private static final class RinkaHungryRenderer extends HumanoidMobRenderer<RinkaHungryEntity,HumanoidModel<RinkaHungryEntity>>{
   RinkaHungryRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);this.model.hat.visible=false;addLayer(new RinkaHungryKikanLayer(this,c.getModelSet()));}
