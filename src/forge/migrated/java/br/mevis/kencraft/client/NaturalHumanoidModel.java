@@ -27,35 +27,33 @@ public class NaturalHumanoidModel<T extends LivingEntity> extends HumanoidModel<
         boolean sprinting = entity.isSprinting();
 
         if (sprinting && motion > 0.01F) {
-            // A dedicated sprint gait: longer strides, stronger arm drive,
-            // forward torso lean and visible vertical bounce. This is not
-            // merely the walking pose played at a higher movement speed.
+            // Dedicated run gait: replace the vanilla limb cycle with longer,
+            // faster strides and a counter-swinging upper body.
             float runCycle = cycle * 1.08F;
             float runWave = Mth.cos(runCycle);
-            float runMotion = motion;
-
-            rightLeg.xRot = runWave * 1.82F * runMotion;
-            leftLeg.xRot = -runWave * 1.82F * runMotion;
-
-            rightArm.xRot = -runWave * 1.28F * runMotion - 0.16F * runMotion;
-            leftArm.xRot = runWave * 1.28F * runMotion - 0.16F * runMotion;
-            rightArm.zRot += Mth.sin(runCycle) * 0.075F * runMotion;
-            leftArm.zRot -= Mth.sin(runCycle) * 0.075F * runMotion;
-
-            body.xRot += 0.27F * runMotion;
-            body.yRot += Mth.sin(runCycle) * 0.12F * runMotion;
-            body.y += Mth.abs(Mth.sin(runCycle * 2.0F)) * 0.15F * runMotion;
-            head.xRot -= 0.035F * runMotion;
-        } else {
-            // Normal walking remains restrained but visibly animated.
-            float sway = Mth.cos(cycle) * 0.085F * motion;
-            float counterSway = stride * 0.065F;
-            body.yRot += sway;
-            body.xRot += 0.045F * motion;
-            rightArm.zRot += counterSway;
-            leftArm.zRot -= counterSway;
-            rightArm.xRot -= stride * 0.19F;
-            leftArm.xRot += stride * 0.19F;
+            rightLeg.xRot = runWave * 1.82F * motion;
+            leftLeg.xRot = -runWave * 1.82F * motion;
+            rightArm.xRot = -runWave * 1.28F * motion - 0.16F * motion;
+            leftArm.xRot = runWave * 1.28F * motion - 0.16F * motion;
+            rightArm.zRot += Mth.sin(runCycle) * 0.075F * motion;
+            leftArm.zRot -= Mth.sin(runCycle) * 0.075F * motion;
+            body.xRot += 0.27F * motion;
+            body.yRot += Mth.sin(runCycle) * 0.12F * motion;
+            body.y += Mth.abs(Mth.sin(runCycle * 2.0F)) * 0.15F * motion;
+            head.xRot -= 0.035F * motion;
+        } else if (motion > 0.01F) {
+            // Walk is also a custom gait, not a small additive adjustment
+            // to Minecraft's default arm and leg swing.
+            float walkWave = Mth.cos(cycle);
+            rightLeg.xRot = walkWave * 0.78F * motion;
+            leftLeg.xRot = -walkWave * 0.78F * motion;
+            rightArm.xRot = -walkWave * 0.34F * motion;
+            leftArm.xRot = walkWave * 0.34F * motion;
+            body.yRot += Mth.sin(cycle) * 0.075F * motion;
+            body.xRot += 0.035F * motion;
+            body.y += Mth.abs(Mth.sin(cycle * 2.0F)) * 0.045F * motion;
+            rightArm.zRot += Mth.sin(cycle) * 0.035F * motion;
+            leftArm.zRot -= Mth.sin(cycle) * 0.035F * motion;
         }
 
         head.yRot += Mth.sin(ageInTicks * 0.08F) * 0.012F;
