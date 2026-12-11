@@ -68,7 +68,13 @@ public final class KenCraftNpcRewards {
             player.spawnAtLocation(KenCraftItems.JINSUIKAKU_RANK_C.get());
             player.sendSystemMessage(Component.literal("O Rinka Rank C derrotado deixou cair uma Jinsuikaku Rank C."));
 
-            if (data.race() == Race.HUMAN && data.arfClass() == 4 && data.arfMissionKills() >= 0) {
+            if (data.race() == Race.HUMAN && data.arfClass() == 0
+                    && data.arfMissionKills() >= 0 && data.arfMissionKills() < 5) {
+                int kills = data.arfMissionKills() + 1;
+                player.setData(ModAttachments.PLAYER_DATA, data.withArfMissionKills(kills));
+                player.sendSystemMessage(Component.literal("Missão ARF: Rinkas derrotados " + kills + "/5."));
+                if (kills >= 5) player.sendSystemMessage(Component.literal("Missão ARF concluída: volte ao Investigador ARF General."));
+            } else if (data.race() == Race.HUMAN && data.arfClass() == 4 && data.arfMissionKills() >= 0) {
                 int kills = data.arfMissionKills() + 1;
                 player.setData(ModAttachments.PLAYER_DATA, data.withArfMissionKills(kills));
                 player.sendSystemMessage(Component.literal("Missão ARF: " + kills + "/3."));
@@ -77,19 +83,5 @@ public final class KenCraftNpcRewards {
             return;
         }
 
-        if (victim instanceof RinkaEntity) {
-            int nextKills = data.arfMissionKills();
-            if (data.race() == Race.HUMAN && data.arfClass() == 0 && data.arfMissionKills() >= 0 && data.arfMissionKills() < 5) nextKills++;
-            player.setData(ModAttachments.PLAYER_DATA, data.withArfMissionKills(nextKills));
-            if (data.race() == Race.HUMAN && data.arfClass() == 0 && nextKills < 5)
-                player.sendSystemMessage(Component.literal("Missão ARF: Rinkas derrotados " + nextKills + "/5."));
-            else if (data.race() == Race.HUMAN && data.arfClass() == 0 && nextKills == 5)
-                player.sendSystemMessage(Component.literal("Missão ARF concluída: volte ao Investigador ARF General."));
-            if (data.race() == Race.RINKA) {
-                player.spawnAtLocation(KenCraftItems.JINSUIKAKU.get());
-                player.sendSystemMessage(Component.literal("O Rinka derrotado deixou cair uma Jinsuikaku."));
-            }
-            return;
-        }
     }
 }
