@@ -43,6 +43,16 @@ public abstract class LowRankRinkaEntity extends RinkaEntity {
     }
 
     @Override
+    protected int getNormalStrikeCooldown() {
+        return 11;
+    }
+
+    @Override
+    protected int getComboStrikeCooldown() {
+        return 11;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (level().isClientSide || !isAlive() || tickCount % 20 != 0) return;
