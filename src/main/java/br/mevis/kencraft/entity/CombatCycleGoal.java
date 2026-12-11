@@ -19,14 +19,23 @@ public final class CombatCycleGoal extends Goal {
 
     private final Mob mob;
     private final double walkSpeed;
+    private final int normalStrikeCooldown;
+    private final int comboStrikeCooldown;
     private int sprintTicks;
     private int recoveryTicks;
     private int strikeCooldown;
     private int strikesCompleted;
 
     public CombatCycleGoal(Mob mob, double walkSpeed) {
+        this(mob, walkSpeed, 8, 5);
+    }
+
+    public CombatCycleGoal(Mob mob, double walkSpeed,
+                           int normalStrikeCooldown, int comboStrikeCooldown) {
         this.mob = mob;
         this.walkSpeed = walkSpeed;
+        this.normalStrikeCooldown = Math.max(1, normalStrikeCooldown);
+        this.comboStrikeCooldown = Math.max(1, comboStrikeCooldown);
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
@@ -95,9 +104,9 @@ public final class CombatCycleGoal extends Goal {
         strikesCompleted++;
 
         if (strikesCompleted < NORMAL_STRIKES) {
-            strikeCooldown = 8;
+            strikeCooldown = normalStrikeCooldown;
         } else if (strikesCompleted < NORMAL_STRIKES + COMBO_STRIKES) {
-            strikeCooldown = 5;
+            strikeCooldown = comboStrikeCooldown;
         } else {
             strikesCompleted = 0;
             recoveryTicks = RECOVERY_TICKS;
