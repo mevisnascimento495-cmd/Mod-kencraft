@@ -5,6 +5,10 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
@@ -57,7 +61,13 @@ public final class KenCraftFtbChunksCommands {
                                                 StringArgumentType.getString(context, "name"))))))
                 .then(Commands.literal("admin").requires(source -> source.hasPermission(2))
                         .then(Commands.literal("unclaim_everything")
-                                .executes(context -> unclaimEverything(context.getSource())))));
+                                .executes(context -> unclaimEverything(context.getSource())))
+                        .then(Commands.literal("waypoint_tp")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .then(Commands.argument("name", StringArgumentType.word())
+                                                .executes(context -> adminWaypointTeleport(context.getSource(),
+                                                        EntityArgument.getPlayer(context, "player"),
+                                                        StringArgumentType.getString(context, "name"))))))));
     }
 
     private static int claim(net.minecraft.commands.CommandSourceStack source, int radiusBlocks)
@@ -199,6 +209,30 @@ public final class KenCraftFtbChunksCommands {
             return 0;
         }
         source.sendSuccess(() -> Component.literal("Waypoint removido: " + name + "."), false);
+        return 1;
+    }
+
+    private static int adminWaypointTeleport(net.minecraft.commands.CommandSourceStack source,
+                                             ServerPlayer waypointOwner, String name)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var point = KenCraftFtbChunksData.get(source.getServer())
+                .getWaypoint(waypointOwner.getUUID(), name);
+        if (point == null) {
+            source.sendFailure(Component.literal("Waypoint não encontrado para esse jogador."));
+            return 0;
+        }
+        ResourceLocation dimension = ResourceLocation.tryParse(point.dimension());
+        ServerLevel destination = dimension == null ? null
+                : source.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, dimension));
+        if (destination == null) {
+            source.sendFailure(Component.literal("A dimensão desse waypoint não está disponível."));
+            return 0;
+        }
+        ServerPlayer administrator = source.getPlayerOrException();
+        administrator.teleportTo(destination, point.x(), point.y(), point.z(), java.util.Set.of(),
+                administrator.getYRot(), administrator.getXRot());
+        source.sendSuccess(() -> Component.literal("Teleportado até o waypoint " + point.name()
+                + " de " + waypointOwner.getGameProfile().getName() + "."), true);
         return 1;
     }
 

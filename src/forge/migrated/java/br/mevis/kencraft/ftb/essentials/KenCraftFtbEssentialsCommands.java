@@ -417,8 +417,9 @@ public final class KenCraftFtbEssentialsCommands {
         }
         if (!admin) data.markKitUsed(name, target.getUUID());
         target.sendSystemMessage(Component.literal("Kit recebido: " + kit.name() + "."));
+        final int deliveredCount = delivered;
         source.sendSuccess(() -> Component.literal("Kit " + kit.name() + " entregue para "
-                + target.getGameProfile().getName() + " (" + delivered + " pilhas)."), true);
+                + target.getGameProfile().getName() + " (" + deliveredCount + " pilhas)."), true);
         return delivered;
     }
 

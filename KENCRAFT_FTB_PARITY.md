@@ -5,9 +5,8 @@
 KenCraft FTB is one integrated module inside the existing KenCraft Forge 1.21.1 mod.
 It does not introduce a second Forge mod ID or a separately installed jar.
 
-The implementation is clean-room: it may reproduce publicly documented behavior
-and user-visible mechanics, but it must not copy or redistribute source code from
-FTB projects without permission from their rights holders.
+The implementation is clean-room: it reproduces documented player-facing mechanics
+without copying or redistributing source code from FTB projects.
 
 Target environment:
 - Minecraft 1.21.1
@@ -15,70 +14,63 @@ Target environment:
 - Java 21
 - Existing KenCraft Forge branch
 
-## FTB Teams parity
+## FTB Teams
 
-Documented behavior to reproduce:
-- Player team creation, management and deletion.
-- Team invitations and membership.
-- Team join policy: public/free-to-join or invite-only.
-- Team description, display name and color.
-- Team permissions and settings.
-- Team chat through commands and an in-game GUI.
-- Team allies.
-- Server-owned teams and administrator management.
-- Chunk protection settings exposed by Teams when Chunks is present:
-  mob griefing, block breaking, block placing and block interaction.
-
-Implementation status:
 - [x] Module entry point registered in KenCraft startup.
-- [x] Persistent server-side team data model.
-- [x] Party and server team records.
-- [x] Basic command path: list, info, create, invite, join, leave, kick,
-      leadership transfer, disband, description, public/invite-only setting,
-      team chat and server-team administration.
+- [x] Persistent player-party and server-team records.
+- [x] List and information commands.
+- [x] Party creation, invite, public/invite-only join, leave and disband.
+- [x] Member kick and leadership transfer.
+- [x] Team description and team chat.
+- [x] Server team create/delete and administrator force-disband.
+- [x] Bilateral team alliances.
+- [x] Team color setting.
 - [ ] Full role/permission model and command permission nodes.
-- [ ] Team color editing and complete alliance workflow.
-- [ ] Complete in-game team management GUI.
-- [ ] Complete documented command behavior and edge-case parity.
-- [ ] Team API integration with Chunks protection and claim ownership.
+- [ ] Server-team permission/property management.
+- [ ] Rich team management GUI.
+- [ ] Remaining documented edge cases and FTB API compatibility.
 
-## FTB Chunks parity
+## FTB Chunks
 
-Documented behavior to reproduce:
-- Chunk claiming and unclaiming, including area/radius operations.
-- Team and ally access to claimed chunks.
-- Protection of blocks, interactions and mob griefing.
-- Offline chunk loading with configurable limits and expiry behavior.
-- Minimap and fullscreen map.
-- Waypoints and death waypoints.
-- Administrative claim, unclaim, bypass, limits and force-load management.
-- Map settings, overlays and claim information.
+- [x] Persistent claims stored by dimension and chunk coordinates.
+- [x] Single-chunk and radius claim/unclaim operations.
+- [x] Unclaim-all command.
+- [x] Shared claim ownership for members of the same party.
+- [x] Allied-team access to claimed chunks.
+- [x] Protection against unauthorized block breaking, placing and block interaction.
+- [x] Configured default claim limit (100) and force-load limit (25).
+- [x] Persistent force-load state using vanilla chunk tickets.
+- [x] Player waypoints and automatically recorded death waypoints.
+- [x] Admin unclaim-everything and admin waypoint teleport.
+- [ ] Team property enforcement for mob griefing and configurable claim protection rules.
+- [ ] Fullscreen map, minimap, map overlays and in-world map GUI.
+- [ ] Map-based claim editing, waypoint rendering and map settings.
+- [ ] Complete admin quota/claim-as command surface and all documented integrations.
 
-Implementation status:
-- [ ] Not started. The Teams data model already reserves the team settings
-      and ally references needed by the Chunks integration.
+## FTB Essentials
 
-## FTB Essentials parity
-
-Documented behavior to reproduce:
-- Homes and home limits.
-- TPA and TPAHere requests with accept/deny.
-- Back/teleport history, spawn, random teleport and warps.
-- Administrative teleport and player utility commands.
-- Kits, kit cooldowns and autogrant.
-- Virtual inventories and utility GUIs.
-- Per-command configuration, cooldowns and warmups.
-- Permission integration and server administration features.
-
-Implementation status:
-- [ ] Not started.
+- [x] Persistent homes with a default limit of one home per player.
+- [x] Set, visit, delete and list home commands.
+- [x] TPA and TPAHere requests with accept/deny and expiry.
+- [x] Persistent back-location history for KenCraft FTB teleports.
+- [x] Server spawn and administrator set-spawn command.
+- [x] Random teleport with safe-position checks and configurable command radius.
+- [x] Server warps: set, delete, list and teleport.
+- [x] Kits captured from player inventory, shown, listed, delivered and deleted.
+- [x] Kit cooldowns, cooldown reset and login autogrant.
+- [ ] Per-command configuration, permission integration, warmups and cooldown overrides.
+- [ ] Remaining administrator utility commands (offline teleport, invsee, mute, fly/speed/god, etc.).
+- [ ] Virtual inventories and utility GUIs.
+- [ ] Full parity for kit sources and kit management workflows.
 
 ## Quality gates
 
-- Keep all three systems inside the single KenCraft FTB module.
-- Preserve the documented command names and expected player workflows.
-- Keep authoritative state on the server; clients only request actions and render
-  server-approved data.
-- Persist data with world/server save data and validate all permissions on server.
-- Do not mark a feature complete until compilation and targeted in-game tests pass.
-- Do not describe a subset as full FTB parity.
+- [x] All systems registered inside the single KenCraft FTB module.
+- [x] Authoritative persistent state stored server-side.
+- [ ] Successful Forge build for the final integration commit.
+- [ ] Targeted in-game test on Forge 1.21.1.
+- [ ] Multiplayer test covering party membership, allies, claim protection and teleports.
+
+A successful CI build validates compilation and packaging only. It does not replace
+the in-game and multiplayer checks above. The checked items describe the code surface
+implemented in this branch; unchecked items are not part of this test build.
