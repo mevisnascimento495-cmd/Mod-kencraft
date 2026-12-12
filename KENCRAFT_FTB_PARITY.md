@@ -25,7 +25,8 @@ Target environment:
 - [x] Server team create/delete and administrator force-disband.
 - [x] Bilateral team alliances.
 - [x] Team color setting.
-- [ ] Full role/permission model and command permission nodes.
+- [x] Initial party role model (Owner/Officer/Member), persisted role assignments, promotion/demotion, and role-gated member/settings/alliance actions.
+- [ ] Granular custom permission nodes and server-team permission/property management.
 - [ ] Server-team permission/property management.
 - [ ] Rich team management GUI.
 - [ ] Remaining documented edge cases and FTB API compatibility.

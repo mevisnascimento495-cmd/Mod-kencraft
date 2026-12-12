@@ -147,6 +147,7 @@ public final class KenCraftFtbTeamsData extends SavedData {
         boolean changed = team.members.remove(playerId);
         if (changed) {
             team.invitations.remove(playerId);
+            team.roles.remove(playerId);
             setDirty();
         }
         return changed;
@@ -157,7 +158,30 @@ public final class KenCraftFtbTeamsData extends SavedData {
             return false;
         }
 
+        UUID formerOwnerId = team.ownerId;
         team.ownerId = newOwnerId;
+        team.roles.remove(formerOwnerId);
+        team.roles.remove(newOwnerId);
+        setDirty();
+        return true;
+    }
+
+    public boolean setRole(Team team, UUID memberId, TeamRole role) {
+        if (team == null || team.type != TeamType.PARTY || memberId == null || role == null
+                || role == TeamRole.OWNER || !team.members.contains(memberId)
+                || memberId.equals(team.ownerId)) {
+            return false;
+        }
+
+        TeamRole currentRole = team.getRole(memberId);
+        if (currentRole == role) {
+            return false;
+        }
+        if (role == TeamRole.MEMBER) {
+            team.roles.remove(memberId);
+        } else {
+            team.roles.put(memberId, role);
+        }
         setDirty();
         return true;
     }
@@ -279,6 +303,21 @@ public final class KenCraftFtbTeamsData extends SavedData {
                     team.members.add(owner);
                 }
 
+                ListTag storedRoles = storedTeam.getList("roles", Tag.TAG_COMPOUND);
+                for (int roleIndex = 0; roleIndex < storedRoles.size(); roleIndex++) {
+                    CompoundTag roleTag = storedRoles.getCompound(roleIndex);
+                    try {
+                        UUID memberId = UUID.fromString(roleTag.getString("player"));
+                        TeamRole role = TeamRole.valueOf(roleTag.getString("role"));
+                        if (type == TeamType.PARTY && team.members.contains(memberId)
+                                && !memberId.equals(owner) && role == TeamRole.OFFICER) {
+                            team.roles.put(memberId, role);
+                        }
+                    } catch (IllegalArgumentException ignored) {
+                        // Ignore invalid role entries without discarding the team.
+                    }
+                }
+
                 data.teams.put(id, team);
             } catch (IllegalArgumentException ignored) {
                 // Ignore malformed entries while preserving every valid team.
@@ -310,6 +349,14 @@ public final class KenCraftFtbTeamsData extends SavedData {
             writeUuids(storedTeam, "members", team.members);
             writeUuids(storedTeam, "invitations", team.invitations);
             writeUuids(storedTeam, "allies", team.allies);
+            ListTag storedRoles = new ListTag();
+            for (Map.Entry<UUID, TeamRole> entry : team.roles.entrySet()) {
+                CompoundTag roleTag = new CompoundTag();
+                roleTag.putString("player", entry.getKey().toString());
+                roleTag.putString("role", entry.getValue().name());
+                storedRoles.add(roleTag);
+            }
+            storedTeam.put("roles", storedRoles);
             storedTeams.add(storedTeam);
         }
 
@@ -341,6 +388,22 @@ public final class KenCraftFtbTeamsData extends SavedData {
         SERVER
     }
 
+    public enum TeamRole {
+        OWNER("Líder"),
+        OFFICER("Oficial"),
+        MEMBER("Membro");
+
+        private final String displayName;
+
+        TeamRole(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String displayName() {
+            return displayName;
+        }
+    }
+
     public static final class Team {
         private final UUID id;
         private final TeamType type;
@@ -355,6 +418,7 @@ public final class KenCraftFtbTeamsData extends SavedData {
         private boolean blockInteraction = true;
         private final Set<UUID> members = new LinkedHashSet<>();
         private final Set<UUID> invitations = new LinkedHashSet<>();
+        private final Map<UUID, TeamRole> roles = new LinkedHashMap<>();
         private final Set<UUID> allies = new LinkedHashSet<>();
 
         private Team(UUID id, TeamType type, String name, UUID ownerId) {
@@ -368,6 +432,30 @@ public final class KenCraftFtbTeamsData extends SavedData {
         public TeamType getType() { return type; }
         public String getName() { return name; }
         public UUID getOwnerId() { return ownerId; }
+        public TeamRole getRole(UUID playerId) {
+            if (playerId != null && playerId.equals(ownerId)) return TeamRole.OWNER;
+            return roles.getOrDefault(playerId, TeamRole.MEMBER);
+        }
+        public boolean canInvite(UUID playerId) {
+            return type == TeamType.PARTY && members.contains(playerId)
+                    && getRole(playerId) != TeamRole.MEMBER;
+        }
+        public boolean canManageSettings(UUID playerId) {
+            return canInvite(playerId);
+        }
+        public boolean canManageAlliances(UUID playerId) {
+            return canInvite(playerId);
+        }
+        public boolean canKick(UUID actorId, UUID targetId) {
+            if (type != TeamType.PARTY || actorId == null || targetId == null
+                    || actorId.equals(targetId) || !members.contains(actorId) || !members.contains(targetId)) {
+                return false;
+            }
+            TeamRole actorRole = getRole(actorId);
+            TeamRole targetRole = getRole(targetId);
+            return (actorRole == TeamRole.OWNER && targetRole != TeamRole.OWNER)
+                    || (actorRole == TeamRole.OFFICER && targetRole == TeamRole.MEMBER);
+        }
         public String getDescription() { return description; }
         public boolean isOpenToJoin() { return openToJoin; }
         public int getColor() { return color; }

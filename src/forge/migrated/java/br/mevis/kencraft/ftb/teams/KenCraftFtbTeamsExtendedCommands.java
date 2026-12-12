@@ -36,7 +36,7 @@ public final class KenCraftFtbTeamsExtendedCommands {
         KenCraftFtbTeamsData data = KenCraftFtbTeamsData.get(source.getServer());
         KenCraftFtbTeamsData.Team own = data.getTeamForPlayer(player.getUUID());
         KenCraftFtbTeamsData.Team target = data.getTeamByName(targetName);
-        if (own == null || !player.getUUID().equals(own.getOwnerId())
+        if (own == null || !own.canManageAlliances(player.getUUID())
                 || target == null || target == own
                 || target.getType() != KenCraftFtbTeamsData.TeamType.PARTY) {
             source.sendFailure(Component.literal("É necessário liderar uma equipe e informar outra equipe de jogadores válida."));
@@ -59,8 +59,8 @@ public final class KenCraftFtbTeamsExtendedCommands {
         ServerPlayer player = source.getPlayerOrException();
         KenCraftFtbTeamsData data = KenCraftFtbTeamsData.get(source.getServer());
         KenCraftFtbTeamsData.Team team = data.getTeamForPlayer(player.getUUID());
-        if (team == null || !player.getUUID().equals(team.getOwnerId())) {
-            source.sendFailure(Component.literal("Somente o líder pode alterar a cor da equipe."));
+        if (team == null || !team.canManageSettings(player.getUUID())) {
+            source.sendFailure(Component.literal("Somente o líder ou um oficial pode alterar a cor da equipe."));
             return 0;
         }
         String normalized = hex.startsWith("#") ? hex.substring(1) : hex;

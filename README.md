@@ -18,7 +18,7 @@ A branch Forge passou pela compilação e pela validação do JAR no GitHub Acti
 - Geração de estruturas, posicionamento e loot.
 - Modelos e animações de entidades com GeckoLib.
 - Animações do jogador por keyframes internos do KenCraft.
-- Módulo interno KenCraft FTB: Teams (parties, equipes, convites, alianças e chat), Chunks (claims, proteção territorial, force-load e waypoints) e Essentials (homes, TPA, back, spawn, RTP, warps e kits).
+- Módulo interno KenCraft FTB: Teams (parties, equipes, convites, cargos de Líder/Oficial/Membro, permissões por cargo, alianças e chat), Chunks (claims, proteção territorial, force-load e waypoints) e Essentials (homes, TPA, back, spawn, RTP, warps e kits).
 
 A implementação Forge reaproveita os codecs e as chaves de dados originais sempre que possível. Foi adicionada uma ponte de importação para os anexos NeoForge salvos em `neoforge:attachments`, mas a compatibilidade de mundos existentes ainda precisa ser testada com cópias de segurança.
 
