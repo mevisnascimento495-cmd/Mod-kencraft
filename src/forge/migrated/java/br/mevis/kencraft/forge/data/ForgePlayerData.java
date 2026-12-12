@@ -27,7 +27,6 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.SimpleChannel;
@@ -37,9 +36,10 @@ import org.slf4j.Logger;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Forge capability storage for all original KenCraft player data records. */
-@Mod.EventBusSubscriber(modid = "kencraft", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ForgePlayerData {
     public record Key<T>(String id, T defaultValue, Codec<T> codec, boolean copyOnDeath) {}
 
@@ -58,6 +58,7 @@ public final class ForgePlayerData {
     private static final String PROTOCOL = "1";
     private static final String SNAPSHOT_KEY = "kencraft_player_data_snapshot";
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Map<UUID, CompoundTag> DEATH_SNAPSHOTS = new ConcurrentHashMap<>();
     private static final SimpleChannel CHANNEL = ChannelBuilder.named(
             ResourceLocation.fromNamespaceAndPath("kencraft", "data"))
             .networkProtocolVersion(1)
@@ -108,9 +109,11 @@ public final class ForgePlayerData {
             return;
         }
 
-        saveSnapshot(player, access);
-        LOGGER.debug("KenCraft cached persistent player data before death for {}.",
-                player.getGameProfile().getName());
+        CompoundTag snapshot = createSnapshot(access);
+        DEATH_SNAPSHOTS.put(player.getUUID(), snapshot.copy());
+        player.getPersistentData().put(SNAPSHOT_KEY, snapshot.copy());
+        LOGGER.info("KenCraft cached {} persistent data records before death for {}.",
+                snapshot.size(), player.getGameProfile().getName());
     }
 
     @SubscribeEvent
@@ -118,7 +121,7 @@ public final class ForgePlayerData {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         Player original = event.getOriginal();
-        CompoundTag snapshot = original.getPersistentData().getCompound(SNAPSHOT_KEY);
+        boolean death = event.isWasDeath();
         Access target = player.getCapability(DATA).orElse(null);
         if (target == null) {
             LOGGER.error("KenCraft could not restore player data for {}: new capability unavailable.",
@@ -126,19 +129,22 @@ public final class ForgePlayerData {
             return;
         }
 
-        boolean death = event.isWasDeath();
+        // The in-memory snapshot is captured in LivingDeathEvent before Forge
+        // invalidates the old capability provider. Persistent NBT is the fallback
+        // for dimension clones and for players whose server session was restored.
+        CompoundTag snapshot = death ? DEATH_SNAPSHOTS.remove(original.getUUID()) : null;
+        if (snapshot == null || snapshot.isEmpty()) {
+            snapshot = original.getPersistentData().getCompound(SNAPSHOT_KEY).copy();
+        }
+
         if (!snapshot.isEmpty()) {
             restoreSnapshot(snapshot, target, death);
         } else {
-            // Compatibility fallback for non-death clones where the old provider
-            // is still available. Do not revive the old entity: it can replace
-            // the invalidated provider with an empty one.
             Access source = original.getCapability(DATA).orElse(null);
             if (source != null) {
                 copy(source, target, death);
             } else {
-                LOGGER.error("KenCraft player-data snapshot is missing for {} during clone (death={}). "
-                                + "The old capability is already unavailable; data could not be recovered.",
+                LOGGER.error("KenCraft has no usable player-data snapshot for {} during clone (death={}).",
                         player.getGameProfile().getName(), death);
                 return;
             }
@@ -153,7 +159,16 @@ public final class ForgePlayerData {
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        player.getCapability(DATA).ifPresent(access -> saveSnapshot(player, access));
+        player.getCapability(DATA).ifPresent(access -> {
+            // Never replace a last-known-good snapshot with default capability
+            // values before trying to restore it. This also repairs older Forge
+            // player saves where ForgeCaps deserialization was incomplete.
+            CompoundTag snapshot = player.getPersistentData().getCompound(SNAPSHOT_KEY).copy();
+            if (!snapshot.isEmpty()) {
+                restoreSnapshot(snapshot, access, false);
+            }
+            saveSnapshot(player, access);
+        });
         sync(player);
     }
 
@@ -187,15 +202,21 @@ public final class ForgePlayerData {
      * snapshot survives the old capability provider being invalidated during
      * death/respawn and is also refreshed on login and every capability write.
      */
-    private static void saveSnapshot(Player player, Access source) {
+    private static CompoundTag createSnapshot(Access source) {
         CompoundTag snapshot = new CompoundTag();
         for (Key<?> key : ModAttachments.ALL) encodeUnchecked(snapshot, source, key);
-        player.getPersistentData().put(SNAPSHOT_KEY, snapshot);
+        return snapshot;
+    }
+
+    private static void saveSnapshot(Player player, Access source) {
+        player.getPersistentData().put(SNAPSHOT_KEY, createSnapshot(source));
     }
 
     private static void restoreSnapshot(CompoundTag snapshot, Access target, boolean death) {
         for (Key<?> key : ModAttachments.ALL) {
-            if (!death || key.copyOnDeath()) decodeUnchecked(snapshot, target, key);
+            if ((!death || key.copyOnDeath()) && snapshot.contains(key.id())) {
+                decodeUnchecked(snapshot, target, key);
+            }
         }
     }
 
