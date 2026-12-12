@@ -505,8 +505,15 @@ tasks.register('verifyNpcSkinAssets') {
         ['onoki.png', 'akio_ginsho.png', 'rinka_hungry.png'].each { textureName ->
             def textureFile = new File(textureRoot, textureName)
             if (!textureFile.isFile()) throw new GradleException("Required NPC skin was not packaged: " + textureFile)
-            def image = javax.imageio.ImageIO.read(textureFile)
-            if (image == null || image.width != 64 || image.height != 64) throw new GradleException("NPC skin must be a readable 64x64 PNG: " + textureFile)
+            def image
+            try {
+                image = javax.imageio.ImageIO.read(textureFile)
+            } catch (Exception error) {
+                throw new GradleException("NPC skin PNG could not be decoded: " + textureFile + " (" + error.message + ")", error)
+            }
+            if (image == null || image.width != 64 || image.height != 64) {
+                throw new GradleException("NPC skin must be a readable 64x64 PNG: " + textureFile)
+            }
         }
         logger.lifecycle('NPC skin assets verified: Onoki, Akio Ginsho, and Rinka Hungry (64x64).')
     }
