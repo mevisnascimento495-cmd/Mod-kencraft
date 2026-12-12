@@ -80,18 +80,6 @@ public final class KenCraftNpcRewards {
                 player.sendSystemMessage(Component.literal("O Rinka Rank C derrotado deixou cair uma Jinsuikaku Rank C."));
             }
 
-            if (data.race() == Race.HUMAN && data.arfClass() == 0
-                    && data.arfMissionKills() >= 0 && data.arfMissionKills() < 5) {
-                int kills = data.arfMissionKills() + 1;
-                player.setData(ModAttachments.PLAYER_DATA, data.withArfMissionKills(kills));
-                player.sendSystemMessage(Component.literal("Missão ARF: Rinkas derrotados " + kills + "/5."));
-                if (kills >= 5) player.sendSystemMessage(Component.literal("Missão ARF concluída: volte ao Investigador ARF General."));
-            } else if (data.race() == Race.HUMAN && data.arfClass() == 4 && data.arfMissionKills() >= 0) {
-                int kills = data.arfMissionKills() + 1;
-                player.setData(ModAttachments.PLAYER_DATA, data.withArfMissionKills(kills));
-                player.sendSystemMessage(Component.literal("Missão ARF: " + kills + "/3."));
-                if (kills >= 3) player.sendSystemMessage(Component.literal("Missão ARF concluída: volte ao General da ARF para sua promoção."));
-            }
             return;
         }
 
