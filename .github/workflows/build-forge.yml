@@ -56,6 +56,15 @@ jobs:
               "META-INF/MANIFEST.MF",
               "kencraft.mixins.json",
               "br/mevis/kencraft/KenCraft.class",
+              "br/mevis/kencraft/ftb/KenCraftFtb.class",
+              "br/mevis/kencraft/ftb/teams/KenCraftFtbTeamsCommands.class",
+              "br/mevis/kencraft/ftb/teams/KenCraftFtbTeamsData.class",
+              "br/mevis/kencraft/ftb/teams/KenCraftFtbTeamsExtendedCommands.class",
+              "br/mevis/kencraft/ftb/chunks/KenCraftFtbChunksCommands.class",
+              "br/mevis/kencraft/ftb/chunks/KenCraftFtbChunksData.class",
+              "br/mevis/kencraft/ftb/chunks/KenCraftFtbChunksProtection.class",
+              "br/mevis/kencraft/ftb/essentials/KenCraftFtbEssentialsCommands.class",
+              "br/mevis/kencraft/ftb/essentials/KenCraftFtbEssentialsData.class",
               "br/mevis/kencraft/data/ModAttachments.class",
               "br/mevis/kencraft/data/PlayerData.class",
               "br/mevis/kencraft/data/Race.class",
@@ -197,6 +206,21 @@ jobs:
               missing = [name for name in required if name not in names]
               if missing:
                   raise SystemExit("Arquivos ausentes do JAR: " + ", ".join(missing))
+
+              # Ensure the three restored FTB-compatible modules remain packaged
+              # inside the single KenCraft Forge mod and are bootstrapped at startup.
+              startup_class = archive.read("br/mevis/kencraft/KenCraft.class")
+              if b"br/mevis/kencraft/ftb/KenCraftFtb" not in startup_class:
+                  raise SystemExit("KenCraft Forge no longer initializes the internal KenCraft FTB module.")
+
+              ftb_entry_class = archive.read("br/mevis/kencraft/ftb/KenCraftFtb.class")
+              if b"initialize" not in ftb_entry_class:
+                  raise SystemExit("KenCraft FTB module entry point has no initialize method.")
+
+              metadata_text = archive.read("META-INF/mods.toml").decode("utf-8").lower()
+              if any(f'modid="{module_id}"' in metadata_text for module_id in
+                     ("ftbteams", "ftbchunks", "ftbessentials")):
+                  raise SystemExit("FTB-compatible features must remain internal to the single kencraft mod.")
 
               packaged_metadata = json.loads(archive.read("pack.mcmeta").decode("utf-8"))
               if packaged_metadata.get("pack", {}).get("pack_format") != 34:
