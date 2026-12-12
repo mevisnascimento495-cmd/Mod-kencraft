@@ -171,6 +171,10 @@ public final class ArfRankMissionSystem {
             if (!level.hasChunkAt(columnProbe)) continue;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos spawnPos = new BlockPos(x, y, z);
+            double verticalDelta = (y + 0.5D) - player.getY();
+            if ((double) dx * dx + (double) dz * dz + verticalDelta * verticalDelta > 20.0D * 20.0D) {
+                continue;
+            }
 
             if (!level.getFluidState(spawnPos).isEmpty()
                     || !level.getBlockState(spawnPos.below()).blocksMotion()) {
