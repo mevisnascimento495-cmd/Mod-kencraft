@@ -21,6 +21,7 @@ public final class KenCraftModEvents {
         event.put(KenCraftEntities.RANK_C_RINKA.get(), RankCRinkaEntity.createAttributes().build());
         event.put(KenCraftEntities.RINKA_HUNGRY.get(), RinkaHungryEntity.createAttributes().build());
         event.put(KenCraftEntities.RINKA_RANK_B_AKIRA.get(), RinkaRankBAkiraEntity.createAttributes().build());
+        event.put(KenCraftEntities.RINKA_RANK_B_YASURA.get(), YasuraEntity.createAttributes().build());
         event.put(KenCraftEntities.RISHIN.get(), RishinEntity.createAttributes().build());
         event.put(KenCraftEntities.KENKI_SENKO.get(), KenkiSenkoEntity.createAttributes().build());
         event.put(KenCraftEntities.MITSO.get(), MitsoEntity.createAttributes().build());
