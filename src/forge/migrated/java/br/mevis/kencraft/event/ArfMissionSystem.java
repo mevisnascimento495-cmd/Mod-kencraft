@@ -2,6 +2,9 @@ package br.mevis.kencraft.event;
 
 import br.mevis.kencraft.KenCraft;
 import br.mevis.kencraft.data.ArfMissionData;
+import br.mevis.kencraft.entity.RinkaEntity;
+import br.mevis.kencraft.entity.RinkaRankBAkiraEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
 import br.mevis.kencraft.data.Race;
@@ -36,6 +39,10 @@ public final class ArfMissionSystem {
 
         ArfMissionData mission = player.getData(ModAttachments.ARF_MISSION);
         if (mission.active()) {
+            if (mission.missionId() >= 5 && !hasFourthClassOrHigher(data.arfClass())) {
+                player.sendSystemMessage(Component.literal("Akio Ginshō: A partir da missão 5, você precisa ser Investigador de Quarta Classe ou superior para continuar."));
+                return;
+            }
             showCurrentTask(player, mission);
             return;
         }
@@ -53,8 +60,12 @@ public final class ArfMissionSystem {
         }
 
         int nextMissionId = mission.nextTaskId();
-        if (nextMissionId > 5) {
-            player.sendSystemMessage(Component.literal("Akio Ginshō: A missão " + nextMissionId + " ainda não tem objetivo implementado. Sua progressão foi preservada para evitar uma missão impossível de concluir."));
+        if (nextMissionId >= 5 && !hasFourthClassOrHigher(data.arfClass())) {
+            player.sendSystemMessage(Component.literal("Akio Ginshō: Para iniciar a missão 5 e continuar a investigação, você precisa alcançar pelo menos a Quarta Classe da ARF."));
+            return;
+        }
+        if (nextMissionId > 7) {
+            player.sendSystemMessage(Component.literal("Akio Ginshō: A missão " + nextMissionId + " ainda não tem objetivo definido. Sua progressão foi preservada."));
             return;
         }
 
@@ -79,6 +90,12 @@ public final class ArfMissionSystem {
                 player.setData(ModAttachments.ARF_MISSION, mission);
                 return;
             }
+        } else if (started.missionId() == 6) {
+            player.sendSystemMessage(Component.literal("Missão 6 — Derrote 1 Rinka Rank B e conclua um treinamento de combate com Masaki, investigadora de Terceira Classe."));
+            player.sendSystemMessage(Component.literal("O treinamento de Masaki ainda está em desenvolvimento; a missão ficará aguardando essa etapa depois do Rank B."));
+        } else if (started.missionId() == 7) {
+            player.sendSystemMessage(Component.literal("Missão 7 — Derrote 20 Rinkas de qualquer Rank ou classe e, por fim, derrote Rinka Rank B Yasura."));
+            player.sendSystemMessage(Component.literal("A etapa final aguardará a implementação da entidade Yasura."));
         } else {
             player.sendSystemMessage(Component.literal("ARF — Missão " + started.missionId() + " do estágio " + started.stage() + "."));
             player.sendSystemMessage(Component.literal("Objetivo desta missão ainda não foi definido no projeto."));
@@ -100,6 +117,14 @@ public final class ArfMissionSystem {
             if (mission.mitsoEventTriggered()) player.sendSystemMessage(Component.literal("Emboscada ativa: derrote Mitso."));
         } else if (mission.missionId() == 5) {
             player.sendSystemMessage(Component.literal("Missão 5 ativa: enfrente e derrote Aodai."));
+        } else if (mission.missionId() == 6) {
+            player.sendSystemMessage(Component.literal("Missão 6 ativa: derrote 1 Rinka Rank B e conclua o treinamento com Masaki (investigadora de Terceira Classe)."));
+            player.sendSystemMessage(Component.literal("Rank B: " + mission.rankBKills() + "/1 | Treinamento de Masaki: "
+                    + (mission.masakiTrainingCompleted() ? "concluído" : "pendente / ainda não implementado") + "."));
+        } else if (mission.missionId() == 7) {
+            player.sendSystemMessage(Component.literal("Missão 7 ativa: derrote 20 Rinkas de qualquer Rank ou classe e depois Yasura."));
+            player.sendSystemMessage(Component.literal("Rinkas derrotados: " + mission.anyRinkaKills() + "/20 | Yasura: "
+                    + (mission.yasuraDefeated() ? "derrotado" : "pendente / entidade ainda não implementada") + "."));
         } else if (mission.missionId() == 11 || mission.missionId() == 22) {
             player.sendSystemMessage(Component.literal("ARF — MISSÃO DE RANK UP " + mission.missionId() + " ativa."));
             player.sendSystemMessage(Component.literal("Objetivo específico do Rank UP ainda não foi definido."));
@@ -181,7 +206,90 @@ public final class ArfMissionSystem {
             player.sendSystemMessage(Component.literal("Missão 5 concluída! Você derrotou Aodai."));
             player.sendSystemMessage(Component.literal("Recompensa recebida: +" + Math.max(0, done.reputation() - mission.reputation()) + " de reputação."));
             player.sendSystemMessage(Component.literal("Volte a falar com Akio para continuar sua carreira na ARF."));
+            return;
         }
+
+        if (mission.missionId() == 6 && isRankBRinka(victim) && mission.rankBKills() < 1) {
+            ArfMissionData updated = mission.withRankBKills(1);
+            player.setData(ModAttachments.ARF_MISSION, updated);
+            player.sendSystemMessage(Component.literal("Missão 6: Rinka Rank B derrotado (1/1)."));
+            if (updated.masakiTrainingCompleted()) {
+                completeAkioMission(player, updated, "Missão 6 concluída! Você venceu o Rank B e completou o treinamento com Masaki.");
+            } else {
+                player.sendSystemMessage(Component.literal("Falta concluir o treinamento de combate com Masaki, investigadora de Terceira Classe. Essa etapa ainda será implementada."));
+            }
+            return;
+        }
+
+        if (mission.missionId() == 7) {
+            var key = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType());
+            String namespace = key == null ? "" : key.getNamespace();
+            String path = key == null ? "" : key.getPath().toLowerCase(java.util.Locale.ROOT);
+            boolean yasura = KenCraft.MOD_ID.equals(namespace) && path.contains("rinka") && path.contains("yasura");
+            boolean anyRinka = victim instanceof RinkaEntity
+                    || (KenCraft.MOD_ID.equals(namespace) && path.contains("rinka"));
+
+            ArfMissionData updated = mission;
+            boolean changed = false;
+            if (yasura && !mission.yasuraDefeated()) {
+                updated = updated.withYasuraDefeated(true);
+                changed = true;
+                player.sendSystemMessage(Component.literal("Rinka Rank B Yasura derrotado!"));
+            } else if (anyRinka && !yasura && mission.anyRinkaKills() < 20) {
+                updated = updated.withAnyRinkaKills(mission.anyRinkaKills() + 1);
+                changed = true;
+                player.sendSystemMessage(Component.literal("Missão 7 — Rinkas derrotados: " + updated.anyRinkaKills() + "/20."));
+            }
+
+            if (changed) {
+                if (updated.anyRinkaKills() >= 20 && updated.yasuraDefeated()) {
+                    completeAkioMission(player, updated, "Missão 7 concluída! Você derrotou 20 Rinkas e Rinka Rank B Yasura.");
+                } else {
+                    player.setData(ModAttachments.ARF_MISSION, updated);
+                    if (updated.anyRinkaKills() >= 20 && !updated.yasuraDefeated()) {
+                        player.sendSystemMessage(Component.literal("Os 20 Rinkas foram derrotados. Agora falta Rinka Rank B Yasura; a entidade ainda não está implementada."));
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean hasFourthClassOrHigher(int arfClass) {
+        return arfClass >= 1 && arfClass <= 4;
+    }
+
+    private static boolean isRankBRinka(Entity victim) {
+        var key = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType());
+        String path = key == null ? "" : key.getPath().toLowerCase(java.util.Locale.ROOT);
+        return victim instanceof RinkaRankBAkiraEntity
+                || (key != null && KenCraft.MOD_ID.equals(key.getNamespace())
+                && path.contains("rinka")
+                && (path.contains("rank_b") || path.contains("rankb") || path.contains("rank-b")));
+    }
+
+    /**
+     * Future Masaki interaction must call this when her Third-Class training is
+     * successfully completed. It deliberately does not auto-complete mission 6
+     * until both independent objectives have been met.
+     */
+    public static void completeMasakiTraining(ServerPlayer player) {
+        ArfMissionData mission = player.getData(ModAttachments.ARF_MISSION);
+        if (!mission.active() || mission.missionId() != 6 || mission.masakiTrainingCompleted()) return;
+        ArfMissionData updated = mission.withMasakiTrainingCompleted(true);
+        if (updated.rankBKills() >= 1) {
+            completeAkioMission(player, updated, "Missão 6 concluída! Você derrotou o Rank B e venceu o treinamento com Masaki.");
+        } else {
+            player.setData(ModAttachments.ARF_MISSION, updated);
+            player.sendSystemMessage(Component.literal("Treinamento com Masaki concluído. Ainda falta derrotar 1 Rinka Rank B."));
+        }
+    }
+
+    private static void completeAkioMission(ServerPlayer player, ArfMissionData mission, String message) {
+        ArfMissionData done = mission.completeCurrentTask();
+        player.setData(ModAttachments.ARF_MISSION, done);
+        player.sendSystemMessage(Component.literal(message));
+        player.sendSystemMessage(Component.literal("Recompensa recebida: +" + Math.max(0, done.reputation() - mission.reputation()) + " de reputação."));
+        player.sendSystemMessage(Component.literal("Volte a falar com Akio para continuar sua carreira na ARF."));
     }
 
     private static boolean spawnAodaiChallenge(ServerPlayer player) {
