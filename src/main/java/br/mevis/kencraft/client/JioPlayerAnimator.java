@@ -2,6 +2,7 @@ package br.mevis.kencraft.client;
 
 import br.mevis.kencraft.data.JioAnimationData;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.world.entity.player.Player;
 
 /** Keyframe-style evaluator for the server-replicated human Jio animations. */
