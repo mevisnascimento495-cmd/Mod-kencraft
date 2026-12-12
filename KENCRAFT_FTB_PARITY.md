@@ -67,7 +67,7 @@ Target environment:
 
 - [x] All systems registered inside the single KenCraft FTB module.
 - [x] Authoritative persistent state stored server-side.
-- [ ] Successful Forge build for the final integration commit.
+- [x] Successful Forge build and JAR validation with FTB regression checks (GitHub Actions run `49017626574`).
 - [ ] Targeted in-game test on Forge 1.21.1.
 - [ ] Multiplayer test covering party membership, allies, claim protection and teleports.
 
