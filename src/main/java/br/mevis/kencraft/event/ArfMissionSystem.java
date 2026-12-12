@@ -235,40 +235,14 @@ public final class ArfMissionSystem {
             return;
         }
 
-        if (mission.missionId() == 7) {
-            var key = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType());
-            String namespace = key == null ? "" : key.getNamespace();
-            String path = key == null ? "" : key.getPath().toLowerCase(java.util.Locale.ROOT);
-            boolean yasura = KenCraft.MOD_ID.equals(namespace) && path.contains("rinka") && path.contains("yasura");
-            boolean anyRinka = victim instanceof RinkaEntity
-                    || (KenCraft.MOD_ID.equals(namespace) && path.contains("rinka"));
-
-            ArfMissionData updated = mission;
-            boolean changed = false;
-            if (yasura && !mission.yasuraDefeated()) {
-                if (mission.anyRinkaKills() >= 20) {
-                    updated = updated.withYasuraDefeated(true);
-                    changed = true;
-                    player.sendSystemMessage(Component.literal("Rinka Rank B Yasura derrotado depois dos 20 Rinkas!"));
-                } else {
-                    player.sendSystemMessage(Component.literal("Yasura ainda não conta nesta etapa. Primeiro derrote os 20 Rinkas; depois enfrente Yasura novamente."));
-                }
-            } else if (anyRinka && !yasura && mission.anyRinkaKills() < 20) {
-                updated = updated.withAnyRinkaKills(mission.anyRinkaKills() + 1);
-                changed = true;
-                player.sendSystemMessage(Component.literal("Missão 7 — Rinkas derrotados: " + updated.anyRinkaKills() + "/20."));
-            }
-
-            if (changed) {
-                if (updated.anyRinkaKills() >= 20 && updated.yasuraDefeated()) {
-                    completeAkioMission(player, updated, "Missão 7 concluída! Você derrotou 20 Rinkas e Rinka Rank B Yasura.");
-                } else {
-                    player.setData(ModAttachments.ARF_MISSION, updated);
-                    if (updated.anyRinkaKills() >= 20 && !updated.yasuraDefeated()) {
-                        player.sendSystemMessage(Component.literal("Os 20 Rinkas foram derrotados! Yasura está sendo convocada."));
-                    spawnYasura(player);
-                    }
-                }
+        if (mission.missionId() == 7 && victim instanceof RinkaEntity && !(victim instanceof YasuraEntity)
+                && mission.anyRinkaKills() < 20) {
+            ArfMissionData updated = mission.withAnyRinkaKills(mission.anyRinkaKills() + 1);
+            player.setData(ModAttachments.ARF_MISSION, updated);
+            player.sendSystemMessage(Component.literal("Missão 7 — Rinkas derrotados: " + updated.anyRinkaKills() + "/20."));
+            if (updated.anyRinkaKills() >= 20) {
+                player.sendSystemMessage(Component.literal("Os 20 Rinkas foram derrotados! Yasura está sendo convocada."));
+                spawnYasura(player);
             }
         }
     }
