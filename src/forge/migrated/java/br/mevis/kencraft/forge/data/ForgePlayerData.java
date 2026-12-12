@@ -1,6 +1,7 @@
 package br.mevis.kencraft.forge.data;
 
 import br.mevis.kencraft.data.ModAttachments;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -21,6 +22,7 @@ import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.event.network.CustomPayloadEvent;
@@ -30,6 +32,8 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.SimpleChannel;
 import org.jetbrains.annotations.Nullable;
+
+import org.slf4j.Logger;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -52,6 +56,8 @@ public final class ForgePlayerData {
     private static final ResourceLocation CAPABILITY_ID =
             ResourceLocation.fromNamespaceAndPath("kencraft", "player_data");
     private static final String PROTOCOL = "1";
+    private static final String SNAPSHOT_KEY = "kencraft_player_data_snapshot";
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final SimpleChannel CHANNEL = ChannelBuilder.named(
             ResourceLocation.fromNamespaceAndPath("kencraft", "data"))
             .networkProtocolVersion(1)
@@ -83,19 +89,72 @@ public final class ForgePlayerData {
         event.addListener(provider::invalidate);
     }
 
+    /**
+     * Keep an NBT snapshot while the original capability provider is still valid.
+     *
+     * Forge invalidates entity capabilities during removal. Calling reviveCaps()
+     * in PlayerEvent.Clone can attach a fresh, empty provider to the old player,
+     * which makes reading the old capability return defaults instead of progress.
+     */
+    @SubscribeEvent
+    public static void cachePlayerDataOnDeath(LivingDeathEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        var capability = player.getCapability(DATA);
+        Access access = capability.orElse(null);
+        if (access == null) {
+            LOGGER.error("KenCraft could not snapshot player data before death for {}: capability unavailable.",
+                    player.getGameProfile().getName());
+            return;
+        }
+
+        saveSnapshot(player, access);
+        LOGGER.debug("KenCraft cached persistent player data before death for {}.",
+                player.getGameProfile().getName());
+    }
+
     @SubscribeEvent
     public static void clonePlayer(PlayerEvent.Clone event) {
-        event.getOriginal().reviveCaps();
-        event.getOriginal().getCapability(DATA).ifPresent(source ->
-                event.getEntity().getCapability(DATA).ifPresent(target ->
-                        copy(source, target, event.isWasDeath())));
-        event.getOriginal().invalidateCaps();
-        if (event.getEntity() instanceof ServerPlayer player) sync(player);
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        Player original = event.getOriginal();
+        CompoundTag snapshot = original.getPersistentData().getCompound(SNAPSHOT_KEY);
+        Access target = player.getCapability(DATA).orElse(null);
+        if (target == null) {
+            LOGGER.error("KenCraft could not restore player data for {}: new capability unavailable.",
+                    player.getGameProfile().getName());
+            return;
+        }
+
+        boolean death = event.isWasDeath();
+        if (!snapshot.isEmpty()) {
+            restoreSnapshot(snapshot, target, death);
+        } else {
+            // Compatibility fallback for non-death clones where the old provider
+            // is still available. Do not revive the old entity: it can replace
+            // the invalidated provider with an empty one.
+            Access source = original.getCapability(DATA).orElse(null);
+            if (source != null) {
+                copy(source, target, death);
+            } else {
+                LOGGER.error("KenCraft player-data snapshot is missing for {} during clone (death={}). "
+                                + "The old capability is already unavailable; data could not be recovered.",
+                        player.getGameProfile().getName(), death);
+                return;
+            }
+        }
+
+        saveSnapshot(player, target);
+        sync(player);
+        LOGGER.info("KenCraft restored player data for {} after clone (death={}).",
+                player.getGameProfile().getName(), death);
     }
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) sync(player);
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        player.getCapability(DATA).ifPresent(access -> saveSnapshot(player, access));
+        sync(player);
     }
 
     public static <T> T get(Entity entity, Key<T> key) {
@@ -105,7 +164,12 @@ public final class ForgePlayerData {
     public static <T> void set(Entity entity, Key<T> key, T value) {
         entity.getCapability(DATA).ifPresent(data -> {
             data.set(key, value);
-            if (entity instanceof ServerPlayer player && !player.level().isClientSide()) sync(player);
+            if (entity instanceof Player player) {
+                saveSnapshot(player, data);
+                if (player instanceof ServerPlayer serverPlayer && !serverPlayer.level().isClientSide()) {
+                    sync(serverPlayer);
+                }
+            }
         });
     }
 
@@ -116,6 +180,23 @@ public final class ForgePlayerData {
             CHANNEL.send(new SyncPacket(player.getId(), snapshot),
                     PacketDistributor.TRACKING_ENTITY_AND_SELF.with(player));
         });
+    }
+
+    /**
+     * Mirror the complete capability state into player persistent NBT. This
+     * snapshot survives the old capability provider being invalidated during
+     * death/respawn and is also refreshed on login and every capability write.
+     */
+    private static void saveSnapshot(Player player, Access source) {
+        CompoundTag snapshot = new CompoundTag();
+        for (Key<?> key : ModAttachments.ALL) encodeUnchecked(snapshot, source, key);
+        player.getPersistentData().put(SNAPSHOT_KEY, snapshot);
+    }
+
+    private static void restoreSnapshot(CompoundTag snapshot, Access target, boolean death) {
+        for (Key<?> key : ModAttachments.ALL) {
+            if (!death || key.copyOnDeath()) decodeUnchecked(snapshot, target, key);
+        }
     }
 
     private static void copy(Access source, Access target, boolean death) {
