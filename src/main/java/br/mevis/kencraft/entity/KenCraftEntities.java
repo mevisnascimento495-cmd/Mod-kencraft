@@ -42,6 +42,12 @@ public final class KenCraftEntities {
                             .sized(0.7F, 1.9F)
                             .build("kencraft:rinka_rank_b_akira"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<YasuraEntity>> RINKA_RANK_B_YASURA =
+            ENTITY_TYPES.register("rinka_rank_b_yasura", () ->
+                    EntityType.Builder.of(YasuraEntity::new, MobCategory.MONSTER)
+                            .sized(0.7F, 1.9F)
+                            .build("kencraft:rinka_rank_b_yasura"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<RishinEntity>> RISHIN =
             ENTITY_TYPES.register("rishin", () ->
                     EntityType.Builder.of(RishinEntity::new, MobCategory.MONSTER)
