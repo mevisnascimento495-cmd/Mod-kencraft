@@ -85,7 +85,22 @@ public final class KenCraftEntityRenderers {
    poseStack.pushPose();poseStack.translate(0,.72D,.24D);model.renderToBuffer(poseStack,buffer.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(TEXTURE)),light,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,0xFFFFFFFF);poseStack.popPose();
   }
  }
- private static final class MasakiRenderer extends HumanoidMobRenderer<MasakiEntity,HumanoidModel<MasakiEntity>>{MasakiRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(MasakiEntity e){return ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/masaki.png");}}
+ private static final class MasakiRenderer extends HumanoidMobRenderer<MasakiEntity,HumanoidModel<MasakiEntity>>{
+  MasakiRenderer(EntityRendererProvider.Context c){super(c,new MasakiHumanoidModel(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);addLayer(new MasakiKataAuraLayer(this,c.getModelSet()));}
+  public ResourceLocation getTextureLocation(MasakiEntity e){return ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/masaki.png");}
+ }
+ private static final class MasakiKataAuraLayer extends net.minecraft.client.renderer.entity.layers.RenderLayer<MasakiEntity,HumanoidModel<MasakiEntity>>{
+  private static final ResourceLocation TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/masaki.png");
+  private final HumanoidModel<MasakiEntity> auraModel;
+  MasakiKataAuraLayer(net.minecraft.client.renderer.entity.RenderLayerParent<MasakiEntity,HumanoidModel<MasakiEntity>> parent,net.minecraft.client.model.geom.EntityModelSet set){super(parent);auraModel=new HumanoidModel<>(set.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER));}
+  @Override public void render(com.mojang.blaze3d.vertex.PoseStack poseStack,net.minecraft.client.renderer.MultiBufferSource buffer,int light,MasakiEntity entity,float limbSwing,float limbSwingAmount,float partialTick,float ageInTicks,float netHeadYaw,float headPitch){
+   if(!entity.isKataAnimationActive())return;
+   getParentModel().copyPropertiesTo(auraModel);
+   poseStack.pushPose();poseStack.scale(1.018F,1.018F,1.018F);
+   auraModel.renderToBuffer(poseStack,buffer.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(TEXTURE)),light,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,0x5580DC91);
+   poseStack.popPose();
+  }
+ }
  private static final class YasuraRenderer extends HumanoidMobRenderer<YasuraEntity,HumanoidModel<YasuraEntity>>{YasuraRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(YasuraEntity e){return ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/yasura.png");}}
  private static final class RishinRenderer extends HumanoidMobRenderer<RishinEntity,HumanoidModel<RishinEntity>>{RishinRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);this.model.hat.visible=false;}public ResourceLocation getTextureLocation(RishinEntity e){return RISHIN_TEXTURE;}}
  private static final class KenkiSenkoRenderer extends HumanoidMobRenderer<KenkiSenkoEntity,HumanoidModel<KenkiSenkoEntity>>{KenkiSenkoRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(KenkiSenkoEntity e){return KENKI_SENKO_TEXTURE;}}
