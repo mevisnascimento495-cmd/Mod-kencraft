@@ -429,6 +429,23 @@ public final class KenCraftFtbTeamsData extends SavedData {
         }
     }
 
+    public enum ProtectionRule {
+        MOB_GRIEFING("mob griefing"),
+        BLOCK_BREAKING("quebra de blocos"),
+        BLOCK_PLACING("colocação de blocos"),
+        BLOCK_INTERACTION("interação com blocos");
+
+        private final String displayName;
+
+        ProtectionRule(String displayName) {
+            this.displayName = displayName;
+        }
+
+        public String displayName() {
+            return displayName;
+        }
+    }
+
     public static final class Team {
         private final UUID id;
         private final TeamType type;

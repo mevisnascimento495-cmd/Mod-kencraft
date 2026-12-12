@@ -48,7 +48,6 @@ Protection rule semantics: claim owners and their own party keep access. Unaffil
 - [x] Player waypoints and automatically recorded death waypoints.
 - [x] Admin unclaim-everything and admin waypoint teleport.
 - [ ] Fullscreen map, minimap, map overlays and in-world map GUI.
-- [ ] Fullscreen map, minimap, map overlays and in-world map GUI.
 - [ ] Map-based claim editing, waypoint rendering and map settings.
 - [ ] Complete admin quota/claim-as command surface and all documented integrations.
 
