@@ -41,15 +41,22 @@ Target environment:
 - [x] Protection against unauthorized block breaking, placing, block interaction, left-click actions and entity interaction.
 - [x] Per-team allied access rules for block breaking, placing and interaction, configurable by team leaders/officers.
 - [x] Mob griefing protection for claimed chunks, including mob-originated explosions that affect neighboring claims.
-  
+
 Protection rule semantics: claim owners and their own party keep access. Unaffiliated players remain blocked. The four team flags control what allied parties may do; mob griefing is independently controlled by the claim owner's team.
 - [x] Configured default claim limit (100) and force-load limit (25).
 - [x] Persistent force-load state using vanilla chunk tickets.
 - [x] Player waypoints and automatically recorded death waypoints.
 - [x] Admin unclaim-everything and admin waypoint teleport.
-- [ ] Fullscreen map, minimap, map overlays and in-world map GUI.
-- [ ] Map-based claim editing, waypoint rendering and map settings.
+- [x] Fullscreen chunk-claim map opened with M; current-dimension claims are shown with team colors and owner labels.
+- [x] Personal waypoints shown on the map; force-loaded claims receive a marker.
+- [x] Map panning by dragging, zoom by mouse wheel, and selected-chunk ownership details.
+- [ ] Terrain/biome map rendering and exploration texture cache.
+- [ ] Minimap overlay.
+- [ ] Map-based claim editing and map settings.
+- [ ] Shared/team waypoint visibility.
 - [ ] Complete admin quota/claim-as command surface and all documented integrations.
+
+The fullscreen view is a territory/claim map. It does not yet render terrain, biome textures, or unexplored/explored terrain.
 
 ## FTB Essentials
 
@@ -71,7 +78,7 @@ Protection rule semantics: claim owners and their own party keep access. Unaffil
 
 - [x] All systems registered inside the single KenCraft FTB module.
 - [x] Authoritative persistent state stored server-side.
-- [x] Successful Forge build and JAR validation with FTB regression checks (GitHub Actions run `49017626574`).
+- [ ] Successful Forge build and JAR validation with FTB map regression checks.
 - [ ] Targeted in-game test on Forge 1.21.1.
 - [ ] Multiplayer test covering party membership, allies, claim protection and teleports.
 

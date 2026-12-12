@@ -51,6 +51,10 @@ public final class KenCraftClientEvents {
             minecraft.setScreen(new KenCraftScreenV2());
             return;
         }
+        if (minecraft.screen == null && KenCraftClient.OPEN_FTB_MAP.consumeClick()) {
+            minecraft.setScreen(new KenCraftFtbMapScreen());
+            return;
+        }
         if (minecraft.player == null) return;
 
         boolean active = minecraft.player.getData(ModAttachments.KIKAKOGOU_STATE).active();

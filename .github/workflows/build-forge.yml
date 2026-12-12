@@ -63,6 +63,9 @@ jobs:
               "br/mevis/kencraft/ftb/chunks/KenCraftFtbChunksCommands.class",
               "br/mevis/kencraft/ftb/chunks/KenCraftFtbChunksData.class",
               "br/mevis/kencraft/ftb/chunks/KenCraftFtbChunksProtection.class",
+              "br/mevis/kencraft/ftb/chunks/KenCraftFtbMapNetwork.class",
+              "br/mevis/kencraft/ftb/chunks/KenCraftFtbMapClientHandler.class",
+              "br/mevis/kencraft/client/KenCraftFtbMapScreen.class",
               "br/mevis/kencraft/ftb/essentials/KenCraftFtbEssentialsCommands.class",
               "br/mevis/kencraft/ftb/essentials/KenCraftFtbEssentialsData.class",
               "br/mevis/kencraft/data/ModAttachments.class",
@@ -216,6 +219,8 @@ jobs:
               ftb_entry_class = archive.read("br/mevis/kencraft/ftb/KenCraftFtb.class")
               if b"initialize" not in ftb_entry_class:
                   raise SystemExit("KenCraft FTB module entry point has no initialize method.")
+              if b"KenCraftFtbMapNetwork" not in ftb_entry_class:
+                  raise SystemExit("KenCraft FTB map networking is not registered at startup.")
 
               metadata_text = archive.read("META-INF/mods.toml").decode("utf-8").lower()
               if any(f'modid="{module_id}"' in metadata_text for module_id in

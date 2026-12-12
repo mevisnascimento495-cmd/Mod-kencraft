@@ -36,5 +36,9 @@
   "item.kencraft.rank_d_rinka_spawn_egg": "Rank D Rinka Spawn Egg",
   "item.kencraft.rank_e_rinka_spawn_egg": "Rank E Rinka Spawn Egg",
   "entity.kencraft.rank_d_rinka": "Rank D Rinka",
-  "entity.kencraft.rank_e_rinka": "Rank E Rinka"
+  "entity.kencraft.rank_e_rinka": "Rank E Rinka",
+  "key.kencraft.ftb_map": "Open claims map (FTB Chunks)",
+  "screen.kencraft.ftb_map.title": "KenCraft FTB — Chunk Map",
+  "screen.kencraft.ftb_map.loading": "Loading map data...",
+  "screen.kencraft.ftb_map.controls": "Drag: pan | Mouse wheel: zoom | ESC: close"
 }
