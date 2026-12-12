@@ -34,6 +34,7 @@ jobs:
           paths = [
             Path("src/main/resources/assets/kencraft/textures/entity/rinka.png"),
             Path("src/main/resources/assets/kencraft/textures/entity/yasura.png"),
+            Path("src/main/resources/assets/kencraft/textures/entity/masaki.png"),
             Path("src/main/resources/assets/kencraft/textures/entity/arf.png"),
             Path("src/main/resources/assets/kencraft/textures/entity/shin_homare.png"),
             Path("src/main/resources/assets/kencraft/textures/entity/kaori_homare.png"),
@@ -63,6 +64,7 @@ jobs:
           test -f src/main/resources/assets/kencraft/textures/entity/kikan.png
           test -f src/main/resources/assets/kencraft/textures/entity/rinka.png
           test -f src/main/resources/assets/kencraft/textures/entity/yasura.png
+          test -f src/main/resources/assets/kencraft/textures/entity/masaki.png
           test -f src/main/resources/assets/kencraft/textures/entity/arf.png
           test -f src/main/resources/assets/kencraft/textures/entity/shin_homare.png
           test -f src/main/resources/assets/kencraft/textures/entity/kaori_homare.png
