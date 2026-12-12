@@ -3,7 +3,7 @@ name: Build KenCraft Alpha
 on:
   workflow_dispatch:
   push:
-    branches: ["main", "java-skins-fix"]
+    branches: ["main", "java-skins-fix", "feature/yasura-boss"]
   pull_request:
     branches: ["main"]
 
@@ -33,6 +33,8 @@ jobs:
           import struct
           paths = [
             Path("src/main/resources/assets/kencraft/textures/entity/rinka.png"),
+            Path("src/main/resources/assets/kencraft/textures/entity/yasura.png"),
+            Path("src/main/resources/assets/kencraft/textures/entity/masaki.png"),
             Path("src/main/resources/assets/kencraft/textures/entity/arf.png"),
             Path("src/main/resources/assets/kencraft/textures/entity/shin_homare.png"),
             Path("src/main/resources/assets/kencraft/textures/entity/kaori_homare.png"),
@@ -61,6 +63,8 @@ jobs:
           test -f src/main/resources/assets/kencraft/textures/item/jinsuikaku_rank_c.png
           test -f src/main/resources/assets/kencraft/textures/entity/kikan.png
           test -f src/main/resources/assets/kencraft/textures/entity/rinka.png
+          test -f src/main/resources/assets/kencraft/textures/entity/yasura.png
+          test -f src/main/resources/assets/kencraft/textures/entity/masaki.png
           test -f src/main/resources/assets/kencraft/textures/entity/arf.png
           test -f src/main/resources/assets/kencraft/textures/entity/shin_homare.png
           test -f src/main/resources/assets/kencraft/textures/entity/kaori_homare.png
