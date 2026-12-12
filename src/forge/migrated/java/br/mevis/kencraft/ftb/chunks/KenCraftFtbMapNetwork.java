@@ -2,37 +2,33 @@ package br.mevis.kencraft.ftb.chunks;
 
 import br.mevis.kencraft.ftb.teams.KenCraftFtbTeamsData;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
+import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.network.SimpleChannel;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-import java.util.function.Supplier;
 
 /**
  * Server-authoritative map snapshot transport for the KenCraft FTB Chunks map.
+ * Uses Forge 52's ChannelBuilder/SimpleChannel API.
  */
 public final class KenCraftFtbMapNetwork {
-    private static final String PROTOCOL = "1";
     private static final int MAX_CLAIMS = 4096;
     private static final int MAX_WAYPOINTS = 512;
 
-    private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath("kencraft", "ftb_chunks_map"),
-            () -> PROTOCOL,
-            PROTOCOL::equals,
-            PROTOCOL::equals
-    );
+    private static final SimpleChannel CHANNEL = ChannelBuilder
+            .named(ResourceLocation.fromNamespaceAndPath("kencraft", "ftb_chunks_map"))
+            .networkProtocolVersion(1)
+            .simpleChannel();
 
     private static boolean registered;
 
@@ -42,18 +38,27 @@ public final class KenCraftFtbMapNetwork {
     public static synchronized void register() {
         if (registered) return;
 
-        CHANNEL.registerMessage(0, MapRequestPacket.class,
-                MapRequestPacket::encode, MapRequestPacket::decode, MapRequestPacket::handle,
-                Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(1, MapDataPacket.class,
-                MapDataPacket::encode, MapDataPacket::decode, MapDataPacket::handle,
-                Optional.of(net.minecraftforge.network.NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.messageBuilder(MapRequestPacket.class, 0)
+                .direction(PacketFlow.SERVERBOUND)
+                .encoder(MapRequestPacket::encode)
+                .decoder(MapRequestPacket::decode)
+                .consumerMainThread(MapRequestPacket::handle)
+                .add();
+
+        CHANNEL.messageBuilder(MapDataPacket.class, 1)
+                .direction(PacketFlow.CLIENTBOUND)
+                .encoder(MapDataPacket::encode)
+                .decoder(MapDataPacket::decode)
+                .consumerMainThread(MapDataPacket::handle)
+                .add();
 
         registered = true;
     }
 
     public static void requestMap() {
-        if (registered) CHANNEL.sendToServer(new MapRequestPacket());
+        if (registered) {
+            CHANNEL.send(new MapRequestPacket(), PacketDistributor.SERVER.noArg());
+        }
     }
 
     private static void sendSnapshot(ServerPlayer player) {
@@ -94,7 +99,7 @@ public final class KenCraftFtbMapNetwork {
 
         MapSnapshot snapshot = new MapSnapshot(dimension, playerChunk.x, playerChunk.z,
                 claims, waypoints);
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new MapDataPacket(snapshot));
+        CHANNEL.send(new MapDataPacket(snapshot), PacketDistributor.PLAYER.with(player));
     }
 
     private static long squaredDistance(int x1, int z1, int x2, int z2) {
@@ -126,13 +131,9 @@ public final class KenCraftFtbMapNetwork {
             return new MapRequestPacket();
         }
 
-        private static void handle(MapRequestPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
-            NetworkEvent.Context context = contextSupplier.get();
-            context.enqueueWork(() -> {
-                ServerPlayer player = context.getSender();
-                if (player != null) sendSnapshot(player);
-            });
-            context.setPacketHandled(true);
+        private static void handle(MapRequestPacket packet, CustomPayloadEvent.Context context) {
+            ServerPlayer player = context.getSender();
+            if (player != null) sendSnapshot(player);
         }
     }
 
@@ -203,11 +204,9 @@ public final class KenCraftFtbMapNetwork {
             return count;
         }
 
-        private static void handle(MapDataPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
-            NetworkEvent.Context context = contextSupplier.get();
-            context.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(
-                    Dist.CLIENT, () -> () -> KenCraftFtbMapClientHandler.receive(packet.snapshot)));
-            context.setPacketHandled(true);
+        private static void handle(MapDataPacket packet, CustomPayloadEvent.Context context) {
+            DistExecutor.unsafeRunWhenOn(
+                    Dist.CLIENT, () -> () -> KenCraftFtbMapClientHandler.receive(packet.snapshot));
         }
     }
 }
