@@ -17,6 +17,7 @@ import org.lwjgl.glfw.GLFW;
 public final class KenCraftClient {
     public static final KeyMapping OPEN_MENU = new KeyMapping("key.kencraft.menu", KeyConflictContext.IN_GAME, KeyModifier.NONE, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.kencraft");
     public static final KeyMapping OPEN_FTB_MAP = new KeyMapping("key.kencraft.ftb_map", KeyConflictContext.IN_GAME, KeyModifier.NONE, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_M, "key.categories.kencraft");
+    public static final KeyMapping TOGGLE_FTB_MINIMAP = new KeyMapping("key.kencraft.toggle_ftb_minimap", KeyConflictContext.IN_GAME, KeyModifier.NONE, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.kencraft");
     public static final KeyMapping KIKAN_Z = new KeyMapping("key.kencraft.kikan_z", KeyConflictContext.IN_GAME, KeyModifier.NONE, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.kencraft");
     public static final KeyMapping KIKAN_C = new KeyMapping("key.kencraft.kikan_c", KeyConflictContext.IN_GAME, KeyModifier.NONE, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.kencraft");
     public static final KeyMapping TALENT_USE = new KeyMapping("key.kencraft.talent_use", KeyConflictContext.IN_GAME, KeyModifier.NONE, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_C, "key.categories.kencraft");
@@ -31,6 +32,7 @@ public final class KenCraftClient {
     public static void registerKeyMapping(RegisterKeyMappingsEvent event) {
         event.register(OPEN_MENU);
         event.register(OPEN_FTB_MAP);
+        event.register(TOGGLE_FTB_MINIMAP);
         event.register(KIKAN_Z);
         event.register(KIKAN_C);
         event.register(TALENT_USE);

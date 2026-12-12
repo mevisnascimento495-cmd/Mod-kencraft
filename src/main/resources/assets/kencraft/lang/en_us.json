@@ -40,5 +40,6 @@
   "key.kencraft.ftb_map": "Open claims map (FTB Chunks)",
   "screen.kencraft.ftb_map.title": "KenCraft FTB — Chunk Map",
   "screen.kencraft.ftb_map.loading": "Loading map data...",
-  "screen.kencraft.ftb_map.controls": "Drag: pan | Mouse wheel: zoom | ESC: close"
+  "screen.kencraft.ftb_map.controls": "Drag: pan | Mouse wheel: zoom | ESC: close",
+  "key.kencraft.toggle_ftb_minimap": "Show/hide claims minimap"
 }

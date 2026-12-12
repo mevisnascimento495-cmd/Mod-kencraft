@@ -51,7 +51,7 @@ Protection rule semantics: claim owners and their own party keep access. Unaffil
 - [x] Personal waypoints shown on the map; force-loaded claims receive a marker.
 - [x] Map panning by dragging, zoom by mouse wheel, and selected-chunk ownership details.
 - [ ] Terrain/biome map rendering and exploration texture cache.
-- [ ] Minimap overlay.
+- [x] Minimap overlay with live chunk/player positioning, claim colors, personal/death waypoints, persisted visibility preference and configurable H keybind.
 - [ ] Map-based claim editing and map settings.
 - [ ] Shared/team waypoint visibility.
 - [ ] Complete admin quota/claim-as command surface and all documented integrations.

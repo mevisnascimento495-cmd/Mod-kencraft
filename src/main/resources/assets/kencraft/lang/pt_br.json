@@ -56,5 +56,6 @@
   "key.kencraft.ftb_map": "Abrir mapa de claims (FTB Chunks)",
   "screen.kencraft.ftb_map.title": "KenCraft FTB — Mapa de Chunks",
   "screen.kencraft.ftb_map.loading": "Carregando dados do mapa...",
-  "screen.kencraft.ftb_map.controls": "Arraste: mover | Roda do mouse: zoom | ESC: fechar"
+  "screen.kencraft.ftb_map.controls": "Arraste: mover | Roda do mouse: zoom | ESC: fechar",
+  "key.kencraft.toggle_ftb_minimap": "Mostrar/ocultar minimapa de claims"
 }
