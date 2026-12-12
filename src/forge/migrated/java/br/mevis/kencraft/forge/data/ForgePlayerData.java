@@ -155,9 +155,9 @@ public final class ForgePlayerData {
             return;
         }
 
-        // Do not sync here. Clone fires from ServerPlayer.restoreFrom before the
-        // respawned player is fully registered and its client entity is available.
-
+        // Do not sync here after death: Clone fires before the respawned player
+        // is fully registered. Non-death clones keep the immediate sync behavior.
+        if (!death) sync(player);
     }
 
     @SubscribeEvent
