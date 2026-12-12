@@ -1,11 +1,12 @@
 package br.mevis.kencraft.entity;
 
-import br.mevis.kencraft.KenCraft;
+import br.mevis.kencraft.data.ArfRankProgressData;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
 import br.mevis.kencraft.data.Race;
-import net.minecraft.core.registries.BuiltInRegistries;
+import br.mevis.kencraft.event.ArfRankMissionSystem;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
@@ -21,11 +22,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
-@EventBusSubscriber(modid = KenCraft.MOD_ID, bus = EventBusSubscriber.Bus.GAME)
 public class ArfGeneralEntity extends PathfinderMob {
     public ArfGeneralEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -48,7 +45,6 @@ public class ArfGeneralEntity extends PathfinderMob {
         this.goalSelector.addGoal(7, new RandomStrollGoal(this, 0.6D));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 
-        // Generals actively defend the ARF's mission area by prioritizing Rinkas.
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, RinkaEntity.class, true));
     }
@@ -60,7 +56,6 @@ public class ArfGeneralEntity extends PathfinderMob {
 
         LivingEntity target = getTarget();
         if (target == null) return;
-
         if (!target.isAlive() || target.isRemoved()) {
             setTarget(null);
             return;
@@ -72,7 +67,6 @@ public class ArfGeneralEntity extends PathfinderMob {
             return;
         }
 
-        // A general coordinates nearby ARF members around an active Rinka threat.
         if (target instanceof RinkaEntity && tickCount % 10 == 0) {
             for (ArfInvestigatorEntity investigator : level().getEntitiesOfClass(
                     ArfInvestigatorEntity.class, getBoundingBox().inflate(16.0D),
@@ -89,120 +83,104 @@ public class ArfGeneralEntity extends PathfinderMob {
 
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
         if (data.race() != Race.HUMAN) {
-            player.sendSystemMessage(Component.literal("General ARF: Você não pertence à ARF. Saia daqui antes que eu considere você uma ameaça."));
+            player.sendSystemMessage(Component.literal(
+                    "General ARF: Você não pertence à ARF. Saia daqui antes que eu considere você uma ameaça."));
             this.setTarget(player);
             return InteractionResult.CONSUME;
         }
 
-        if (data.arfClass() == 0) {
-            if (data.arfMissionKills() < 0) {
-                player.setData(ModAttachments.PLAYER_DATA, data.withArfMissionKills(0));
-                player.sendSystemMessage(Component.literal("Olá jogador(a), vejo que vc quer se tornar parte da ARF e aprender a controlar Jio, você precisa matar 5 Rinkas, depois disso volte até mim vou te tornar um investigador de quarta classe"));
-                return InteractionResult.CONSUME;
-            }
-            if (data.arfMissionKills() >= 5) {
-                player.setData(ModAttachments.PLAYER_DATA, data.withArfClass(4).withArfMissionKills(0));
-                player.sendSystemMessage(Component.literal("Você eliminou 5 Rinkas. Você entrou para a ARF como Investigador de Quarta Classe!"));
-                player.sendSystemMessage(Component.literal("Próxima missão: elimine 3 Rinkas Rank C e volte ao General."));
-                return InteractionResult.CONSUME;
-            }
-            player.sendSystemMessage(Component.literal("Missão de recrutamento: Rinkas derrotados " + data.arfMissionKills() + "/5."));
-            return InteractionResult.CONSUME;
+        ArfRankProgressData progress = player.getData(ModAttachments.ARF_RANK_PROGRESS);
+        switch (data.arfClass()) {
+            case 0 -> handleRecruitment(player, data, progress);
+            case 4 -> handleFourthClass(player, data, progress);
+            case 3 -> handleThirdClass(player, data, progress);
+            case 2 -> handleSecondClass(player, data, progress);
+            case 1 -> handleFirstClass(player, data, progress);
+            default -> player.sendSystemMessage(Component.literal(
+                    "General ARF: não foi possível identificar sua patente atual."));
         }
-
-        // Mission 5: the First Class investigator must defeat one Rank B Rinka.
-        if (data.arfClass() == 1) {
-            if (data.arfMissionKills() >= 1) {
-                player.sendSystemMessage(Component.literal("Missão 5/5 concluída! Você derrotou o Rinka Rank B."));
-                player.sendSystemMessage(Component.literal("Você concluiu as cinco missões do General da ARF e mantém a patente de Primeira Classe."));
-            } else {
-                player.sendSystemMessage(Component.literal("Missão 5/5 — Primeira Classe: derrote 1 Rinka Rank B e volte ao General."));
-                player.sendSystemMessage(Component.literal("Progresso: " + Math.max(0, data.arfMissionKills()) + "/1 Rinka Rank B."));
-            }
-            return InteractionResult.CONSUME;
-        }
-
-        int required = requiredRankCRinkas(data.arfClass());
-        if (required > 0 && data.arfMissionKills() >= required) {
-            int newRank = data.arfClass() - 1;
-            player.setData(ModAttachments.PLAYER_DATA, data.withArfClass(newRank).withArfMissionKills(0));
-            player.sendSystemMessage(Component.literal("Missão concluída! Promoção para Investigador de " + rankName(newRank) + "."));
-            if (newRank == 3) {
-                player.sendSystemMessage(Component.literal("Missão 3/5 — Terceira Classe: derrote 6 Rinkas Rank C e volte ao General."));
-                player.sendSystemMessage(Component.literal("Progresso da próxima missão: 0/6."));
-            } else if (newRank == 2) {
-                player.sendSystemMessage(Component.literal("Missão 4/5 — Segunda Classe: derrote 10 Rinkas Rank C e volte ao General."));
-                player.sendSystemMessage(Component.literal("Progresso da próxima missão: 0/10."));
-            } else if (newRank == 1) {
-                player.sendSystemMessage(Component.literal("Missão 5/5 — Primeira Classe: derrote 1 Rinka Rank B e volte ao General."));
-                player.sendSystemMessage(Component.literal("Progresso da próxima missão: 0/1."));
-            }
-            return InteractionResult.CONSUME;
-        }
-
-        if (required > 0) {
-            player.sendSystemMessage(Component.literal("Missão " + missionNumber(data.arfClass()) + "/5 — " + rankName(data.arfClass())));
-            player.sendSystemMessage(Component.literal("Derrote " + required + " Rinkas Rank C e volte ao General."));
-            player.sendSystemMessage(Component.literal("Progresso: " + Math.max(0, data.arfMissionKills()) + "/" + required + " Rinkas Rank C."));
-            return InteractionResult.CONSUME;
-        }
-
-        player.sendSystemMessage(Component.literal("General ARF: não foi possível identificar sua missão atual. Fale novamente comigo."));
         return InteractionResult.CONSUME;
     }
 
-    public static int requiredRankCRinkas(int arfClass) {
-        return switch (arfClass) {
-            case 4 -> 3;
-            case 3 -> 6;
-            case 2 -> 10;
-            default -> 0;
-        };
-    }
-
-    private static int missionNumber(int arfClass) {
-        return switch (arfClass) {
-            case 4 -> 2;
-            case 3 -> 3;
-            case 2 -> 4;
-            case 1 -> 5;
-            default -> 1;
-        };
-    }
-
-    @SubscribeEvent
-    public static void onHigherRankArfMissionKill(LivingDeathEvent event) {
-        if (!(event.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer player)) return;
-
-        var victim = event.getEntity();
-        var key = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType());
-        String path = key == null ? "" : key.getPath().toLowerCase(java.util.Locale.ROOT);
-        boolean rankBRinka = victim instanceof RinkaRankBAkiraEntity || (key != null
-                && KenCraft.MOD_ID.equals(key.getNamespace())
-                && path.contains("rinka")
-                && (path.contains("rank_b") || path.contains("rankb") || path.contains("rank-b")));
-
-        PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
-        if (data.race() != Race.HUMAN || data.arfMissionKills() < 0) return;
-
-        if (rankBRinka && data.arfClass() == 1 && data.arfMissionKills() < 1) {
-            player.setData(ModAttachments.PLAYER_DATA, data.withArfMissionKills(1));
-            player.sendSystemMessage(Component.literal("Missão ARF 5/5: Rinka Rank B derrotado! Volte ao General para concluir."));
+    private static void handleRecruitment(Player player, PlayerData data, ArfRankProgressData progress) {
+        if (data.arfMissionKills() < 0) {
+            player.setData(ModAttachments.PLAYER_DATA, data.withArfMissionKills(0));
+            player.sendSystemMessage(Component.literal(
+                    "Para entrar na ARF, derrote 3 Rinkas Rank D e 2 Rinkas Rank E. Depois volte para receber sua patente."));
             return;
         }
+        if (progress.recruitmentComplete()) {
+            promote(player, data, 4,
+                    "Você cumpriu o recrutamento: 3 Rinkas Rank D e 2 Rank E. Agora é Investigador de Quarta Classe.");
+            return;
+        }
+        player.sendSystemMessage(Component.literal("Recrutamento ARF — Rank D: "
+                + progress.rankDKills() + "/3 | Rank E: " + progress.rankEKills() + "/2."));
+    }
 
-        // KenCraftNpcRewards already counts Rank C kills for Fourth Class.
-        // This handler completes the missing Third and Second Class tracking.
-        if (victim instanceof RankCRinkaEntity && (data.arfClass() == 3 || data.arfClass() == 2)) {
-            int required = requiredRankCRinkas(data.arfClass());
-            if (data.arfMissionKills() >= required) return;
-            int kills = data.arfMissionKills() + 1;
-            player.setData(ModAttachments.PLAYER_DATA, data.withArfMissionKills(kills));
-            player.sendSystemMessage(Component.literal("Missão ARF " + missionNumber(data.arfClass())
-                    + "/5: Rinkas Rank C derrotados " + kills + "/" + required + "."));
-            if (kills >= required) {
-                player.sendSystemMessage(Component.literal("Missão concluída! Volte ao General da ARF para receber sua promoção."));
+    private static void handleFourthClass(Player player, PlayerData data, ArfRankProgressData progress) {
+        if (progress.fourthClassComplete()) {
+            promote(player, data, 3,
+                    "Missão concluída: 4 Rinkas Rank D e 5 Rank E derrotados. Promoção para Terceira Classe!");
+            return;
+        }
+        player.sendSystemMessage(Component.literal("Missão da Quarta Classe — derrote 4 Rinkas Rank D e 5 Rank E."));
+        player.sendSystemMessage(Component.literal("Progresso — Rank D: " + progress.rankDKills()
+                + "/4 | Rank E: " + progress.rankEKills() + "/5."));
+    }
+
+    private static void handleThirdClass(Player player, PlayerData data, ArfRankProgressData progress) {
+        if (progress.thirdClassComplete()) {
+            promote(player, data, 2,
+                    "Missão concluída: 10 Rinkas Rank D e 1 Rank C derrotados. Promoção para Segunda Classe!");
+            return;
+        }
+        player.sendSystemMessage(Component.literal("Missão da Terceira Classe — derrote 10 Rinkas Rank D e 1 Rinka Rank C."));
+        player.sendSystemMessage(Component.literal("Progresso — Rank D: " + progress.rankDKills()
+                + "/10 | Rank C: " + progress.rankCKills() + "/1."));
+    }
+
+    private static void handleSecondClass(Player player, PlayerData data, ArfRankProgressData progress) {
+        if (progress.secondClassComplete()) {
+            promote(player, data, 1,
+                    "Missão concluída: 3 Rinkas Rank C e Aodai derrotados. Promoção para Primeira Classe!");
+            return;
+        }
+        player.sendSystemMessage(Component.literal("Missão da Segunda Classe — derrote 3 Rinkas Rank C e 1 Aodai."));
+        player.sendSystemMessage(Component.literal("Progresso — Rank C: " + progress.rankCKills()
+                + "/3 | Aodai: " + progress.aodaiKills() + "/1."));
+    }
+
+    private static void handleFirstClass(Player player, PlayerData data, ArfRankProgressData progress) {
+        if (progress.akiraDefeated()) {
+            player.sendSystemMessage(Component.literal("Missão 5/5 concluída! Akira foi derrotado."));
+            player.sendSystemMessage(Component.literal("Você concluiu a progressão de patentes da ARF e mantém a Primeira Classe."));
+            return;
+        }
+        if (progress.firstClassTargetsComplete()) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                ArfRankMissionSystem.trySpawnAkira(serverPlayer);
             }
+            player.sendSystemMessage(Component.literal("Os 5 Rinkas Rank C foram derrotados. Akira deve aparecer em até 20 blocos de você."));
+            player.sendSystemMessage(Component.literal("Derrote Akira e volte ao General para concluir a progressão da ARF."));
+            return;
+        }
+        player.sendSystemMessage(Component.literal("Missão da Primeira Classe — derrote 5 Rinkas Rank C."));
+        player.sendSystemMessage(Component.literal("Progresso — Rank C: " + progress.rankCKills() + "/5."));
+    }
+
+    private static void promote(Player player, PlayerData data, int newRank, String message) {
+        player.setData(ModAttachments.PLAYER_DATA, data.withArfClass(newRank).withArfMissionKills(0));
+        player.setData(ModAttachments.ARF_RANK_PROGRESS, ArfRankProgressData.DEFAULT);
+        player.sendSystemMessage(Component.literal(message));
+        if (newRank == 4) {
+            player.sendSystemMessage(Component.literal("Próxima missão: 4 Rinkas Rank D e 5 Rinkas Rank E."));
+        } else if (newRank == 3) {
+            player.sendSystemMessage(Component.literal("Próxima missão: 10 Rinkas Rank D e 1 Rinka Rank C."));
+        } else if (newRank == 2) {
+            player.sendSystemMessage(Component.literal("Próxima missão: 3 Rinkas Rank C e 1 Aodai."));
+        } else if (newRank == 1) {
+            player.sendSystemMessage(Component.literal("Missão 5/5: derrote 5 Rinkas Rank C. Depois disso, Akira aparecerá a até 20 blocos."));
         }
     }
 
