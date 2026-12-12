@@ -325,21 +325,18 @@ public final class ArfMissionSystem {
                 && (path.contains("rank_b") || path.contains("rankb") || path.contains("rank-b")));
     }
 
-    /**
-     * Future Masaki interaction must call this when her Third-Class training is
-     * successfully completed. It deliberately does not auto-complete mission 6
-     * until both independent objectives have been met.
-     */
-    public static void completeMasakiTraining(ServerPlayer player) {
+    /** Completes mission 6 when its Rank B objective and Masaki's 50 HP threshold are both met. */
+    public static boolean completeMasakiTraining(ServerPlayer player) {
         ArfMissionData mission = player.getData(ModAttachments.ARF_MISSION);
-        if (!mission.active() || mission.missionId() != 6 || mission.masakiTrainingCompleted()) return;
-        ArfMissionData updated = mission.withMasakiTrainingCompleted(true);
-        if (updated.rankBKills() >= 1) {
-            completeAkioMission(player, updated, "Missão 6 concluída! Você derrotou o Rank B e venceu o treinamento com Masaki.");
-        } else {
-            player.setData(ModAttachments.ARF_MISSION, updated);
-            player.sendSystemMessage(Component.literal("Treinamento com Masaki concluído. Ainda falta derrotar 1 Rinka Rank B."));
+        if (!mission.active() || mission.missionId() != 6 || mission.masakiTrainingCompleted()
+                || mission.rankBKills() < 1) {
+            return false;
         }
+
+        ArfMissionData updated = mission.withMasakiTrainingCompleted(true);
+        completeAkioMission(player, updated,
+                "Missão 6 concluída! Você derrotou o Rank B e reduziu Masaki a 50 HP.");
+        return true;
     }
 
     private static void completeAkioMission(ServerPlayer player, ArfMissionData mission, String message) {
