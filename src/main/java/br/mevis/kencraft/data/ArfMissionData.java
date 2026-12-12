@@ -16,10 +16,14 @@ public record ArfMissionData(
         int covenEntryX,
         int covenEntryY,
         int covenEntryZ,
-        boolean mitsoEventTriggered
+        boolean mitsoEventTriggered,
+        int rankBKills,
+        int anyRinkaKills,
+        boolean masakiTrainingCompleted,
+        boolean yasuraDefeated
 ) {
     public static final ArfMissionData DEFAULT =
-            new ArfMissionData(0, false, 0, 0, 1, 0, false, 0, 0, 0, false);
+            new ArfMissionData(0, false, 0, 0, 1, 0, false, 0, 0, 0, false, 0, 0, false, false);
 
     public static final Codec<ArfMissionData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.INT.optionalFieldOf("missionId", 0).forGetter(ArfMissionData::missionId),
@@ -32,7 +36,11 @@ public record ArfMissionData(
             Codec.INT.optionalFieldOf("covenEntryX", 0).forGetter(ArfMissionData::covenEntryX),
             Codec.INT.optionalFieldOf("covenEntryY", 0).forGetter(ArfMissionData::covenEntryY),
             Codec.INT.optionalFieldOf("covenEntryZ", 0).forGetter(ArfMissionData::covenEntryZ),
-            Codec.BOOL.optionalFieldOf("mitsoEventTriggered", false).forGetter(ArfMissionData::mitsoEventTriggered)
+            Codec.BOOL.optionalFieldOf("mitsoEventTriggered", false).forGetter(ArfMissionData::mitsoEventTriggered),
+            Codec.INT.optionalFieldOf("rankBKills", 0).forGetter(ArfMissionData::rankBKills),
+            Codec.INT.optionalFieldOf("anyRinkaKills", 0).forGetter(ArfMissionData::anyRinkaKills),
+            Codec.BOOL.optionalFieldOf("masakiTrainingCompleted", false).forGetter(ArfMissionData::masakiTrainingCompleted),
+            Codec.BOOL.optionalFieldOf("yasuraDefeated", false).forGetter(ArfMissionData::yasuraDefeated)
     ).apply(i, ArfMissionData::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ArfMissionData> STREAM_CODEC =
@@ -48,10 +56,15 @@ public record ArfMissionData(
                 buf.writeVarInt(value.covenEntryY());
                 buf.writeVarInt(value.covenEntryZ());
                 buf.writeBoolean(value.mitsoEventTriggered());
+                buf.writeVarInt(value.rankBKills());
+                buf.writeVarInt(value.anyRinkaKills());
+                buf.writeBoolean(value.masakiTrainingCompleted());
+                buf.writeBoolean(value.yasuraDefeated());
             }, buf -> new ArfMissionData(
                     buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
                     buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(),
-                    buf.readVarInt(), buf.readVarInt(), buf.readBoolean()
+                    buf.readVarInt(), buf.readVarInt(), buf.readBoolean(),
+                    buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean()
             ));
 
     public int stage() {
@@ -79,8 +92,12 @@ public record ArfMissionData(
 
     public ArfMissionData startNextTask() {
         if (active || allRegularMissionsCompleted()) return this;
-        return copy(nextTaskId(), true, completedMissions, reputation, stage(),
+        int next = nextTaskId();
+        ArfMissionData started = copy(next, true, completedMissions, reputation, stage(),
                 rishinCentralKills, rishinCovenEntered, covenEntryX, covenEntryY, covenEntryZ, mitsoEventTriggered);
+        if (next == 6) return started.withRankBKills(0).withMasakiTrainingCompleted(false);
+        if (next == 7) return started.withAnyRinkaKills(0).withYasuraDefeated(false);
+        return started;
     }
 
     public ArfMissionData completeCurrentTask() {
@@ -119,9 +136,34 @@ public record ArfMissionData(
         return copy(missionId, active, completedMissions, reputation, trainingStage, 0, false, 0, 0, 0, false);
     }
 
-    private static ArfMissionData copy(int id, boolean isActive, int completed, int rep, int stage,
-                                       int centralKills, boolean entered, int x, int y, int z, boolean eventTriggered) {
-        return new ArfMissionData(id, isActive, completed, rep, stage, centralKills, entered, x, y, z, eventTriggered);
+    public ArfMissionData withRankBKills(int count) {
+        return new ArfMissionData(missionId, active, completedMissions, reputation, trainingStage,
+                rishinCentralKills, rishinCovenEntered, covenEntryX, covenEntryY, covenEntryZ,
+                mitsoEventTriggered, Math.max(0, count), anyRinkaKills, masakiTrainingCompleted, yasuraDefeated);
+    }
+
+    public ArfMissionData withAnyRinkaKills(int count) {
+        return new ArfMissionData(missionId, active, completedMissions, reputation, trainingStage,
+                rishinCentralKills, rishinCovenEntered, covenEntryX, covenEntryY, covenEntryZ,
+                mitsoEventTriggered, rankBKills, Math.max(0, count), masakiTrainingCompleted, yasuraDefeated);
+    }
+
+    public ArfMissionData withMasakiTrainingCompleted(boolean value) {
+        return new ArfMissionData(missionId, active, completedMissions, reputation, trainingStage,
+                rishinCentralKills, rishinCovenEntered, covenEntryX, covenEntryY, covenEntryZ,
+                mitsoEventTriggered, rankBKills, anyRinkaKills, value, yasuraDefeated);
+    }
+
+    public ArfMissionData withYasuraDefeated(boolean value) {
+        return new ArfMissionData(missionId, active, completedMissions, reputation, trainingStage,
+                rishinCentralKills, rishinCovenEntered, covenEntryX, covenEntryY, covenEntryZ,
+                mitsoEventTriggered, rankBKills, anyRinkaKills, masakiTrainingCompleted, value);
+    }
+
+    private ArfMissionData copy(int id, boolean isActive, int completed, int rep, int stage,
+                                int centralKills, boolean entered, int x, int y, int z, boolean eventTriggered) {
+        return new ArfMissionData(id, isActive, completed, rep, stage, centralKills, entered,
+                x, y, z, eventTriggered, rankBKills, anyRinkaKills, masakiTrainingCompleted, yasuraDefeated);
     }
 
     public static int regularMissionReward(int completedBefore, int currentReputation) {
