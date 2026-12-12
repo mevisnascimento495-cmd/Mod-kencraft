@@ -16,8 +16,6 @@ public class MasakiEntity extends ArfInvestigatorEntity {
         setPersistenceRequired();
         setCustomName(net.minecraft.network.chat.Component.literal("Masaki"));
         setCustomNameVisible(true);
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(200.0D);
-        setHealth(200.0F);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
