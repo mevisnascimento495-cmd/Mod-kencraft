@@ -252,7 +252,7 @@ public final class ArfMissionSystem {
                 } else {
                     player.setData(ModAttachments.ARF_MISSION, updated);
                     if (updated.anyRinkaKills() >= 20 && !updated.yasuraDefeated()) {
-                        player.sendSystemMessage(Component.literal("Os 20 Rinkas foram derrotados. Agora falta Rinka Rank B Yasura; a entidade ainda não está implementada."));
+                        player.sendSystemMessage(Component.literal("Os 20 Rinkas foram derrotados. Agora falta derrotar Rinka Rank B Yasura."));
                     }
                 }
             }
