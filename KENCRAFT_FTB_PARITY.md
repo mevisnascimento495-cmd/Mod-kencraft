@@ -38,12 +38,16 @@ Target environment:
 - [x] Unclaim-all command.
 - [x] Shared claim ownership for members of the same party.
 - [x] Allied-team access to claimed chunks.
-- [x] Protection against unauthorized block breaking, placing and block interaction.
+- [x] Protection against unauthorized block breaking, placing, block interaction, left-click actions and entity interaction.
+- [x] Per-team allied access rules for block breaking, placing and interaction, configurable by team leaders/officers.
+- [x] Mob griefing protection for claimed chunks, including mob-originated explosions that affect neighboring claims.
+  
+Protection rule semantics: claim owners and their own party keep access. Unaffiliated players remain blocked. The four team flags control what allied parties may do; mob griefing is independently controlled by the claim owner's team.
 - [x] Configured default claim limit (100) and force-load limit (25).
 - [x] Persistent force-load state using vanilla chunk tickets.
 - [x] Player waypoints and automatically recorded death waypoints.
 - [x] Admin unclaim-everything and admin waypoint teleport.
-- [ ] Team property enforcement for mob griefing and configurable claim protection rules.
+- [ ] Fullscreen map, minimap, map overlays and in-world map GUI.
 - [ ] Fullscreen map, minimap, map overlays and in-world map GUI.
 - [ ] Map-based claim editing, waypoint rendering and map settings.
 - [ ] Complete admin quota/claim-as command surface and all documented integrations.

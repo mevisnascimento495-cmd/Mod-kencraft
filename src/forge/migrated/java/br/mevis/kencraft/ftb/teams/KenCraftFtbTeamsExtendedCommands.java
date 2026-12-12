@@ -24,6 +24,21 @@ public final class KenCraftFtbTeamsExtendedCommands {
                                         .then(Commands.argument("team", StringArgumentType.string())
                                                 .executes(context -> ally(context.getSource(),
                                                         StringArgumentType.getString(context, "team"), false)))))
+                        .then(Commands.literal("protection")
+                                .then(Commands.argument("rule", StringArgumentType.word())
+                                        .suggests((context, builder) -> {
+                                            builder.suggest("mob_griefing");
+                                            builder.suggest("block_breaking");
+                                            builder.suggest("block_placing");
+                                            builder.suggest("block_interaction");
+                                            return builder.buildFuture();
+                                        })
+                                        .then(Commands.argument("enabled",
+                                                com.mojang.brigadier.arguments.BoolArgumentType.bool())
+                                                .executes(context -> protection(context.getSource(),
+                                                        StringArgumentType.getString(context, "rule"),
+                                                        com.mojang.brigadier.arguments.BoolArgumentType.getBool(
+                                                                context, "enabled"))))))
                         .then(Commands.literal("color")
                                 .then(Commands.argument("hex", StringArgumentType.word())
                                         .executes(context -> color(context.getSource(),
@@ -51,6 +66,35 @@ public final class KenCraftFtbTeamsExtendedCommands {
         source.sendSuccess(() -> Component.literal(add
                 ? "Aliança bilateral criada entre " + own.getName() + " e " + target.getName() + "."
                 : "Aliança removida entre " + own.getName() + " e " + target.getName() + "."), false);
+        return 1;
+    }
+
+    private static int protection(net.minecraft.commands.CommandSourceStack source, String ruleName,
+                                  boolean enabled)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        KenCraftFtbTeamsData data = KenCraftFtbTeamsData.get(source.getServer());
+        KenCraftFtbTeamsData.Team team = data.getTeamForPlayer(player.getUUID());
+        if (team == null || !team.canManageSettings(player.getUUID())) {
+            source.sendFailure(Component.literal("Somente o líder ou um oficial pode alterar a proteção da equipe."));
+            return 0;
+        }
+
+        KenCraftFtbTeamsData.ProtectionRule rule;
+        try {
+            rule = KenCraftFtbTeamsData.ProtectionRule.valueOf(ruleName.toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            source.sendFailure(Component.literal("Regra inválida. Use mob_griefing, block_breaking, block_placing ou block_interaction."));
+            return 0;
+        }
+
+        if (!data.setProtectionRule(team, rule, enabled)) {
+            source.sendFailure(Component.literal("A regra já está definida com esse valor."));
+            return 0;
+        }
+
+        source.sendSuccess(() -> Component.literal("Proteção da equipe " + team.getName()
+                + ": " + rule.displayName() + " " + (enabled ? "ativada" : "desativada") + "."), false);
         return 1;
     }
 

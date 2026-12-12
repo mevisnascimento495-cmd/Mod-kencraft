@@ -256,6 +256,31 @@ public final class KenCraftFtbTeamsData extends SavedData {
         return true;
     }
 
+    public boolean setProtectionRule(Team team, ProtectionRule rule, boolean enabled) {
+        if (team == null || team.type != TeamType.PARTY || rule == null) {
+            return false;
+        }
+
+        boolean current = switch (rule) {
+            case MOB_GRIEFING -> team.mobGriefing;
+            case BLOCK_BREAKING -> team.blockBreaking;
+            case BLOCK_PLACING -> team.blockPlacing;
+            case BLOCK_INTERACTION -> team.blockInteraction;
+        };
+        if (current == enabled) {
+            return false;
+        }
+
+        switch (rule) {
+            case MOB_GRIEFING -> team.mobGriefing = enabled;
+            case BLOCK_BREAKING -> team.blockBreaking = enabled;
+            case BLOCK_PLACING -> team.blockPlacing = enabled;
+            case BLOCK_INTERACTION -> team.blockInteraction = enabled;
+        }
+        setDirty();
+        return true;
+    }
+
     public static boolean isValidName(String name) {
         if (name == null) {
             return false;

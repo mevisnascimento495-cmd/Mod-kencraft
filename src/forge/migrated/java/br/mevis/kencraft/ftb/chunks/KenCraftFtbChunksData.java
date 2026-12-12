@@ -138,14 +138,41 @@ public final class KenCraftFtbChunksData extends SavedData {
 
     public boolean canPlayerModify(ServerLevel level, net.minecraft.core.BlockPos pos,
                                    UUID playerId, KenCraftFtbTeamsData teams) {
+        return canPlayerModify(level, pos, playerId, teams, ProtectionAction.BREAK);
+    }
+
+    public boolean canPlayerModify(ServerLevel level, net.minecraft.core.BlockPos pos,
+                                   UUID playerId, KenCraftFtbTeamsData teams, ProtectionAction action) {
         Claim claim = getClaim(level, new ChunkPos(pos));
         if (claim == null) return true;
         if (claim.ownerId.equals(playerId)) return true;
+
         KenCraftFtbTeamsData.Team playerTeam = teams.getTeamForPlayer(playerId);
         if (claim.teamId == null || playerTeam == null) return false;
         if (claim.teamId.equals(playerTeam.getId())) return true;
+
         KenCraftFtbTeamsData.Team ownerTeam = teams.getTeam(claim.teamId);
-        return ownerTeam != null && ownerTeam.getAllies().contains(playerTeam.getId());
+        if (ownerTeam == null || !ownerTeam.getAllies().contains(playerTeam.getId())) return false;
+
+        return switch (action) {
+            case BREAK -> ownerTeam.allowsBlockBreaking();
+            case PLACE -> ownerTeam.allowsBlockPlacing();
+            case INTERACT -> ownerTeam.allowsBlockInteraction();
+        };
+    }
+
+    public boolean blocksMobGriefing(ServerLevel level, net.minecraft.core.BlockPos pos,
+                                     KenCraftFtbTeamsData teams) {
+        Claim claim = getClaim(level, new ChunkPos(pos));
+        if (claim == null || claim.teamId == null) return false;
+        KenCraftFtbTeamsData.Team ownerTeam = teams.getTeam(claim.teamId);
+        return ownerTeam != null && !ownerTeam.allowsMobGriefing();
+    }
+
+    public enum ProtectionAction {
+        BREAK,
+        PLACE,
+        INTERACT
     }
 
     public boolean addWaypoint(UUID ownerId, String name, ServerLevel level, double x, double y,
