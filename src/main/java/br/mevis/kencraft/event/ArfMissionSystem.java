@@ -4,6 +4,7 @@ import br.mevis.kencraft.KenCraft;
 import br.mevis.kencraft.data.ArfMissionData;
 import br.mevis.kencraft.entity.RinkaEntity;
 import br.mevis.kencraft.entity.RinkaRankBAkiraEntity;
+import br.mevis.kencraft.entity.YasuraEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
@@ -95,7 +96,7 @@ public final class ArfMissionSystem {
             player.sendSystemMessage(Component.literal("O treinamento de Masaki ainda está em desenvolvimento; a missão ficará aguardando essa etapa depois do Rank B."));
         } else if (started.missionId() == 7) {
             player.sendSystemMessage(Component.literal("Missão 7 — Derrote 20 Rinkas de qualquer Rank ou classe e, por fim, derrote Rinka Rank B Yasura."));
-            player.sendSystemMessage(Component.literal("A etapa final aguardará a implementação da entidade Yasura."));
+            player.sendSystemMessage(Component.literal("Após derrotar os 20 Rinkas, Yasura será convocada para o confronto final."));
         } else {
             player.sendSystemMessage(Component.literal("ARF — Missão " + started.missionId() + " do estágio " + started.stage() + "."));
             player.sendSystemMessage(Component.literal("Objetivo desta missão ainda não foi definido no projeto."));
@@ -124,7 +125,8 @@ public final class ArfMissionSystem {
         } else if (mission.missionId() == 7) {
             player.sendSystemMessage(Component.literal("Missão 7 ativa: derrote 20 Rinkas de qualquer Rank ou classe e depois Yasura."));
             player.sendSystemMessage(Component.literal("Rinkas derrotados: " + mission.anyRinkaKills() + "/20 | Yasura: "
-                    + (mission.yasuraDefeated() ? "derrotado" : "pendente / entidade ainda não implementada") + "."));
+                    + (mission.yasuraDefeated() ? "derrotada" : "pendente") + "."));
+            if (mission.anyRinkaKills() >= 20 && !mission.yasuraDefeated()) spawnYasura(player);
         } else if (mission.missionId() == 11 || mission.missionId() == 22) {
             player.sendSystemMessage(Component.literal("ARF — MISSÃO DE RANK UP " + mission.missionId() + " ativa."));
             player.sendSystemMessage(Component.literal("Objetivo específico do Rank UP ainda não foi definido."));
@@ -221,6 +223,18 @@ public final class ArfMissionSystem {
             return;
         }
 
+        if (victim instanceof YasuraEntity
+                && victim.getPersistentData().getBoolean("kencraft_arf_mission_yasura")
+                && mission.missionId() == 7
+                && player.getUUID().toString().equals(victim.getPersistentData().getString("kencraft_yasura_owner"))
+                && mission.anyRinkaKills() >= 20 && !mission.yasuraDefeated()) {
+            ArfMissionData updated = mission.withYasuraDefeated(true);
+            player.setData(ModAttachments.ARF_MISSION, updated);
+            player.sendSystemMessage(Component.literal("Rinka Rank B Yasura derrotada! Missão 7 concluída."));
+            completeAkioMission(player, updated, "Missão 7 concluída! Você derrotou 20 Rinkas e Yasura.");
+            return;
+        }
+
         if (mission.missionId() == 7) {
             var key = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType());
             String namespace = key == null ? "" : key.getNamespace();
@@ -251,10 +265,41 @@ public final class ArfMissionSystem {
                 } else {
                     player.setData(ModAttachments.ARF_MISSION, updated);
                     if (updated.anyRinkaKills() >= 20 && !updated.yasuraDefeated()) {
-                        player.sendSystemMessage(Component.literal("Os 20 Rinkas foram derrotados. Agora falta Rinka Rank B Yasura; a entidade ainda não está implementada."));
+                        player.sendSystemMessage(Component.literal("Os 20 Rinkas foram derrotados! Yasura está sendo convocada."));
+                    spawnYasura(player);
                     }
                 }
             }
+        }
+    }
+
+    private static void spawnYasura(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        String owner = player.getUUID().toString();
+        boolean alreadySpawned = !level.getEntitiesOfClass(YasuraEntity.class,
+                player.getBoundingBox().inflate(64.0D),
+                entity -> entity.isAlive()
+                        && entity.getPersistentData().getBoolean("kencraft_arf_mission_yasura")
+                        && owner.equals(entity.getPersistentData().getString("kencraft_yasura_owner"))).isEmpty();
+        if (alreadySpawned) {
+            player.sendSystemMessage(Component.literal("Yasura já está presente nas proximidades. Enfrente-a!"));
+            return;
+        }
+
+        YasuraEntity yasura = KenCraftEntities.RINKA_RANK_B_YASURA.get().create(level);
+        if (yasura == null) {
+            player.sendSystemMessage(Component.literal("Não foi possível convocar Yasura. Fale novamente com Akio para tentar outra vez."));
+            return;
+        }
+        yasura.moveTo(player.getX() + 4.0D, player.getY(), player.getZ() + 1.0D,
+                player.getYRot(), 0.0F);
+        yasura.getPersistentData().putBoolean("kencraft_arf_mission_yasura", true);
+        yasura.getPersistentData().putString("kencraft_yasura_owner", owner);
+        if (level.noCollision(yasura) && level.addFreshEntity(yasura)) {
+            player.sendSystemMessage(Component.literal("Rinka Rank B — Yasura apareceu! Prepare-se para o confronto final."));
+        } else {
+            yasura.discard();
+            player.sendSystemMessage(Component.literal("Não foi possível posicionar Yasura. Afaste-se de paredes e tente novamente com Akio."));
         }
     }
 
