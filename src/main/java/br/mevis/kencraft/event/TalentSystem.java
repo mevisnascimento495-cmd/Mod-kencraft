@@ -45,7 +45,8 @@ public final class TalentSystem {
                 mission.reputation() - 100, mission.trainingStage(),
                 mission.rishinCentralKills(), mission.rishinCovenEntered(),
                 mission.covenEntryX(), mission.covenEntryY(), mission.covenEntryZ(),
-                mission.mitsoEventTriggered()
+                mission.mitsoEventTriggered(), mission.rankBKills(), mission.anyRinkaKills(),
+                mission.masakiTrainingCompleted(), mission.yasuraDefeated()
         ));
 
         TalentData current = player.getData(ModAttachments.TALENT_DATA);
