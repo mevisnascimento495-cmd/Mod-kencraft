@@ -45,6 +45,8 @@ public final class ArfRankMissionSystem {
         ArfRankProgressData progress = player.getData(ModAttachments.ARF_RANK_PROGRESS);
         boolean changed = false;
         int arfClass = playerData.arfClass();
+        // Recruitment only starts after the player accepts the General's assignment.
+        if (arfClass == 0 && playerData.arfMissionKills() < 0) return;
 
         if (arfClass == 0) {
             if (victim instanceof RankDRinkaEntity && progress.rankDKills() < 3) {
@@ -161,11 +163,16 @@ public final class ArfRankMissionSystem {
             double distance = 10.0D + player.getRandom().nextDouble() * 10.0D;
             int x = player.blockPosition().getX() + (int) Math.round(Math.cos(angle) * distance);
             int z = player.blockPosition().getZ() + (int) Math.round(Math.sin(angle) * distance);
+            int dx = x - player.blockPosition().getX();
+            int dz = z - player.blockPosition().getZ();
+            if (dx * dx + dz * dz > 20 * 20) continue;
+
+            BlockPos columnProbe = new BlockPos(x, player.blockPosition().getY(), z);
+            if (!level.hasChunkAt(columnProbe)) continue;
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos spawnPos = new BlockPos(x, y, z);
 
-            if (!level.isLoaded(spawnPos)
-                    || !level.getFluidState(spawnPos).isEmpty()
+            if (!level.getFluidState(spawnPos).isEmpty()
                     || !level.getBlockState(spawnPos.below()).blocksMotion()) {
                 continue;
             }
