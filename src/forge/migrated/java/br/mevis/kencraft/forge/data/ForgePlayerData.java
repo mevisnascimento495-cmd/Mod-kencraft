@@ -144,7 +144,7 @@ public final class ForgePlayerData {
 
         if (snapshot != null && !snapshot.isEmpty()) {
             restoreSnapshot(snapshot, target, death);
-            saveSnapshot(player, snapshot);
+            saveSnapshot(player, target);
             PlayerData restored = target.get(ModAttachments.PLAYER_DATA);
             LOGGER.info("KenCraft restored player data in Clone for {}: death={}, race={}, snapshotEntries={}.",
                     player.getGameProfile().getName(), death, restored.race(), snapshot.size());
