@@ -18,4 +18,5 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<SpiritualState>> SPIRITUAL_STATE = ATTACHMENT_TYPES.register("spiritual_state", () -> AttachmentType.builder(() -> SpiritualState.DEFAULT).serialize(SpiritualState.CODEC).sync(SpiritualState.STREAM_CODEC).copyOnDeath().build());
     public static final Supplier<AttachmentType<TalentData>> TALENT_DATA = ATTACHMENT_TYPES.register("talent_data", () -> AttachmentType.builder(() -> TalentData.DEFAULT).serialize(TalentData.CODEC).sync(TalentData.STREAM_CODEC).copyOnDeath().build());
     public static final Supplier<AttachmentType<ArfMissionData>> ARF_MISSION = ATTACHMENT_TYPES.register("arf_mission", () -> AttachmentType.builder(() -> ArfMissionData.DEFAULT).serialize(ArfMissionData.CODEC).sync(ArfMissionData.STREAM_CODEC).copyOnDeath().build());
+    public static final Supplier<AttachmentType<ArfRankProgressData>> ARF_RANK_PROGRESS = ATTACHMENT_TYPES.register("arf_rank_progress", () -> AttachmentType.builder(() -> ArfRankProgressData.DEFAULT).serialize(ArfRankProgressData.CODEC).sync(ArfRankProgressData.STREAM_CODEC).copyOnDeath().build());
 }
