@@ -36,6 +36,7 @@ public final class KenCraftEntityRenderers {
   e.registerEntityRenderer(KenCraftEntities.RINKA_HUNGRY.get(),RinkaHungryRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RINKA_RANK_B_AKIRA.get(),RinkaRankBAkiraRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RINKA_RANK_B_YASURA.get(),YasuraRenderer::new);
+  e.registerEntityRenderer(KenCraftEntities.MASAKI.get(),MasakiRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RISHIN.get(),RishinRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.KENKI_SENKO.get(),KenkiSenkoRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.MITSO.get(),MitsoRenderer::new);
@@ -84,6 +85,7 @@ public final class KenCraftEntityRenderers {
    poseStack.pushPose();poseStack.translate(0,.72D,.24D);model.renderToBuffer(poseStack,buffer.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(TEXTURE)),light,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,0xFFFFFFFF);poseStack.popPose();
   }
  }
+ private static final class MasakiRenderer extends HumanoidMobRenderer<MasakiEntity,HumanoidModel<MasakiEntity>>{MasakiRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(MasakiEntity e){return ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/masaki.png");}}
  private static final class YasuraRenderer extends HumanoidMobRenderer<YasuraEntity,HumanoidModel<YasuraEntity>>{YasuraRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(YasuraEntity e){return ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/yasura.png");}}
  private static final class RishinRenderer extends HumanoidMobRenderer<RishinEntity,HumanoidModel<RishinEntity>>{RishinRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);this.model.hat.visible=false;}public ResourceLocation getTextureLocation(RishinEntity e){return RISHIN_TEXTURE;}}
  private static final class KenkiSenkoRenderer extends HumanoidMobRenderer<KenkiSenkoEntity,HumanoidModel<KenkiSenkoEntity>>{KenkiSenkoRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(KenkiSenkoEntity e){return KENKI_SENKO_TEXTURE;}}
