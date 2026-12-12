@@ -1,14 +1,14 @@
 package br.mevis.kencraft.client;
 
 import br.mevis.kencraft.data.JioAnimationData;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.player.Player;
 
 /** Keyframe-style evaluator for the server-replicated human Jio animations. */
 public final class JioPlayerAnimator {
     private JioPlayerAnimator() {}
 
-    public static void apply(PlayerModel<?> model, Player player, JioAnimationData state, long gameTime) {
+    public static void apply(HumanoidModel<?> model, Player player, JioAnimationData state, long gameTime) {
         if (model == null || player == null || state == null || !state.activeAt(gameTime)) return;
         float p = state.progressAt(gameTime);
         float hit = state.impactEnvelopeAt(gameTime);
@@ -118,7 +118,7 @@ public final class JioPlayerAnimator {
         }
     }
 
-    private static void applyKata(PlayerModel<?> m, int a, float p, float hit) {
+    public static void applyKata(HumanoidModel<?> m, int a, float p, float hit) {
         switch (a) {
             case 0 -> {
                 // Gather spiritual power into a guarded stance before the reinforcement takes hold.
