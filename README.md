@@ -4,9 +4,9 @@ Versão Forge do KenCraft para **Minecraft Java 1.21.1**, **Forge 52.1.20** e **
 
 ## Estado atual
 
-A branch parte de uma base Forge cuja compilação anterior foi aprovada no GitHub Actions. Esta branch de conclusão acrescenta verificações de cobertura das fontes e uma ponte de importação dos dados antigos; o build mais recente desta branch ainda não foi validado, porque a última execução do Actions terminou antes de criar qualquer job.
+A branch Forge passou pela compilação e pela validação do JAR no GitHub Actions (run `49017626574`). A pipeline também verifica a presença dos módulos Teams, Chunks e Essentials e confirma sua inicialização pelo KenCraft.
 
-**Importante:** compilação e validação do JAR não substituem testes dentro do Minecraft. A versão ainda precisa de validação funcional em um perfil Forge limpo, no cliente e em servidor dedicado.
+**Importante:** compilação e validação do JAR não substituem testes dentro do Minecraft. A validação funcional em cliente, servidor dedicado e multiplayer continua necessária.
 
 ## Sistemas incluídos no código migrado
 
