@@ -4,6 +4,7 @@ import br.mevis.kencraft.KenCraft;
 import br.mevis.kencraft.data.ArfMissionData;
 import br.mevis.kencraft.entity.RinkaEntity;
 import br.mevis.kencraft.entity.RinkaRankBAkiraEntity;
+import br.mevis.kencraft.entity.YasuraEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
