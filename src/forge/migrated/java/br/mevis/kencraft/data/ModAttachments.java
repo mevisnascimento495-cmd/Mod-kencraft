@@ -27,10 +27,12 @@ public final class ModAttachments {
             new ForgePlayerData.Key<>("talent_data", TalentData.DEFAULT, TalentData.CODEC, true);
     public static final ForgePlayerData.Key<ArfMissionData> ARF_MISSION =
             new ForgePlayerData.Key<>("arf_mission", ArfMissionData.DEFAULT, ArfMissionData.CODEC, true);
+    public static final ForgePlayerData.Key<ArfRankProgressData> ARF_RANK_PROGRESS =
+            new ForgePlayerData.Key<>("arf_rank_progress", ArfRankProgressData.DEFAULT, ArfRankProgressData.CODEC, true);
 
     public static final List<ForgePlayerData.Key<?>> ALL = List.of(
             PLAYER_DATA, STORY_PROGRESS, JIO_ANIMATION, KIKAN_ANIMATION,
-            KIKAKOGOU_STATE, CLAN_DATA, SPIRITUAL_STATE, TALENT_DATA, ARF_MISSION);
+            KIKAKOGOU_STATE, CLAN_DATA, SPIRITUAL_STATE, TALENT_DATA, ARF_MISSION, ARF_RANK_PROGRESS);
 
     public static final AttachmentRegistrar ATTACHMENT_TYPES = new AttachmentRegistrar();
 
