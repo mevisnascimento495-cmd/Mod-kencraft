@@ -5,6 +5,7 @@ import br.mevis.kencraft.data.ArfMissionData;
 import br.mevis.kencraft.entity.RinkaEntity;
 import br.mevis.kencraft.entity.RinkaRankBAkiraEntity;
 import br.mevis.kencraft.entity.YasuraEntity;
+import br.mevis.kencraft.entity.MasakiEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
@@ -92,8 +93,9 @@ public final class ArfMissionSystem {
                 return;
             }
         } else if (started.missionId() == 6) {
-            player.sendSystemMessage(Component.literal("Missão 6 — Derrote 1 Rinka Rank B e conclua um treinamento de combate com Masaki, investigadora de Terceira Classe."));
-            player.sendSystemMessage(Component.literal("O treinamento de Masaki ainda está em desenvolvimento; a missão ficará aguardando essa etapa depois do Rank B."));
+            player.sendSystemMessage(Component.literal("Missão 6 — Derrote 1 Rinka Rank B e enfrente Masaki, investigadora de Terceira Classe."));
+            player.sendSystemMessage(Component.literal("Após derrotar o Rank B, Masaki será convocada. Reduza a vida dela até 50 HP para concluir a missão."));
+            if (started.rankBKills() >= 1) spawnMasaki(player);
         } else if (started.missionId() == 7) {
             player.sendSystemMessage(Component.literal("Missão 7 — Derrote 20 Rinkas de qualquer Rank ou classe e, por fim, derrote Rinka Rank B Yasura."));
             player.sendSystemMessage(Component.literal("Após derrotar os 20 Rinkas, Yasura será convocada para o confronto final."));
@@ -119,9 +121,10 @@ public final class ArfMissionSystem {
         } else if (mission.missionId() == 5) {
             player.sendSystemMessage(Component.literal("Missão 5 ativa: enfrente e derrote Aodai."));
         } else if (mission.missionId() == 6) {
-            player.sendSystemMessage(Component.literal("Missão 6 ativa: derrote 1 Rinka Rank B e conclua o treinamento com Masaki (investigadora de Terceira Classe)."));
-            player.sendSystemMessage(Component.literal("Rank B: " + mission.rankBKills() + "/1 | Treinamento de Masaki: "
-                    + (mission.masakiTrainingCompleted() ? "concluído" : "pendente / ainda não implementado") + "."));
+            player.sendSystemMessage(Component.literal("Missão 6 ativa: derrote 1 Rinka Rank B e reduza Masaki a 50 HP."));
+            player.sendSystemMessage(Component.literal("Rank B: " + mission.rankBKills() + "/1 | Masaki: "
+                    + (mission.masakiTrainingCompleted() ? "treinamento concluído" : "aguardando confronto") + "."));
+            if (mission.rankBKills() >= 1 && !mission.masakiTrainingCompleted()) spawnMasaki(player);
         } else if (mission.missionId() == 7) {
             player.sendSystemMessage(Component.literal("Missão 7 ativa: derrote 20 Rinkas de qualquer Rank ou classe e depois Yasura."));
             player.sendSystemMessage(Component.literal("Rinkas derrotados: " + mission.anyRinkaKills() + "/20 | Yasura: "
@@ -218,7 +221,8 @@ public final class ArfMissionSystem {
             if (updated.masakiTrainingCompleted()) {
                 completeAkioMission(player, updated, "Missão 6 concluída! Você venceu o Rank B e completou o treinamento com Masaki.");
             } else {
-                player.sendSystemMessage(Component.literal("Falta concluir o treinamento de combate com Masaki, investigadora de Terceira Classe. Essa etapa ainda será implementada."));
+                player.sendSystemMessage(Component.literal("Masaki, investigadora de Terceira Classe, está sendo convocada para o treinamento."));
+                spawnMasaki(player);
             }
             return;
         }
@@ -274,6 +278,37 @@ public final class ArfMissionSystem {
         } else {
             yasura.discard();
             player.sendSystemMessage(Component.literal("Não foi possível posicionar Yasura. Afaste-se de paredes e tente novamente com Akio."));
+        }
+    }
+
+    private static void spawnMasaki(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        String owner = player.getUUID().toString();
+        boolean alreadySpawned = !level.getEntitiesOfClass(MasakiEntity.class,
+                player.getBoundingBox().inflate(64.0D),
+                entity -> entity.isAlive()
+                        && entity.getPersistentData().getBoolean("kencraft_arf_mission_masaki")
+                        && owner.equals(entity.getPersistentData().getString("kencraft_masaki_owner"))).isEmpty();
+        if (alreadySpawned) {
+            player.sendSystemMessage(Component.literal("Masaki já está nas proximidades. Continue o treinamento!"));
+            return;
+        }
+
+        MasakiEntity masaki = KenCraftEntities.MASAKI.get().create(level);
+        if (masaki == null) {
+            player.sendSystemMessage(Component.literal("Não foi possível convocar Masaki. Fale novamente com Akio para tentar outra vez."));
+            return;
+        }
+        masaki.moveTo(player.getX() + 4.0D, player.getY(), player.getZ() + 1.0D,
+                player.getYRot(), 0.0F);
+        masaki.setHealth(200.0F);
+        masaki.getPersistentData().putBoolean("kencraft_arf_mission_masaki", true);
+        masaki.getPersistentData().putString("kencraft_masaki_owner", owner);
+        if (level.noCollision(masaki) && level.addFreshEntity(masaki)) {
+            player.sendSystemMessage(Component.literal("Masaki apareceu! Ela possui 200 HP. Reduza sua vida até 50 HP para concluir o treinamento."));
+        } else {
+            masaki.discard();
+            player.sendSystemMessage(Component.literal("Não foi possível posicionar Masaki. Afaste-se de paredes e tente novamente com Akio."));
         }
     }
 
