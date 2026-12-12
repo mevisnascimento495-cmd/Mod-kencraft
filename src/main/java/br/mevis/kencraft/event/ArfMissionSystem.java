@@ -232,9 +232,13 @@ public final class ArfMissionSystem {
             ArfMissionData updated = mission;
             boolean changed = false;
             if (yasura && !mission.yasuraDefeated()) {
-                updated = updated.withYasuraDefeated(true);
-                changed = true;
-                player.sendSystemMessage(Component.literal("Rinka Rank B Yasura derrotado!"));
+                if (mission.anyRinkaKills() >= 20) {
+                    updated = updated.withYasuraDefeated(true);
+                    changed = true;
+                    player.sendSystemMessage(Component.literal("Rinka Rank B Yasura derrotado depois dos 20 Rinkas!"));
+                } else {
+                    player.sendSystemMessage(Component.literal("Yasura ainda não conta nesta etapa. Primeiro derrote os 20 Rinkas; depois enfrente Yasura novamente."));
+                }
             } else if (anyRinka && !yasura && mission.anyRinkaKills() < 20) {
                 updated = updated.withAnyRinkaKills(mission.anyRinkaKills() + 1);
                 changed = true;
