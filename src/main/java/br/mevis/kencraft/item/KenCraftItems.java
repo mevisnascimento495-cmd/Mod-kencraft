@@ -193,6 +193,11 @@ public final class KenCraftItems {
                     new DeferredSpawnEggItem(KenCraftEntities.RINKA_RANK_B_AKIRA,
                             0x241C1C, 0xA42B37, new Item.Properties()));
 
+    public static final DeferredHolder<Item, DeferredSpawnEggItem> RINKA_RANK_B_YASURA_SPAWN_EGG =
+            ITEMS.register("rinka_rank_b_yasura_spawn_egg", () ->
+                    new DeferredSpawnEggItem(KenCraftEntities.RINKA_RANK_B_YASURA,
+                            0x20202A, 0xB7A7A0, new Item.Properties()));
+
     public static final DeferredHolder<Item, DeferredSpawnEggItem> INTERIOR_SPIRIT_SPAWN_EGG =
             ITEMS.register("interior_spirit_spawn_egg", () ->
                     new DeferredSpawnEggItem(KenCraftEntities.INTERIOR_SPIRIT,

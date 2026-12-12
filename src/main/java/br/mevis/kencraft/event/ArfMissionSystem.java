@@ -95,7 +95,7 @@ public final class ArfMissionSystem {
             player.sendSystemMessage(Component.literal("O treinamento de Masaki ainda está em desenvolvimento; a missão ficará aguardando essa etapa depois do Rank B."));
         } else if (started.missionId() == 7) {
             player.sendSystemMessage(Component.literal("Missão 7 — Derrote 20 Rinkas de qualquer Rank ou classe e, por fim, derrote Rinka Rank B Yasura."));
-            player.sendSystemMessage(Component.literal("A etapa final aguardará a implementação da entidade Yasura."));
+            player.sendSystemMessage(Component.literal("Após os 20 abates, encontre e derrote Rinka Rank B Yasura."));
         } else {
             player.sendSystemMessage(Component.literal("ARF — Missão " + started.missionId() + " do estágio " + started.stage() + "."));
             player.sendSystemMessage(Component.literal("Objetivo desta missão ainda não foi definido no projeto."));
@@ -124,7 +124,7 @@ public final class ArfMissionSystem {
         } else if (mission.missionId() == 7) {
             player.sendSystemMessage(Component.literal("Missão 7 ativa: derrote 20 Rinkas de qualquer Rank ou classe e depois Yasura."));
             player.sendSystemMessage(Component.literal("Rinkas derrotados: " + mission.anyRinkaKills() + "/20 | Yasura: "
-                    + (mission.yasuraDefeated() ? "derrotado" : "pendente / entidade ainda não implementada") + "."));
+                    + (mission.yasuraDefeated() ? "derrotado" : "pendente") + "."));
         } else if (mission.missionId() == 11 || mission.missionId() == 22) {
             player.sendSystemMessage(Component.literal("ARF — MISSÃO DE RANK UP " + mission.missionId() + " ativa."));
             player.sendSystemMessage(Component.literal("Objetivo específico do Rank UP ainda não foi definido."));
@@ -225,7 +225,8 @@ public final class ArfMissionSystem {
             var key = BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType());
             String namespace = key == null ? "" : key.getNamespace();
             String path = key == null ? "" : key.getPath().toLowerCase(java.util.Locale.ROOT);
-            boolean yasura = KenCraft.MOD_ID.equals(namespace) && path.contains("rinka") && path.contains("yasura");
+            boolean yasura = victim instanceof YasuraEntity
+                    || (KenCraft.MOD_ID.equals(namespace) && path.contains("rinka") && path.contains("yasura"));
             boolean anyRinka = victim instanceof RinkaEntity
                     || (KenCraft.MOD_ID.equals(namespace) && path.contains("rinka"));
 
