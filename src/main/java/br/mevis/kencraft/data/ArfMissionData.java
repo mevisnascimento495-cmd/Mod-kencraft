@@ -95,8 +95,10 @@ public record ArfMissionData(
         int next = nextTaskId();
         ArfMissionData started = copy(next, true, completedMissions, reputation, stage(),
                 rishinCentralKills, rishinCovenEntered, covenEntryX, covenEntryY, covenEntryZ, mitsoEventTriggered);
-        if (next == 6) return started.withRankBKills(0).withMasakiTrainingCompleted(false);
-        if (next == 7) return started.withAnyRinkaKills(0).withYasuraDefeated(false);
+        if (next == 6) return started.withRankBKills(0).withMasakiTrainingCompleted(false)
+                .withAnyRinkaKills(0).withYasuraDefeated(false);
+        if (next == 7) return started.withRankBKills(0).withMasakiTrainingCompleted(false)
+                .withAnyRinkaKills(0).withYasuraDefeated(false);
         return started;
     }
 
