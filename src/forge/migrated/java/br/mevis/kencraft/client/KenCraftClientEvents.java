@@ -4,7 +4,6 @@ import br.mevis.kencraft.KenCraft;
 import br.mevis.kencraft.data.ModAttachments;
 import br.mevis.kencraft.data.PlayerData;
 import br.mevis.kencraft.data.Race;
-import br.mevis.kencraft.ftb.chunks.KenCraftFtbMinimap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.api.distmarker.Dist;
@@ -45,7 +44,6 @@ public final class KenCraftClientEvents {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
-        KenCraftFtbMinimap.tick();
         JioAnimationState.tick();
         UnarmedCombatAnimations.tick();
 
