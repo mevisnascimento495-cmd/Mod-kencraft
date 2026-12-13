@@ -37,6 +37,454 @@ jobs:
             exit 1
           fi
 
+      - name: Reject direct changes to main without a merged pull request
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          merged_pr_count="$(gh api --paginate "repos/${GH_REPO}/commits/${COMMIT_SHA}/pulls?per_page=100" --jq '[.[] | select(.base.ref == "main" and .merged_at != null)] | length' | awk '{ total += $1 } END { print total + 0 }')"
+          if [[ "$merged_pr_count" -lt 1 ]]; then
+            echo "::error::A commit was pushed directly to main without being merged through a pull request."
+            echo "Open a PR targeting main and merge it after CI passes. This build and its release artifact are blocked until the change is integrated through a PR."
+            exit 1
+          fi
+          echo "Verified: main commit is associated with $merged_pr_count merged pull request(s)."
+
+      - name: Reject unreviewed bulk file deletions
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          removed_count="$(gh api --paginate "repos/${GH_REPO}/pulls/${PR_NUMBER}/files?per_page=100" --jq '[.[] | select(.status == "removed")] | length' | awk '{ total += $1 } END { print total + 0 }')"
+          if [[ "$removed_count" -gt 10 ]]; then
+            body="$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json body --jq '.body')"
+            if ! grep -Eq '^ALLOW-BULK-DELETIONS:[[:space:]]*.{20,}
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GH_REPO_OWNER: ${{ github.repository_owner }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          open_pr_count="$(gh pr list --repo "$GH_REPO" --state open --base main --head "$GH_REPO_OWNER:$BRANCH_NAME" --json number --jq 'length')"
+          if [[ "$open_pr_count" -lt 1 ]]; then
+            echo "::error::Feature branch '$BRANCH_NAME' has no open pull request targeting main."
+            echo "Open a PR to main before continuing work. Branch builds without a PR are rejected to prevent unintegrated changes."
+            exit 1
+          fi
+          echo "Found $open_pr_count open pull request(s) targeting main for $BRANCH_NAME."
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Build Forge
+        run: gradle clean build --no-daemon --stacktrace
+
+      - name: Validate Forge JAR and NPC registrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import zipfile
+          from pathlib import Path
+
+          jars = sorted(
+              path for path in Path("build/libs").glob("*.jar")
+              if not path.name.endswith(("-sources.jar", "-javadoc.jar"))
+          )
+          if len(jars) != 1:
+              raise SystemExit(f"Esperado exatamente um JAR Forge de produção; encontrados: {len(jars)}")
+
+          jar = jars[0]
+          required = [
+              "pack.mcmeta",
+              "META-INF/mods.toml",
+              "META-INF/MANIFEST.MF",
+              "kencraft.mixins.json",
+              "br/mevis/kencraft/KenCraft.class",
+              "br/mevis/kencraft/data/ModAttachments.class",
+              "br/mevis/kencraft/data/PlayerData.class",
+              "br/mevis/kencraft/data/Race.class",
+              "br/mevis/kencraft/data/StoryProgress.class",
+              "br/mevis/kencraft/data/ClanData.class",
+              "br/mevis/kencraft/data/JioAnimationData.class",
+              "br/mevis/kencraft/data/KikanAnimationData.class",
+              "br/mevis/kencraft/data/KikakogouState.class",
+              "br/mevis/kencraft/data/SpiritualState.class",
+              "br/mevis/kencraft/data/TalentData.class",
+              "br/mevis/kencraft/data/ArfMissionData.class",
+              "br/mevis/kencraft/forge/data/ForgePlayerData.class",
+              "br/mevis/kencraft/forge/data/ForgePlayerData$SyncPacket.class",
+              "br/mevis/kencraft/forge/data/ForgePlayerData$Provider.class",
+              "br/mevis/kencraft/mixin/LegacyAttachmentMigrationMixin.class",
+              "br/mevis/kencraft/entity/KenCraftEntities.class",
+              "br/mevis/kencraft/entity/RinkaEntity.class",
+              "br/mevis/kencraft/entity/LowRankRinkaEntity.class",
+              "br/mevis/kencraft/entity/RankDRinkaEntity.class",
+              "br/mevis/kencraft/entity/RankERinkaEntity.class",
+              "br/mevis/kencraft/entity/RankCRinkaEntity.class",
+              "br/mevis/kencraft/entity/RinkaHungryEntity.class",
+              "br/mevis/kencraft/entity/RinkaRankBAkiraEntity.class",
+              "br/mevis/kencraft/entity/RishinEntity.class",
+              "br/mevis/kencraft/entity/KenkiSenkoEntity.class",
+              "br/mevis/kencraft/entity/MitsoEntity.class",
+              "br/mevis/kencraft/entity/AodaiEntity.class",
+              "br/mevis/kencraft/entity/ArfInvestigatorEntity.class",
+              "br/mevis/kencraft/entity/ArfGeneralEntity.class",
+              "br/mevis/kencraft/entity/AkioGinshoEntity.class",
+              "br/mevis/kencraft/entity/OnokiEntity.class",
+              "br/mevis/kencraft/entity/HomareEntity.class",
+              "br/mevis/kencraft/entity/InteriorSpiritEntity.class",
+              "br/mevis/kencraft/entity/ArtifactShopEntity.class",
+              "br/mevis/kencraft/item/KenCraftItems.class",
+              "br/mevis/kencraft/item/JinsuikakuItem.class",
+              "br/mevis/kencraft/item/JinsuikakuRankCItem.class",
+              "br/mevis/kencraft/item/ArtifactItem.class",
+              "br/mevis/kencraft/menu/KenCraftMenus.class",
+              "br/mevis/kencraft/menu/AkioDialogueMenu.class",
+              "br/mevis/kencraft/item/KatanaComumItem.class",
+              "br/mevis/kencraft/menu/ArtifactShopMenu.class",
+              "br/mevis/kencraft/client/ArtifactShopScreen.class",
+              "br/mevis/kencraft/KenCraftModEvents.class",
+              "br/mevis/kencraft/client/KenCraftEntityRenderers.class",
+              "br/mevis/kencraft/client/ArfInvestigatorRenderer.class",
+              "br/mevis/kencraft/client/ArfGeneralRenderer.class",
+              "br/mevis/kencraft/client/OnokiRenderer.class",
+              "br/mevis/kencraft/client/AkioGinshoRenderer.class",
+              "br/mevis/kencraft/client/ShinHomareRenderer.class",
+              "br/mevis/kencraft/client/KaoriHomareRenderer.class",
+              "br/mevis/kencraft/event/JioSystem.class",
+              "br/mevis/kencraft/event/KikakogouSystem.class",
+              "br/mevis/kencraft/event/ClanSystem.class",
+              "br/mevis/kencraft/event/TalentSystem.class",
+              "br/mevis/kencraft/event/ArfMissionSystem.class",
+              "br/mevis/kencraft/event/SpiritualTrainingSystem.class",
+              "br/mevis/kencraft/event/KenCraftNpcSpawn.class",
+              "br/mevis/kencraft/client/KenCraftStatusHud.class",
+              "br/mevis/kencraft/client/KenCraftScreen.class",
+              "br/mevis/kencraft/client/KenCraftScreenV2.class",
+              "br/mevis/kencraft/client/ForgeClientSync.class",
+              "br/mevis/kencraft/client/PlayerLocomotionAnimations.class",
+              "br/mevis/kencraft/client/UnarmedCombatAnimations.class",
+              "br/mevis/kencraft/client/JioPlayerAnimator.class",
+              "br/mevis/kencraft/client/PlayerKeyframeAnimations.class",
+              "br/mevis/kencraft/client/PlayerAnimatorIntegration.class",
+              "br/mevis/kencraft/client/PlayerAnimationFirstPersonHooks.class",
+              "br/mevis/kencraft/client/PlayerAnimationFirstPersonHooksV2.class",
+              "br/mevis/kencraft/client/KenCraftClient.class",
+              "br/mevis/kencraft/client/KenCraftClientEvents.class",
+              "br/mevis/kencraft/mixin/PlayerModelMixin.class",
+              "br/mevis/kencraft/world/ArfBaseStructureGenerator.class",
+              "br/mevis/kencraft/world/JudicialStructureGenerator.class",
+              "br/mevis/kencraft/world/MinamoriStructureGenerator.class",
+              "br/mevis/kencraft/world/RishinCovenantStructureGenerator.class",
+              "br/mevis/kencraft/world/AbandonedHospitalStructureGenerator.class",
+              "assets/kencraft/textures/entity/rinka.png",
+              "assets/kencraft/textures/entity/rinka_hungry.png",
+              "assets/kencraft/textures/entity/rinka_rank_b_akira.png",
+              "assets/kencraft/textures/entity/rishin_generated.png",
+              "assets/kencraft/textures/entity/interior_spirit_paradise.png",
+              "assets/kencraft/textures/entity/interior_spirit_king_of_lies.png",
+              "assets/kencraft/textures/entity/arf.png",
+              "assets/kencraft/models/item/rank_d_rinka_spawn_egg.json",
+              "assets/kencraft/models/item/rank_e_rinka_spawn_egg.json",
+              "assets/kencraft/models/item/rank_c_rinka_spawn_egg.json",
+              "assets/kencraft/models/item/rinka_hungry_spawn_egg.json",
+              "assets/kencraft/models/item/rinka_rank_b_akira_spawn_egg.json",
+              "assets/kencraft/models/item/rishin_spawn_egg.json",
+              "assets/kencraft/models/item/arf_investigator_spawn_egg.json",
+              "assets/kencraft/models/item/interior_spirit_spawn_egg.json",
+              "assets/kencraft/animations/kikan_crocodile.animation.json",
+              "assets/kencraft/geo/kikan_crocodile.geo.json",
+              "assets/kencraft/player_animations/locomotion.json",
+              "assets/kencraft/player_animations/unarmed_attacks.json",
+              "assets/kencraft/items/katana_comum.json",
+              "assets/kencraft/models/item/katana_comum.json",
+              "assets/kencraft/models/item/katana_comum_embainhada.json",
+              "assets/kencraft/textures/item/katana_comum_blade.png",
+              "assets/kencraft/textures/item/katana_comum_gold.png",
+              "assets/kencraft/textures/item/katana_comum_handle.png",
+              "assets/kencraft/textures/item/katana_comum_pommel.png",
+              "assets/kencraft/lang/pt_br.json",
+          ]
+
+          # Validate and require every item model, not just a hand-picked subset.
+          item_model_root = Path("src/main/resources/assets/kencraft/models/item")
+          item_model_files = sorted(item_model_root.rglob("*.json"))
+          if not item_model_files:
+              raise SystemExit("Nenhum modelo de item encontrado na árvore de recursos.")
+          for item_model in item_model_files:
+              try:
+                  json.loads(item_model.read_text(encoding="utf-8"))
+              except Exception as error:
+                  raise SystemExit(f"JSON inválido em {item_model}: {error}")
+              relative = item_model.relative_to(Path("src/main/resources"))
+              required.append(relative.as_posix())
+
+          # Verify the source metadata declares the Minecraft 1.21.1 resource-pack format.
+          pack_metadata = json.loads(Path("src/main/resources/pack.mcmeta").read_text(encoding="utf-8"))
+          if pack_metadata.get("pack", {}).get("pack_format") != 34:
+              raise SystemExit("pack.mcmeta precisa declarar pack_format 34 para Minecraft 1.21.1.")
+
+          # Require every PNG asset in the original resource tree and each
+          # standalone skin generated from src/main/skins/*.png.b64.
+          texture_root = Path("src/main/resources/assets/kencraft/textures")
+          required_textures = [
+              "assets/kencraft/" + str(path.relative_to(Path("src/main/resources/assets/kencraft")))
+              for path in sorted(texture_root.rglob("*.png"))
+          ]
+          for skin_source in sorted(Path("src/main/skins").rglob("*.png.b64")):
+              skin_name = skin_source.name[:-4]
+              required_textures.append(f"assets/kencraft/textures/entity/{skin_name}")
+          required.extend(required_textures)
+
+          with zipfile.ZipFile(jar) as archive:
+              names = set(archive.namelist())
+              missing = [name for name in required if name not in names]
+              if missing:
+                  raise SystemExit("Arquivos ausentes do JAR: " + ", ".join(missing))
+
+              packaged_metadata = json.loads(archive.read("pack.mcmeta").decode("utf-8"))
+              if packaged_metadata.get("pack", {}).get("pack_format") != 34:
+                  raise SystemExit("O JAR não contém pack.mcmeta válido para Minecraft 1.21.1.")
+
+              import struct
+              import zlib
+
+              def valid_png(data):
+                  if not data.startswith(bytes([137, 80, 78, 71, 13, 10, 26, 10])):
+                      return False
+                  offset = 8
+                  idat = bytearray()
+                  saw_iend = False
+                  while offset + 12 <= len(data):
+                      length = struct.unpack(">I", data[offset:offset + 4])[0]
+                      chunk_type = data[offset + 4:offset + 8]
+                      end = offset + 12 + length
+                      if end > len(data):
+                          return False
+                      chunk_data = data[offset + 8:offset + 8 + length]
+                      expected_crc = struct.unpack(">I", data[offset + 8 + length:end])[0]
+                      if (zlib.crc32(chunk_type + chunk_data) & 0xffffffff) != expected_crc:
+                          return False
+                      if chunk_type == b"IDAT":
+                          idat.extend(chunk_data)
+                      if chunk_type == b"IEND":
+                          saw_iend = True
+                          offset = end
+                          break
+                      offset = end
+                  if not saw_iend or offset != len(data) or not idat:
+                      return False
+                  try:
+                      zlib.decompress(bytes(idat))
+                  except zlib.error:
+                      return False
+                  return True
+
+              invalid_textures = [
+                  path for path in required_textures
+                  if not valid_png(archive.read(path))
+              ]
+              if invalid_textures:
+                  raise SystemExit("Texturas PNG corrompidas no JAR: " + ", ".join(invalid_textures))
+
+              # Keep each custom model tied to an atlas with matching UV dimensions.
+              expected_texture_dimensions = {
+                  "assets/kencraft/textures/entity/kikan_rework.png": (128, 128),
+                  "assets/kencraft/textures/entity/kikan_crocodile.png": (128, 128),
+                  "assets/kencraft/textures/entity/kikan_special.png": (64, 64),
+                  "assets/kencraft/textures/entity/kikan_lizard.png": (64, 64),
+                  "assets/kencraft/textures/entity/aodai_snake.png": (32, 32),
+                  "assets/kencraft/textures/entity/kenki_senko.png": (64, 64),
+                  "assets/kencraft/textures/entity/mitso.png": (64, 64),
+              }
+              for texture_path, expected_size in expected_texture_dimensions.items():
+                  image_data = archive.read(texture_path)
+                  actual_size = struct.unpack(">II", image_data[16:24])
+                  if actual_size != expected_size:
+                      raise SystemExit(
+                          f"Atlas dimension mismatch: {texture_path} -> {actual_size}, expected {expected_size}"
+                      )
+
+              client_source_root = Path("src/forge/migrated/java/br/mevis/kencraft/client")
+              kikan_model_source = (client_source_root / "KikanModel.java").read_text(encoding="utf-8")
+              special_model_source = (client_source_root / "KikanSpecialModel.java").read_text(encoding="utf-8")
+              renderer_source = (client_source_root / "KenCraftEntityRenderers.java").read_text(encoding="utf-8")
+              player_layer_source = (client_source_root / "KikanLayer.java").read_text(encoding="utf-8")
+              if "LayerDefinition.create(mesh, 128, 128)" not in kikan_model_source:
+                  raise SystemExit("KikanModel atlas dimensions changed; update the atlas validation.")
+              if "LayerDefinition.create(mesh, 64, 64)" not in special_model_source:
+                  raise SystemExit("KikanSpecialModel atlas dimensions changed; update the atlas validation.")
+              if "textures/entity/kikan.png" in renderer_source:
+                  raise SystemExit("A KikanModel overlay still points to the obsolete 32x32 kikan.png atlas.")
+              if "KIKAN_MODEL_TEXTURE" not in renderer_source or "KenCraftEntityRenderers.KIKAN_MODEL_TEXTURE" not in player_layer_source:
+                  raise SystemExit("Player and NPC Kikan layers must share the same 128x128 Kikan atlas.")
+
+              if "META-INF/neoforge.mods.toml" in names:
+                  raise SystemExit("O JAR Forge não pode carregar metadados NeoForge.")
+
+              metadata = archive.read("META-INF/mods.toml").decode("utf-8")
+              if 'modId="kencraft"' not in metadata or "${" in metadata:
+                  raise SystemExit("Metadados Forge inválidos ou com placeholders.")
+
+              spawn_eggs = [name for name in required if name.endswith("_spawn_egg.json")]
+              for item_model in spawn_eggs:
+                  json.loads(archive.read(item_model).decode("utf-8"))
+
+              katana_model_paths = [
+                  "assets/kencraft/items/katana_comum.json",
+                  "assets/kencraft/models/item/katana_comum.json",
+                  "assets/kencraft/models/item/katana_comum_embainhada.json",
+              ]
+              for item_model in katana_model_paths:
+                  json.loads(archive.read(item_model).decode("utf-8"))
+
+          # Validate the embedded Player Animator Forge port and client adapter.
+          with zipfile.ZipFile(jar) as archive:
+              metadata = archive.read("META-INF/mods.toml").decode("utf-8").lower()
+              if 'modid="playeranimator"' in metadata:
+                  raise SystemExit("PlayerAnimator must be embedded; do not require the NeoForge mod as a dependency.")
+
+              required_player_animator_files = [
+                  "dev/kosmx/playerAnim/api/layered/ModifierLayer.class",
+                  "dev/kosmx/playerAnim/minecraftApi/PlayerAnimationAccess.class",
+                  "dev/kosmx/playerAnim/minecraftApi/PlayerAnimationRegistry.class",
+                  "dev/kosmx/playerAnim/forge/ForgeClientEvent.class",
+                  "dev/kosmx/playerAnim/impl/neoforge/HelperImpl.class",
+                  "playerAnimator-common.mixins.json",
+                  "META-INF/accesstransformer.cfg",
+                  "META-INF/licenses/PLAYER-ANIMATOR-MIT.txt",
+                  "br/mevis/kencraft/client/PlayerAnimatorIntegration.class",
+              ]
+              missing_player_animator_files = [
+                  path for path in required_player_animator_files if path not in names
+              ]
+              if missing_player_animator_files:
+                  raise SystemExit(
+                      "Embedded Player Animator Forge files are missing: "
+                      + ", ".join(missing_player_animator_files)
+                  )
+
+              if "META-INF/neoforge.mods.toml" in names:
+                  raise SystemExit("The Forge JAR must not contain NeoForge metadata.")
+
+              manifest = archive.read("META-INF/MANIFEST.MF").decode("utf-8")
+              if "playerAnimator-common.mixins.json" not in manifest:
+                  raise SystemExit("Player Animator mixin configuration is not registered in the JAR manifest.")
+
+              player_animator_mixins = json.loads(
+                  archive.read("playerAnimator-common.mixins.json").decode("utf-8")
+              )
+              if "PlayerModelMixin" not in player_animator_mixins.get("client", []):
+                  raise SystemExit("Player Animator client mixins are missing from the embedded config.")
+
+              neo_forge_classes = []
+              for path in names:
+                  if path.endswith(".class"):
+                      if b"net/neoforged/" in archive.read(path):
+                          neo_forge_classes.append(path)
+              if neo_forge_classes:
+                  raise SystemExit(
+                      "NeoForge bytecode references remain: " + ", ".join(sorted(neo_forge_classes))
+                  )
+
+              animation_contracts = {
+                  "assets/kencraft/player_animations/locomotion.json": {"player_walk", "player_run"},
+                  "assets/kencraft/player_animations/unarmed_attacks.json": {
+                      "unarmed_punch_right", "unarmed_punch_left",
+                      "unarmed_kick_left", "unarmed_kick_right",
+                  },
+              }
+              for path, expected_clips in animation_contracts.items():
+                  document = json.loads(archive.read(path).decode("utf-8"))
+                  animations = document.get("animations", {})
+                  missing_clips = expected_clips - set(animations)
+                  if missing_clips:
+                      raise SystemExit(f"{path} is missing clips: {sorted(missing_clips)}")
+
+              mixin_config = json.loads(archive.read("kencraft.mixins.json").decode("utf-8"))
+              mixins = set(mixin_config.get("client", [])) | set(mixin_config.get("mixins", []))
+              if "LegacyAttachmentMigrationMixin" not in mixins:
+                  raise SystemExit("LegacyAttachmentMigrationMixin is not registered in the packaged mixin config.")
+              if "PlayerModelMixin" not in mixins:
+                  raise SystemExit("PlayerModelMixin is not registered in the packaged mixin config.")
+
+          # Every registered custom entity must have exactly one client renderer.
+          source_root = Path("src/forge/migrated/java")
+          java_sources = list(source_root.rglob("*.java"))
+          source_text = "\n".join(path.read_text(encoding="utf-8") for path in java_sources)
+          entity_types = [
+              "RANK_D_RINKA", "RANK_E_RINKA", "RANK_C_RINKA", "RINKA_HUNGRY", "RINKA_RANK_B_AKIRA",
+              "RISHIN", "KENKI_SENKO", "MITSO", "AODAI", "ARF_INVESTIGATOR",
+              "ARF_GENERAL", "AKIO_GINSHO", "ONOKI", "SHIN_HOMARE",
+              "KAORI_HOMARE", "INTERIOR_SPIRIT", "ARTIFACT_SHOP",
+          ]
+          for entity_type in entity_types:
+              registration = f"registerEntityRenderer(KenCraftEntities.{entity_type}.get()"
+              count = source_text.count(registration)
+              if count != 1:
+                  raise SystemExit(f"{entity_type} must have exactly one renderer registration; found {count}.")
+              attribute_registration = f"event.put(KenCraftEntities.{entity_type}.get()"
+              attribute_count = source_text.count(attribute_registration)
+              if attribute_count != 1:
+                  raise SystemExit(f"{entity_type} must have exactly one attribute registration; found {attribute_count}.")
+
+          print(f"JAR Forge validado: {jar}")
+          PY
+
+      - name: Find production JAR
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t JARS < <(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -print | sort)
+          if [ "${#JARS[@]}" -ne 1 ]; then
+            printf 'Expected exactly one production JAR, found %s:\n' "${#JARS[@]}"
+            printf '%s\n' "${JARS[@]}"
+            exit 1
+          fi
+          mkdir -p dist
+          cp "${JARS[0]}" "dist/kencraft-${GITHUB_SHA::7}.jar"
+
+      - name: Upload KenCraft Forge JAR
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kencraft-Ver${{ github.run_number }}
+          path: dist/kencraft-*.jar
+          if-no-files-found: error
+          retention-days: 14
+ <<< "$body"; then
+              echo "::error::This PR removes $removed_count files. Review every deletion and add a line to the PR description: ALLOW-BULK-DELETIONS: <reason with at least 20 characters>"
+              echo "This safeguard catches accidental whole-tree replacement and dropped features during branch consolidation."
+              exit 1
+            fi
+            echo "Bulk deletion acknowledged in the PR description ($removed_count files)."
+          else
+            echo "Deletion check passed ($removed_count removed files)."
+          fi
+
       - name: Require a pull request for feature-branch pushes
         if: github.event_name == 'push' && github.ref != 'refs/heads/main'
         env:
