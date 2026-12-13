@@ -71,8 +71,8 @@ public final class KikakogouSystem {
             return 1;
         }
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
-        if (data.race() != Race.RINKA) {
-            player.sendSystemMessage(Component.literal("A Kikakogou só pode ser usada por Rinkas."));
+        if (data.race() != Race.RINKA && data.race() != Race.HYBRID) {
+            player.sendSystemMessage(Component.literal("A Kikakogou só pode ser usada por Rinkas e Híbridos."));
             return 0;
         }
         if (!"A".equalsIgnoreCase(data.rinkaClass()) && !"S".equalsIgnoreCase(data.rinkaClass())) {
@@ -302,7 +302,7 @@ public final class KikakogouSystem {
 
     private static boolean abilityReady(ServerPlayer player, String abilityId) {
         String key = "kencraft_kikakogou_cooldown_" + abilityId;
-        long remainingTicks = player.getPersistentData().getLong(key) - player.level().getGameTime();
+        long remainingTicks = player.getPersistentData().getLong(key) - player.serverLevel().getServer().overworld().getGameTime();
         if (remainingTicks <= 0) return true;
         int remainingSeconds = (int) Math.ceil(remainingTicks / 20.0D);
         player.sendSystemMessage(Component.literal("Habilidade em recarga: " + remainingSeconds + "s."));
@@ -314,7 +314,7 @@ public final class KikakogouSystem {
         double reduction = data.intelligenceCooldownReduction();
         int cooldownTicks = (int) Math.ceil(baseCooldownSeconds * 20.0D * (1.0D - reduction));
         String key = "kencraft_kikakogou_cooldown_" + abilityId;
-        player.getPersistentData().putLong(key, player.level().getGameTime() + cooldownTicks);
+        player.getPersistentData().putLong(key, player.serverLevel().getServer().overworld().getGameTime() + cooldownTicks);
     }
 
     private static LivingEntity nearestTarget(ServerPlayer player, double radius) {

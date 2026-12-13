@@ -19,6 +19,8 @@ public final class ModAttachments {
             new ForgePlayerData.Key<>("kikan_animation", KikanAnimationData.DEFAULT, KikanAnimationData.CODEC, false);
     public static final ForgePlayerData.Key<KikakogouState> KIKAKOGOU_STATE =
             new ForgePlayerData.Key<>("kikakogou_state", KikakogouState.DEFAULT, KikakogouState.CODEC, true);
+    public static final ForgePlayerData.Key<KikakogouProgressData> KIKAKOGOU_PROGRESS =
+            new ForgePlayerData.Key<>("kikakogou_progress", KikakogouProgressData.DEFAULT, KikakogouProgressData.CODEC, true);
     public static final ForgePlayerData.Key<ClanData> CLAN_DATA =
             new ForgePlayerData.Key<>("clan_data", ClanData.DEFAULT, ClanData.CODEC, true);
     public static final ForgePlayerData.Key<SpiritualState> SPIRITUAL_STATE =
@@ -32,7 +34,7 @@ public final class ModAttachments {
 
     public static final List<ForgePlayerData.Key<?>> ALL = List.of(
             PLAYER_DATA, STORY_PROGRESS, JIO_ANIMATION, KIKAN_ANIMATION,
-            KIKAKOGOU_STATE, CLAN_DATA, SPIRITUAL_STATE, TALENT_DATA, ARF_MISSION, ARF_RANK_PROGRESS);
+            KIKAKOGOU_STATE, KIKAKOGOU_PROGRESS, CLAN_DATA, SPIRITUAL_STATE, TALENT_DATA, ARF_MISSION, ARF_RANK_PROGRESS);
 
     public static final AttachmentRegistrar ATTACHMENT_TYPES = new AttachmentRegistrar();
 

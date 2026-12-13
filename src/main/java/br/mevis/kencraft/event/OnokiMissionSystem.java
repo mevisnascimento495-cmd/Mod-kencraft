@@ -182,7 +182,7 @@ public final class OnokiMissionSystem {
         Race target = progress.onokiPath().equals("HYBRID") ? Race.HYBRID : Race.JASHIN;
         PlayerData evolved = data.withRace(target).withJio(100,100);
         if (target == Race.JASHIN) {
-            evolved = evolved.withKikanType("NONE").withJioTechnique(data.jioTechnique().equals("NONE") ? "NONE" : data.jioTechnique());
+            evolved = evolved.withKikanType("NONE");
             player.setData(ModAttachments.KIKAKOGOU_STATE, KikakogouState.DEFAULT);
         }
         player.setData(ModAttachments.PLAYER_DATA, evolved);

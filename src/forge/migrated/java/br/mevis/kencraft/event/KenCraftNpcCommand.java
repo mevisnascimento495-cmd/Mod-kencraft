@@ -123,7 +123,7 @@ public final class KenCraftNpcCommand {
         boolean canJio = data.race() == Race.HUMAN || data.race() == Race.HYBRID || data.race() == Race.JASHIN;
         if (!canJio || (data.race() == Race.HUMAN && data.arfClass() < 4)) { source.sendFailure(Component.literal("Você precisa ter acesso ao Jio antes de girar uma técnica.")); return 0; }
         if (!"NONE".equals(PlayerData.normalizeTechnique(data.jioTechnique()))) { source.sendFailure(Component.literal("Você já possui uma técnica Jio.")); return 0; }
-        String[] choices = {"The Paradise","The King of Lies","God Thunder","Seishin dan","Hakai satsu Totetsu: Seimei kui","Kata kyoka"};
+        String[] choices = {"The Paradise","The King of Lies","Seishin dan","Hakai satsu Totetsu: Seimei kui","Kata kyoka"};
         String chosen = choices[player.getRandom().nextInt(choices.length)];
         player.setData(ModAttachments.PLAYER_DATA,data.withJioTechnique(chosen)); source.sendSuccess(() -> Component.literal("Sua técnica Jio foi definida como: " + chosen),false); return 1;
     }
@@ -214,7 +214,7 @@ public final class KenCraftNpcCommand {
 
     private static boolean kikanAbilityReady(ServerPlayer player, String abilityId) {
         String key = "kencraft_kikan_cooldown_" + abilityId;
-        long remainingTicks = player.getPersistentData().getLong(key) - player.level().getGameTime();
+        long remainingTicks = player.getPersistentData().getLong(key) - player.serverLevel().getServer().overworld().getGameTime();
         if (remainingTicks <= 0) return true;
         int remainingSeconds = (int) Math.ceil(remainingTicks / 20.0D);
         player.sendSystemMessage(Component.literal("Kikan em recarga: " + remainingSeconds + "s."));
@@ -224,7 +224,7 @@ public final class KenCraftNpcCommand {
     private static void startKikanCooldown(ServerPlayer player, String abilityId, int baseCooldownSeconds) {
         double reduction = player.getData(ModAttachments.PLAYER_DATA).intelligenceCooldownReduction();
         int cooldownTicks = (int) Math.ceil(baseCooldownSeconds * 20.0D * (1.0D - reduction));
-        player.getPersistentData().putLong("kencraft_kikan_cooldown_" + abilityId, player.level().getGameTime() + cooldownTicks);
+        player.getPersistentData().putLong("kencraft_kikan_cooldown_" + abilityId, player.serverLevel().getServer().overworld().getGameTime() + cooldownTicks);
     }
 
     private static int butterflySlowPoison(ServerPlayer player) {
