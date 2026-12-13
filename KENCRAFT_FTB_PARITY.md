@@ -25,7 +25,8 @@ Target environment:
 - [x] Server team create/delete and administrator force-disband.
 - [x] Bilateral team alliances.
 - [x] Team color setting.
-- [ ] Full role/permission model and command permission nodes.
+- [x] Initial party role model (Owner/Officer/Member), persisted role assignments, promotion/demotion, and role-gated member/settings/alliance actions.
+- [ ] Granular custom permission nodes and server-team permission/property management.
 - [ ] Server-team permission/property management.
 - [ ] Rich team management GUI.
 - [ ] Remaining documented edge cases and FTB API compatibility.
@@ -37,15 +38,25 @@ Target environment:
 - [x] Unclaim-all command.
 - [x] Shared claim ownership for members of the same party.
 - [x] Allied-team access to claimed chunks.
-- [x] Protection against unauthorized block breaking, placing and block interaction.
+- [x] Protection against unauthorized block breaking, placing, block interaction, left-click actions and entity interaction.
+- [x] Per-team allied access rules for block breaking, placing and interaction, configurable by team leaders/officers.
+- [x] Mob griefing protection for claimed chunks, including mob-originated explosions that affect neighboring claims.
+
+Protection rule semantics: claim owners and their own party keep access. Unaffiliated players remain blocked. The four team flags control what allied parties may do; mob griefing is independently controlled by the claim owner's team.
 - [x] Configured default claim limit (100) and force-load limit (25).
 - [x] Persistent force-load state using vanilla chunk tickets.
 - [x] Player waypoints and automatically recorded death waypoints.
 - [x] Admin unclaim-everything and admin waypoint teleport.
-- [ ] Team property enforcement for mob griefing and configurable claim protection rules.
-- [ ] Fullscreen map, minimap, map overlays and in-world map GUI.
-- [ ] Map-based claim editing, waypoint rendering and map settings.
+- [x] Fullscreen chunk-claim map opened with M; current-dimension claims are shown with team colors and owner labels.
+- [x] Personal waypoints shown on the map; force-loaded claims receive a marker.
+- [x] Map panning by dragging, zoom by mouse wheel, and selected-chunk ownership details.
+- [ ] Terrain/biome map rendering and exploration texture cache.
+- [x] Minimap overlay with live chunk/player positioning, claim colors, personal/death waypoints, persisted visibility preference and configurable H keybind.
+- [ ] Map-based claim editing and map settings.
+- [ ] Shared/team waypoint visibility.
 - [ ] Complete admin quota/claim-as command surface and all documented integrations.
+
+The fullscreen view is a territory/claim map. It does not yet render terrain, biome textures, or unexplored/explored terrain.
 
 ## FTB Essentials
 
@@ -67,7 +78,7 @@ Target environment:
 
 - [x] All systems registered inside the single KenCraft FTB module.
 - [x] Authoritative persistent state stored server-side.
-- [ ] Successful Forge build for the final integration commit.
+- [ ] Successful Forge build and JAR validation with FTB map regression checks.
 - [ ] Targeted in-game test on Forge 1.21.1.
 - [ ] Multiplayer test covering party membership, allies, claim protection and teleports.
 

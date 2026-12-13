@@ -21,8 +21,6 @@ public final class KenCraftEntityRenderers {
  private static final ResourceLocation RINKA_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka.png");
  private static final ResourceLocation RANK_D_RINKA_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka_rank_d.png");
  private static final ResourceLocation RANK_E_RINKA_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka_rank_e.png");
- private static final ResourceLocation RANK_D_RINKA_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka_rank_d.png");
- private static final ResourceLocation RANK_E_RINKA_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rinka_rank_e.png");
  private static final ResourceLocation RISHIN_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/rishin_generated.png");
  private static final ResourceLocation KENKI_SENKO_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/kenki_senko.png");
  private static final ResourceLocation MITSO_TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/mitso.png");
@@ -37,6 +35,8 @@ public final class KenCraftEntityRenderers {
   e.registerEntityRenderer(KenCraftEntities.RANK_C_RINKA.get(),RankCRinkaRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RINKA_HUNGRY.get(),RinkaHungryRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RINKA_RANK_B_AKIRA.get(),RinkaRankBAkiraRenderer::new);
+  e.registerEntityRenderer(KenCraftEntities.RINKA_RANK_B_YASURA.get(),YasuraRenderer::new);
+  e.registerEntityRenderer(KenCraftEntities.MASAKI.get(),MasakiRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.RISHIN.get(),RishinRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.KENKI_SENKO.get(),KenkiSenkoRenderer::new);
   e.registerEntityRenderer(KenCraftEntities.MITSO.get(),MitsoRenderer::new);
@@ -85,10 +85,27 @@ public final class KenCraftEntityRenderers {
    poseStack.pushPose();poseStack.translate(0,.72D,.24D);model.renderToBuffer(poseStack,buffer.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(TEXTURE)),light,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,0xFFFFFFFF);poseStack.popPose();
   }
  }
- private static final class RishinRenderer extends HumanoidMobRenderer<RishinEntity,HumanoidModel<RishinEntity>>{RishinRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(RishinEntity e){return RISHIN_TEXTURE;}}
+ private static final class MasakiRenderer extends HumanoidMobRenderer<MasakiEntity,HumanoidModel<MasakiEntity>>{
+  MasakiRenderer(EntityRendererProvider.Context c){super(c,new MasakiHumanoidModel(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);addLayer(new MasakiKataAuraLayer(this,c.getModelSet()));}
+  public ResourceLocation getTextureLocation(MasakiEntity e){return ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/masaki.png");}
+ }
+ private static final class MasakiKataAuraLayer extends net.minecraft.client.renderer.entity.layers.RenderLayer<MasakiEntity,HumanoidModel<MasakiEntity>>{
+  private static final ResourceLocation TEXTURE=ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/masaki.png");
+  private final HumanoidModel<MasakiEntity> auraModel;
+  MasakiKataAuraLayer(net.minecraft.client.renderer.entity.RenderLayerParent<MasakiEntity,HumanoidModel<MasakiEntity>> parent,net.minecraft.client.model.geom.EntityModelSet set){super(parent);auraModel=new HumanoidModel<>(set.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER));}
+  @Override public void render(com.mojang.blaze3d.vertex.PoseStack poseStack,net.minecraft.client.renderer.MultiBufferSource buffer,int light,MasakiEntity entity,float limbSwing,float limbSwingAmount,float partialTick,float ageInTicks,float netHeadYaw,float headPitch){
+   if(!entity.isKataAnimationActive())return;
+   getParentModel().copyPropertiesTo(auraModel);
+   poseStack.pushPose();poseStack.scale(1.018F,1.018F,1.018F);
+   auraModel.renderToBuffer(poseStack,buffer.getBuffer(net.minecraft.client.renderer.RenderType.entityTranslucent(TEXTURE)),light,net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,0x5580DC91);
+   poseStack.popPose();
+  }
+ }
+ private static final class YasuraRenderer extends HumanoidMobRenderer<YasuraEntity,HumanoidModel<YasuraEntity>>{YasuraRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(YasuraEntity e){return ResourceLocation.fromNamespaceAndPath(KenCraft.MOD_ID,"textures/entity/yasura.png");}}
+ private static final class RishinRenderer extends HumanoidMobRenderer<RishinEntity,HumanoidModel<RishinEntity>>{RishinRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);this.model.hat.visible=false;}public ResourceLocation getTextureLocation(RishinEntity e){return RISHIN_TEXTURE;}}
  private static final class KenkiSenkoRenderer extends HumanoidMobRenderer<KenkiSenkoEntity,HumanoidModel<KenkiSenkoEntity>>{KenkiSenkoRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(KenkiSenkoEntity e){return KENKI_SENKO_TEXTURE;}}
  private static final class MitsoRenderer extends HumanoidMobRenderer<MitsoEntity,HumanoidModel<MitsoEntity>>{MitsoRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(MitsoEntity e){return MITSO_TEXTURE;}}
- private static final class AodaiRenderer extends HumanoidMobRenderer<AodaiEntity,HumanoidModel<AodaiEntity>>{AodaiRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);addLayer(new AodaiSnakeLayer(this,c));}public ResourceLocation getTextureLocation(AodaiEntity e){return AODAI_TEXTURE;}}
+ private static final class AodaiRenderer extends HumanoidMobRenderer<AodaiEntity,HumanoidModel<AodaiEntity>>{AodaiRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);this.model.hat.visible=false;addLayer(new AodaiSnakeLayer(this,c));}@Override public void render(AodaiEntity entity,float entityYaw,float partialTicks,com.mojang.blaze3d.vertex.PoseStack poseStack,net.minecraft.client.renderer.MultiBufferSource buffer,int packedLight){this.model.hat.visible=false;super.render(entity,entityYaw,partialTicks,poseStack,buffer,packedLight);}public ResourceLocation getTextureLocation(AodaiEntity e){return AODAI_TEXTURE;}}
  private static final class ArfRenderer extends HumanoidMobRenderer<ArfInvestigatorEntity,HumanoidModel<ArfInvestigatorEntity>>{ArfRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(ArfInvestigatorEntity e){return SHOP_TEXTURE;}}
  private static final class GeneralRenderer extends HumanoidMobRenderer<ArfGeneralEntity,HumanoidModel<ArfGeneralEntity>>{GeneralRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);}public ResourceLocation getTextureLocation(ArfGeneralEntity e){return SHOP_TEXTURE;}}
  private static final class ArtifactShopRenderer extends HumanoidMobRenderer<ArtifactShopEntity,HumanoidModel<ArtifactShopEntity>>{ArtifactShopRenderer(EntityRendererProvider.Context c){super(c,new NaturalHumanoidModel<>(c.bakeLayer(net.minecraft.client.model.geom.ModelLayers.PLAYER)),.5F);this.model.hat.visible=false;}public ResourceLocation getTextureLocation(ArtifactShopEntity e){return SHOP_TEXTURE;}}

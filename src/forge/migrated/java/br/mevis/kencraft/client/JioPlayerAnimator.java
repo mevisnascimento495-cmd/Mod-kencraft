@@ -1,14 +1,14 @@
 package br.mevis.kencraft.client;
 
 import br.mevis.kencraft.data.JioAnimationData;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.entity.player.Player;
 
 /** Keyframe-style evaluator for the server-replicated human Jio animations. */
 public final class JioPlayerAnimator {
     private JioPlayerAnimator() {}
 
-    public static void apply(PlayerModel<?> model, Player player, JioAnimationData state, long gameTime) {
+    public static void apply(HumanoidModel<?> model, Player player, JioAnimationData state, long gameTime) {
         if (model == null || player == null || state == null || !state.activeAt(gameTime)) return;
         float p = state.progressAt(gameTime);
         float hit = state.impactEnvelopeAt(gameTime);
@@ -22,7 +22,7 @@ public final class JioPlayerAnimator {
         else if ("The King of Lies".equalsIgnoreCase(technique)) applyKingOfLies(model, ability, p, hit);
     }
 
-    private static void applySeishin(PlayerModel<?> m, int a, float p, float hit) {
+    private static void applySeishin(HumanoidModel<?> m, int a, float p, float hit) {
         switch (a) {
             case 0 -> {
                 // Single Jio shot: draw the elbow back, extend the palm, then absorb recoil.
@@ -69,7 +69,7 @@ public final class JioPlayerAnimator {
         }
     }
 
-    private static void applyHakai(PlayerModel<?> m, int a, float p, float hit) {
+    private static void applyHakai(HumanoidModel<?> m, int a, float p, float hit) {
         switch (a) {
             case 0 -> {
                 // Explosive palm strike: load the shoulder, step into the blow, then recoil from impact.
@@ -118,7 +118,7 @@ public final class JioPlayerAnimator {
         }
     }
 
-    private static void applyKata(PlayerModel<?> m, int a, float p, float hit) {
+    public static void applyKata(HumanoidModel<?> m, int a, float p, float hit) {
         switch (a) {
             case 0 -> {
                 // Gather spiritual power into a guarded stance before the reinforcement takes hold.
@@ -166,7 +166,7 @@ public final class JioPlayerAnimator {
         }
     }
 
-    private static void applyParadise(PlayerModel<?> m, int a, float p, float hit) {
+    private static void applyParadise(HumanoidModel<?> m, int a, float p, float hit) {
         switch (a) {
             case 0 -> {
                 float open = easeOut(segment(p, 0.00F, 0.25F));
@@ -211,7 +211,7 @@ public final class JioPlayerAnimator {
         }
     }
 
-    private static void applyKingOfLies(PlayerModel<?> m, int a, float p, float hit) {
+    private static void applyKingOfLies(HumanoidModel<?> m, int a, float p, float hit) {
         switch (a) {
             case 0 -> {
                 float settle = easeOut(segment(p, 0.00F, 0.20F));

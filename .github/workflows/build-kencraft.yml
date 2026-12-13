@@ -132,6 +132,20 @@ jobs:
               "META-INF/MANIFEST.MF",
               "kencraft.mixins.json",
               "br/mevis/kencraft/KenCraft.class",
+              "br/mevis/kencraft/ftb/KenCraftFtb.class",
+              "br/mevis/kencraft/ftb/teams/KenCraftFtbTeamsCommands.class",
+              "br/mevis/kencraft/ftb/teams/KenCraftFtbTeamsData.class",
+              "br/mevis/kencraft/ftb/teams/KenCraftFtbTeamsExtendedCommands.class",
+              "br/mevis/kencraft/ftb/chunks/KenCraftFtbChunksCommands.class",
+              "br/mevis/kencraft/ftb/chunks/KenCraftFtbChunksData.class",
+              "br/mevis/kencraft/ftb/chunks/KenCraftFtbChunksProtection.class",
+              "br/mevis/kencraft/ftb/chunks/KenCraftFtbMapNetwork.class",
+              "br/mevis/kencraft/ftb/chunks/KenCraftFtbMapClientHandler.class",
+              "br/mevis/kencraft/client/KenCraftFtbMapScreen.class",
+              "br/mevis/kencraft/ftb/chunks/KenCraftFtbMinimap.class",
+              "br/mevis/kencraft/ftb/chunks/KenCraftFtbMinimapTickHandler.class",
+              "br/mevis/kencraft/ftb/essentials/KenCraftFtbEssentialsCommands.class",
+              "br/mevis/kencraft/ftb/essentials/KenCraftFtbEssentialsData.class",
               "br/mevis/kencraft/data/ModAttachments.class",
               "br/mevis/kencraft/data/PlayerData.class",
               "br/mevis/kencraft/data/Race.class",
@@ -273,6 +287,28 @@ jobs:
               missing = [name for name in required if name not in names]
               if missing:
                   raise SystemExit("Arquivos ausentes do JAR: " + ", ".join(missing))
+
+              # Protect the persistent player-data and internal FTB integration contracts.
+              startup_class = archive.read("br/mevis/kencraft/KenCraft.class")
+              if b"br/mevis/kencraft/ftb/KenCraftFtb" not in startup_class:
+                  raise SystemExit("KenCraft Forge no longer initializes the internal KenCraft FTB module.")
+
+              player_data_class = archive.read("br/mevis/kencraft/forge/data/ForgePlayerData.class")
+              for required_method in (b"cachePlayerDataOnDeath", b"onPlayerRespawn", b"kencraft_player_data_snapshot"):
+                  if required_method not in player_data_class:
+                      raise SystemExit("ForgePlayerData is missing the death/respawn persistence contract: "
+                                       + required_method.decode("utf-8"))
+
+              ftb_entry_class = archive.read("br/mevis/kencraft/ftb/KenCraftFtb.class")
+              if b"initialize" not in ftb_entry_class:
+                  raise SystemExit("KenCraft FTB entry point has no initialize method.")
+              if b"KenCraftFtbMapNetwork" not in ftb_entry_class:
+                  raise SystemExit("KenCraft FTB map networking is not registered at startup.")
+
+              metadata_text = archive.read("META-INF/mods.toml").decode("utf-8").lower()
+              if any(f'modid="{module_id}"' in metadata_text for module_id in
+                     ("ftbteams", "ftbchunks", "ftbessentials")):
+                  raise SystemExit("FTB-compatible features must remain internal to the single kencraft mod.")
 
               packaged_metadata = json.loads(archive.read("pack.mcmeta").decode("utf-8"))
               if packaged_metadata.get("pack", {}).get("pack_format") != 34:
@@ -446,6 +482,7 @@ jobs:
           source_text = "\n".join(path.read_text(encoding="utf-8") for path in java_sources)
           entity_types = [
               "RANK_D_RINKA", "RANK_E_RINKA", "RANK_C_RINKA", "RINKA_HUNGRY", "RINKA_RANK_B_AKIRA",
+              "RINKA_RANK_B_YASURA", "MASAKI",
               "RISHIN", "KENKI_SENKO", "MITSO", "AODAI", "ARF_INVESTIGATOR",
               "ARF_GENERAL", "AKIO_GINSHO", "ONOKI", "SHIN_HOMARE",
               "KAORI_HOMARE", "INTERIOR_SPIRIT", "ARTIFACT_SHOP",

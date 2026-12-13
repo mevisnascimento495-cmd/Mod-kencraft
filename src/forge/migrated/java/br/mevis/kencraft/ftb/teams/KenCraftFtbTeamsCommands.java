@@ -64,6 +64,16 @@ public final class KenCraftFtbTeamsCommands {
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(context -> kick(context.getSource(),
                                                 EntityArgument.getPlayer(context, "player")))))
+                        .then(Commands.literal("promote")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(context -> setMemberRole(context.getSource(),
+                                                EntityArgument.getPlayer(context, "player"),
+                                                KenCraftFtbTeamsData.TeamRole.OFFICER))))
+                        .then(Commands.literal("demote")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(context -> setMemberRole(context.getSource(),
+                                                EntityArgument.getPlayer(context, "player"),
+                                                KenCraftFtbTeamsData.TeamRole.MEMBER))))
                         .then(Commands.literal("transfer")
                                 .then(Commands.argument("player", EntityArgument.player())
                                         .executes(context -> transfer(context.getSource(),
@@ -150,6 +160,12 @@ public final class KenCraftFtbTeamsCommands {
         source.sendSuccess(() -> Component.literal("Acesso: "
                 + (team.isOpenToJoin() ? "Pública" : "Somente por convite")), false);
         source.sendSuccess(() -> Component.literal("Membros: " + team.getMembers().size()), false);
+        String officers = team.getMembers().stream()
+                .filter(memberId -> team.getRole(memberId) == KenCraftFtbTeamsData.TeamRole.OFFICER)
+                .map(memberId -> playerName(source.getServer(), memberId))
+                .collect(java.util.stream.Collectors.joining(", "));
+        source.sendSuccess(() -> Component.literal("Oficiais: "
+                + (officers.isBlank() ? "(nenhum)" : officers)), false);
         return 1;
     }
 
@@ -176,8 +192,8 @@ public final class KenCraftFtbTeamsCommands {
         KenCraftFtbTeamsData data = data(source.getServer());
         KenCraftFtbTeamsData.Team team = data.getTeamForPlayer(inviter.getUUID());
 
-        if (team == null || !inviter.getUUID().equals(team.getOwnerId())) {
-            source.sendFailure(Component.literal("Somente o líder de uma equipe pode enviar convites nesta etapa."));
+        if (team == null || !team.canInvite(inviter.getUUID())) {
+            source.sendFailure(Component.literal("Somente o líder ou um oficial pode enviar convites."));
             return 0;
         }
         if (target.getUUID().equals(inviter.getUUID())) {
@@ -261,15 +277,40 @@ public final class KenCraftFtbTeamsCommands {
         KenCraftFtbTeamsData data = data(source.getServer());
         KenCraftFtbTeamsData.Team team = data.getTeamForPlayer(player.getUUID());
 
-        if (team == null || !player.getUUID().equals(team.getOwnerId())
-                || !team.getMembers().contains(target.getUUID()) || target.getUUID().equals(team.getOwnerId())) {
-            source.sendFailure(Component.literal("Não foi possível remover esse jogador da equipe."));
+        if (team == null || !team.canKick(player.getUUID(), target.getUUID())) {
+            source.sendFailure(Component.literal("Você não possui cargo suficiente para remover esse membro."));
             return 0;
         }
 
         data.removeMember(team, target.getUUID());
         target.sendSystemMessage(Component.literal("Você foi removido da equipe " + team.getName() + "."));
         source.sendSuccess(() -> Component.literal(target.getGameProfile().getName() + " foi removido da equipe."), false);
+        return 1;
+    }
+
+    private static int setMemberRole(net.minecraft.commands.CommandSourceStack source, ServerPlayer target,
+                                     KenCraftFtbTeamsData.TeamRole role) throws CommandSyntaxException {
+        ServerPlayer actor = source.getPlayerOrException();
+        KenCraftFtbTeamsData data = data(source.getServer());
+        KenCraftFtbTeamsData.Team team = data.getTeamForPlayer(actor.getUUID());
+
+        if (team == null || !actor.getUUID().equals(team.getOwnerId())) {
+            source.sendFailure(Component.literal("Somente o líder pode promover ou rebaixar membros."));
+            return 0;
+        }
+        if (actor.getUUID().equals(target.getUUID()) || !team.getMembers().contains(target.getUUID())) {
+            source.sendFailure(Component.literal("O jogador informado precisa ser outro membro da sua equipe."));
+            return 0;
+        }
+        if (!data.setRole(team, target.getUUID(), role)) {
+            source.sendFailure(Component.literal("O cargo do jogador já está definido dessa forma."));
+            return 0;
+        }
+
+        target.sendSystemMessage(Component.literal("Seu cargo na equipe " + team.getName()
+                + " agora é: " + role.displayName() + "."));
+        source.sendSuccess(() -> Component.literal(target.getGameProfile().getName()
+                + " agora é " + role.displayName().toLowerCase(java.util.Locale.ROOT) + "."), false);
         return 1;
     }
 
@@ -294,8 +335,8 @@ public final class KenCraftFtbTeamsCommands {
         ServerPlayer player = source.getPlayerOrException();
         KenCraftFtbTeamsData.Team team = data(source.getServer()).getTeamForPlayer(player.getUUID());
 
-        if (team == null || !player.getUUID().equals(team.getOwnerId())) {
-            source.sendFailure(Component.literal("Somente o líder pode alterar a descrição."));
+        if (team == null || !team.canManageSettings(player.getUUID())) {
+            source.sendFailure(Component.literal("Somente o líder ou um oficial pode alterar a descrição."));
             return 0;
         }
         if (!data(source.getServer()).setDescription(team, text)) {
@@ -312,8 +353,8 @@ public final class KenCraftFtbTeamsCommands {
         KenCraftFtbTeamsData teams = data(source.getServer());
         KenCraftFtbTeamsData.Team team = teams.getTeamForPlayer(player.getUUID());
 
-        if (team == null || !player.getUUID().equals(team.getOwnerId())) {
-            source.sendFailure(Component.literal("Somente o líder pode alterar as configurações da equipe."));
+        if (team == null || !team.canManageSettings(player.getUUID())) {
+            source.sendFailure(Component.literal("Somente o líder ou um oficial pode alterar as configurações da equipe."));
             return 0;
         }
         if (!teams.setOpenToJoin(team, open)) {

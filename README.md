@@ -4,7 +4,7 @@ Versão Forge do KenCraft para **Minecraft Java 1.21.1**, **Forge 52.1.20** e **
 
 ## Estado atual
 
-A branch parte de uma base Forge cuja compilação anterior foi aprovada no GitHub Actions. Esta branch de conclusão acrescenta verificações de cobertura das fontes e uma ponte de importação dos dados antigos; o build mais recente desta branch ainda não foi validado, porque a última execução do Actions terminou antes de criar qualquer job.
+A branch principal utiliza um único workflow para compilar o Forge 1.21.1 e validar o JAR, os registros de entidades e os recursos empacotados. As verificações de integração bloqueiam alterações diretas na main e mudanças em massa sem justificativa no Pull Request.
 
 **Importante:** compilação e validação do JAR não substituem testes dentro do Minecraft. A versão ainda precisa de validação funcional em um perfil Forge limpo, no cliente e em servidor dedicado.
 
@@ -18,8 +18,14 @@ A branch parte de uma base Forge cuja compilação anterior foi aprovada no GitH
 - Geração de estruturas, posicionamento e loot.
 - Modelos e animações de entidades com GeckoLib.
 - Animações do jogador por keyframes internos do KenCraft.
+- Módulo interno KenCraft FTB: Teams (parties, cargos e permissões), Chunks (claims, proteções, mapa e minimapa) e Essentials (homes, TPA, back, spawn, RTP, warps e kits).
+- Chefes e missões ARF com Yasura (Rank B) e Masaki (treinamento de Kata Kyoka).
 
 A implementação Forge reaproveita os codecs e as chaves de dados originais sempre que possível. Foi adicionada uma ponte de importação para os anexos NeoForge salvos em `neoforge:attachments`, mas a compatibilidade de mundos existentes ainda precisa ser testada com cópias de segurança.
+
+## Módulo interno KenCraft FTB
+
+Teams, Chunks e Essentials fazem parte do próprio KenCraft Forge; não criam um segundo mod ID. O módulo inclui grupos persistentes com cargos de Líder/Oficial/Membro, permissões de equipe e alianças; claims com regras de proteção configuráveis, mapa de territórios e minimapa; além de homes, TPA, back, spawn, RTP, warps e kits. O estado e as lacunas conhecidas estão documentados em KENCRAFT_FTB_PARITY.md.
 
 ## Animações do jogador — substituição interna da PAL
 
