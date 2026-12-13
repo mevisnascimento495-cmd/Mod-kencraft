@@ -64,13 +64,15 @@ repositories {
             includeGroup 'software.bernie.geckolib'
         }
     }
-    maven {
-        name = 'Sponge'
-        url = 'https://repo.spongepowered.org/repository/maven-public/'
-    }
+    // Player Animator is published by KosmX. Keep this repository ahead of
+    // Sponge so a temporary Sponge Maven outage cannot block this dependency.
     maven {
         name = "KosmX's Maven"
         url = 'https://maven.kosmx.dev/'
+    }
+    maven {
+        name = 'Sponge'
+        url = 'https://repo.spongepowered.org/repository/maven-public/'
     }
     maven {
         name = 'RedlanceMinecraft'

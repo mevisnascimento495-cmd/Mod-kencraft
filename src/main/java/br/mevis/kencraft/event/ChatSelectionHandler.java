@@ -17,13 +17,25 @@ public final class ChatSelectionHandler {
     public static void onServerChat(ServerChatEvent event) {
         ServerPlayer player = event.getPlayer();
         PlayerData data = player.getData(ModAttachments.PLAYER_DATA);
+        String msg = event.getRawText().trim().toLowerCase(Locale.ROOT);
 
         if (data.hasRace()) {
+            if (msg.equals("rinka") || msg.equals("humano")) {
+                event.setCanceled(true);
+                String selectedRace = switch (data.race()) {
+                    case RINKA -> "Rinka";
+                    case HUMAN -> "Humano";
+                    case HYBRID -> "Híbrido";
+                    case JASHIN -> "Jashin";
+                    default -> "nenhuma";
+                };
+                send(player, "Você já possui a raça " + selectedRace
+                        + ". Sua raça e progressão são mantidas após a morte; não é necessário escolhê-la novamente.");
+            }
             return;
         }
 
         event.setCanceled(true);
-        String msg = event.getRawText().trim().toLowerCase(Locale.ROOT);
 
         if (msg.equals("rinka")) {
             player.setData(ModAttachments.PLAYER_DATA, PlayerData.forRinka());

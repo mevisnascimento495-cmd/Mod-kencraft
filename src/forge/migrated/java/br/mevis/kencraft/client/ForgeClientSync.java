@@ -11,8 +11,14 @@ public final class ForgeClientSync {
     public static void receive(int entityId, CompoundTag tag) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) return;
-        Entity entity = minecraft.level.getEntity(entityId);
+
+        // The self entity may be replaced during respawn. Prefer the client's
+        // current local player when its id matches, then fall back to tracking lookup.
+        Entity entity = minecraft.player != null && minecraft.player.getId() == entityId
+                ? minecraft.player
+                : minecraft.level.getEntity(entityId);
         if (entity == null) return;
+
         entity.getCapability(ForgePlayerData.DATA).ifPresent(data ->
                 data.deserializeNBT(minecraft.level.registryAccess(), tag));
     }

@@ -1,6 +1,7 @@
 package br.mevis.kencraft.forge.data;
 
 import br.mevis.kencraft.data.ModAttachments;
+import br.mevis.kencraft.data.PlayerData;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.Direction;
@@ -27,7 +28,6 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.event.network.CustomPayloadEvent;
 import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.SimpleChannel;
@@ -37,9 +37,10 @@ import org.slf4j.Logger;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Forge capability storage for all original KenCraft player data records. */
-@Mod.EventBusSubscriber(modid = "kencraft", bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class ForgePlayerData {
     public record Key<T>(String id, T defaultValue, Codec<T> codec, boolean copyOnDeath) {}
 
@@ -58,6 +59,7 @@ public final class ForgePlayerData {
     private static final String PROTOCOL = "1";
     private static final String SNAPSHOT_KEY = "kencraft_player_data_snapshot";
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Map<UUID, CompoundTag> DEATH_SNAPSHOTS = new ConcurrentHashMap<>();
     private static final SimpleChannel CHANNEL = ChannelBuilder.named(
             ResourceLocation.fromNamespaceAndPath("kencraft", "data"))
             .networkProtocolVersion(1)
@@ -108,9 +110,12 @@ public final class ForgePlayerData {
             return;
         }
 
-        saveSnapshot(player, access);
-        LOGGER.debug("KenCraft cached persistent player data before death for {}.",
-                player.getGameProfile().getName());
+        CompoundTag snapshot = createSnapshot(access);
+        DEATH_SNAPSHOTS.put(player.getUUID(), snapshot.copy());
+        saveSnapshot(player, snapshot);
+        LOGGER.info("KenCraft cached player data before death for {}: race={}, snapshotEntries={}.",
+                player.getGameProfile().getName(),
+                access.get(ModAttachments.PLAYER_DATA).race(), snapshot.size());
     }
 
     @SubscribeEvent
@@ -118,7 +123,7 @@ public final class ForgePlayerData {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         Player original = event.getOriginal();
-        CompoundTag snapshot = original.getPersistentData().getCompound(SNAPSHOT_KEY);
+        boolean death = event.isWasDeath();
         Access target = player.getCapability(DATA).orElse(null);
         if (target == null) {
             LOGGER.error("KenCraft could not restore player data for {}: new capability unavailable.",
@@ -126,34 +131,66 @@ public final class ForgePlayerData {
             return;
         }
 
-        boolean death = event.isWasDeath();
-        if (!snapshot.isEmpty()) {
-            restoreSnapshot(snapshot, target, death);
-        } else {
-            // Compatibility fallback for non-death clones where the old provider
-            // is still available. Do not revive the old entity: it can replace
-            // the invalidated provider with an empty one.
-            Access source = original.getCapability(DATA).orElse(null);
-            if (source != null) {
-                copy(source, target, death);
-            } else {
-                LOGGER.error("KenCraft player-data snapshot is missing for {} during clone (death={}). "
-                                + "The old capability is already unavailable; data could not be recovered.",
-                        player.getGameProfile().getName(), death);
-                return;
-            }
+        // Forge 1.21.1 copies only ServerPlayer.PERSISTED_NBT_TAG from the old
+        // player before firing Clone. Read the durable snapshot from the NEW
+        // player first; the in-memory copy is an additional same-session fallback.
+        CompoundTag snapshot = death ? DEATH_SNAPSHOTS.remove(original.getUUID()) : null;
+        if (snapshot == null || snapshot.isEmpty()) {
+            snapshot = readSnapshot(player);
+        }
+        if (snapshot == null || snapshot.isEmpty()) {
+            snapshot = readSnapshot(original);
         }
 
-        saveSnapshot(player, target);
-        sync(player);
-        LOGGER.info("KenCraft restored player data for {} after clone (death={}).",
-                player.getGameProfile().getName(), death);
+        if (snapshot != null && !snapshot.isEmpty()) {
+            restoreSnapshot(snapshot, target, death);
+            saveSnapshot(player, target);
+            PlayerData restored = target.get(ModAttachments.PLAYER_DATA);
+            LOGGER.info("KenCraft restored player data in Clone for {}: death={}, race={}, snapshotEntries={}.",
+                    player.getGameProfile().getName(), death, restored.race(), snapshot.size());
+        } else {
+            LOGGER.error("KenCraft could not restore player data for {}: both PlayerPersisted snapshot and "
+                            + "death cache are missing (death={}).",
+                    player.getGameProfile().getName(), death);
+            return;
+        }
+
+        // Do not sync here after death: Clone fires before the respawned player
+        // is fully registered. Non-death clones keep the immediate sync behavior.
+        if (!death) sync(player);
     }
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        player.getCapability(DATA).ifPresent(access -> saveSnapshot(player, access));
+        player.getCapability(DATA).ifPresent(access -> {
+            // Restore the canonical PlayerPersisted snapshot before rewriting it.
+            // The root-key fallback migrates snapshots created by earlier KenCraft
+            // builds that stored the value outside Forge's respawn-preserved section.
+            CompoundTag snapshot = readSnapshot(player);
+            if (snapshot != null && !snapshot.isEmpty()) {
+                restoreSnapshot(snapshot, access, false);
+            }
+            saveSnapshot(player, access);
+        });
+        sync(player);
+    }
+
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        player.getCapability(DATA).ifPresent(access -> {
+            saveSnapshot(player, access);
+            PlayerData restored = access.get(ModAttachments.PLAYER_DATA);
+            LOGGER.info("KenCraft post-respawn state for {}: race={}, playerId={}, snapshotEntries={}.",
+                    player.getGameProfile().getName(), restored.race(), player.getId(),
+                    createSnapshot(access).size());
+        });
+
+        // PlayerRespawnEvent is fired by PlayerList after the respawned player
+        // has been added back to the server player list. The client has received
+        // the respawn packet by this point, so its new local entity can accept sync.
         sync(player);
     }
 
@@ -187,15 +224,46 @@ public final class ForgePlayerData {
      * snapshot survives the old capability provider being invalidated during
      * death/respawn and is also refreshed on login and every capability write.
      */
-    private static void saveSnapshot(Player player, Access source) {
+    private static CompoundTag createSnapshot(Access source) {
         CompoundTag snapshot = new CompoundTag();
         for (Key<?> key : ModAttachments.ALL) encodeUnchecked(snapshot, source, key);
-        player.getPersistentData().put(SNAPSHOT_KEY, snapshot);
+        return snapshot;
+    }
+
+    private static void saveSnapshot(Player player, Access source) {
+        saveSnapshot(player, createSnapshot(source));
+    }
+
+    private static void saveSnapshot(Player player, CompoundTag snapshot) {
+        CompoundTag entityData = player.getPersistentData();
+        CompoundTag persisted = entityData.getCompound(ServerPlayer.PERSISTED_NBT_TAG);
+        persisted.put(SNAPSHOT_KEY, snapshot.copy());
+        entityData.put(ServerPlayer.PERSISTED_NBT_TAG, persisted);
+
+        // Retain backwards compatibility for a one-version migration, then remove
+        // the old root-level copy so only the respawn-safe canonical copy remains.
+        entityData.remove(SNAPSHOT_KEY);
+    }
+
+    private static CompoundTag readSnapshot(Player player) {
+        CompoundTag entityData = player.getPersistentData();
+        CompoundTag persisted = entityData.getCompound(ServerPlayer.PERSISTED_NBT_TAG);
+        if (persisted.contains(SNAPSHOT_KEY)) {
+            return persisted.getCompound(SNAPSHOT_KEY).copy();
+        }
+
+        // Migrate the snapshot written by earlier KenCraft builds.
+        if (entityData.contains(SNAPSHOT_KEY)) {
+            return entityData.getCompound(SNAPSHOT_KEY).copy();
+        }
+        return new CompoundTag();
     }
 
     private static void restoreSnapshot(CompoundTag snapshot, Access target, boolean death) {
         for (Key<?> key : ModAttachments.ALL) {
-            if (!death || key.copyOnDeath()) decodeUnchecked(snapshot, target, key);
+            if ((!death || key.copyOnDeath()) && snapshot.contains(key.id())) {
+                decodeUnchecked(snapshot, target, key);
+            }
         }
     }
 
@@ -264,6 +332,10 @@ public final class ForgePlayerData {
             // The original attachment tag is deliberately left untouched.
             if (imported > 0) {
                 persistentData.putBoolean(migrationMarker, true);
+                saveSnapshot(player, access);
+                if (player instanceof ServerPlayer serverPlayer) sync(serverPlayer);
+                LOGGER.info("KenCraft imported {} legacy NeoForge player-data records for {}.",
+                        imported, player.getName().getString());
             }
         });
     }

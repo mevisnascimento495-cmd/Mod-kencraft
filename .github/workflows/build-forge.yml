@@ -218,6 +218,14 @@ jobs:
               if b"br/mevis/kencraft/ftb/KenCraftFtb" not in startup_class:
                   raise SystemExit("KenCraft Forge no longer initializes the internal KenCraft FTB module.")
 
+              player_data_class = archive.read("br/mevis/kencraft/forge/data/ForgePlayerData.class")
+              for required_method in (b"cachePlayerDataOnDeath", b"onPlayerRespawn", b"kencraft_player_data_snapshot"):
+                  if required_method not in player_data_class:
+                      raise SystemExit(
+                          "ForgePlayerData is missing the death/respawn persistence contract: "
+                          + required_method.decode("utf-8")
+                      )
+
               ftb_entry_class = archive.read("br/mevis/kencraft/ftb/KenCraftFtb.class")
               if b"initialize" not in ftb_entry_class:
                   raise SystemExit("KenCraft FTB module entry point has no initialize method.")
